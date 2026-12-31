@@ -11,6 +11,7 @@
         android:dataExtractionRules="@xml/extracao_regras"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:largeHeap="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
@@ -30,14 +31,14 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="visita.app.local" android:pathPrefix="/nova" />
+                <data android:scheme="https" android:host="${hostLink}" android:pathPrefix="/nova" />
             </intent-filter>
             <!-- Mesmo link com esquema próprio: abre sem depender de domínio verificado (Assistente, Tasker, atalhos). Ex.: refrigeracao://nova?cliente=Ana -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="refrigeracao" android:host="nova" />
+                <data android:scheme="${esquemaLink}" android:host="nova" />
             </intent-filter>
         </activity>
 
@@ -46,6 +47,11 @@
             android:name=".InstrumentosService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <!-- Resposta do instalador do Android à atualização pedida pelo próprio app (AtualizadorApkPlugin). -->
+        <receiver
+            android:name=".atualizacao.RespostaInstalador"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -69,6 +75,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Atualização pelo próprio app: a pessoa libera uma vez; no Android 12 ou mais novo as seguintes podem dispensar a confirmação. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Serviço em primeiro plano dos instrumentos Bluetooth (leituras com a tela bloqueada) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />

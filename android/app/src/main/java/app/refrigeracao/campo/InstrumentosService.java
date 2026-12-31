@@ -65,6 +65,13 @@ public class InstrumentosService extends Service {
         }
     }
 
+    /** O técnico fechou o app pela lista de recentes: sem ele não há leitura, e a CPU não pode ficar presa. */
+    @Override
+    public void onTaskRemoved(Intent intent) {
+        stopSelf();
+        super.onTaskRemoved(intent);
+    }
+
     @Override
     public void onDestroy() {
         if (cpu != null && cpu.isHeld()) cpu.release();

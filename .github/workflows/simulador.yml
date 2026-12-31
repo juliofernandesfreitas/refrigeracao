@@ -1,0 +1,78 @@
+name: Simulador Vulkan (validação)
+
+# Só valida: não publica APK, Release nem atualização, e não usa a chave de assinatura do app.
+# A publicação continua exclusivamente no apk.yml.
+on:
+  push:
+    branches: [feat/simulador-vulkan]
+  # A main entra aqui para um PR ser validado antes do merge, que publica o APK (R-02).
+  pull_request:
+    branches: [feat/simulador-vulkan, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulador-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    # A mesma imagem do apk.yml: um problema com ela aparece aqui, e não na publicação.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Sem UTF-8 o teste de nomes acentuados em ZIP (visualizador) falha.
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Testes web
+        run: npm ci && npm test
+
+      - name: Ferramentas do teste nativo (Vulkan por software)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers vulkan-validationlayers libvulkan-dev glslc spirv-tools
+
+      - name: Testes nativos no computador
+        run: |
+          cmake -S native -B native/build-host -DCMAKE_BUILD_TYPE=Debug
+          cmake --build native/build-host -j"$(nproc)"
+          ctest --test-dir native/build-host --output-on-failure
+
+      - name: Monta o app web e copia para o Android
+        run: npm run android
+
+      - name: HTML offline
+        run: node tools/html-offline/montar.mjs
+
+      - name: NDK e CMake
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null
+
+      - name: Compila, testa e roda o lint do Android
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --continue assembleDebug assembleRelease testDebugUnitTest lintDebug
+
+      - name: Auditoria das bibliotecas nativas
+        run: |
+          tools/simulador/auditar-apk.sh \
+            android/app/build/outputs/apk/debug/app-debug.apk \
+            android/app/build/outputs/apk/release/app-release.apk

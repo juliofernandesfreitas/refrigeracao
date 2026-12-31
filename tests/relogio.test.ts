@@ -38,7 +38,7 @@ describe('pacote de leituras para o relógio', () => {
 
   it('reconectando conta como ligado, mas sem números; parado não vai', () => {
     const m: SituacaoAoVivo = { ...base, estado: 'erro', reconectando: true, aparelho: 'LMG-10W', leitura: null };
-    const v: SituacaoVacuometro = { ...base, estado: 'parado', aparelho: null, leitura: null };
+    const v: SituacaoVacuometro = { ...base, quandoVacuo: 0, estado: 'parado', aparelho: null, leitura: null };
     const p = pacoteRelogio(m, v, { fluido: 'R410A', altitude: 0 }, 0);
     expect(p.manifold).toEqual({ conectado: true, nome: 'LMG-10W' });
     expect(p.vacuometro).toBeUndefined();
@@ -49,7 +49,7 @@ describe('pacote de leituras para o relógio', () => {
   it('leitura velha (conexão muda) não vai ao relógio como se fosse ao vivo', () => {
     const m: SituacaoAoVivo = { ...base, quando: 1000, estado: 'lendo', aparelho: 'LMG-10W',
       leitura: { pBaixa: 118, pAlta: 336, tBaixa: 9, tAlta: 38, fluido: 'R410A' } };
-    const v: SituacaoVacuometro = { ...base, quando: 1000, estado: 'lendo', aparelho: 'T552',
+    const v: SituacaoVacuometro = { ...base, quando: 1000, quandoVacuo: 1000, estado: 'lendo', aparelho: 'T552',
       leitura: { microns: 900, tAr: 30, tAgua: -16, deltaT: -46, bateria: 60 } };
     const fresco = pacoteRelogio(m, v, { fluido: 'R410A', altitude: 0 }, 5000);
     expect(fresco.manifold?.pBaixa).toBe(118);
@@ -57,10 +57,12 @@ describe('pacote de leituras para o relógio', () => {
     const velho = pacoteRelogio(m, v, { fluido: 'R410A', altitude: 0 }, 6001);
     expect(velho.manifold).toEqual({ conectado: true, nome: 'LMG-10W' });
     expect(velho.vacuometro).toEqual({ conectado: true });
+    // Só a temperatura do vacuômetro continua chegando: a pressão velha não vai.
+    expect(pacoteRelogio(m, { ...v, quando: 6000 }, { fluido: 'R410A', altitude: 0 }, 6001).vacuometro).toEqual({ conectado: true });
   });
 
   it('vácuo em mícron inteiro', () => {
-    const v: SituacaoVacuometro = { ...base, estado: 'lendo', aparelho: 'T552',
+    const v: SituacaoVacuometro = { ...base, quandoVacuo: 0, estado: 'lendo', aparelho: 'T552',
       leitura: { microns: 1249.6, tAr: 30, tAgua: -16, deltaT: -46, bateria: 63.7 } };
     const p = pacoteRelogio(null, v, { fluido: 'R410A', altitude: 0 }, 0);
     expect(p.vacuometro).toEqual({ conectado: true, micron: 1250, bateria: 64 });

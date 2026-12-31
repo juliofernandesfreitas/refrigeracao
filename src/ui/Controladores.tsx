@@ -43,8 +43,8 @@ type Aba = 'parametros' | 'ligacao' | 'manual' | 'gerar';
  * Consulta › Controladores: funções, faixas e padrões de fábrica e a ligação dos bornes, por marca e modelo.
  * Os dados vêm de assets/controladores (um JSON por modelo) e funcionam sem internet.
  */
-export function Controladores({ cadastro }: { cadastro?: Cadastro } = {}) {
-  const [id, setId] = useState<string | null>(() => acharControlador(lerUltimo())?.id ?? null);
+export function Controladores({ cadastro, inicial }: { cadastro?: Cadastro; /** Modelo que já abre escolhido (vindo de uma busca). */ inicial?: string } = {}) {
+  const [id, setId] = useState<string | null>(() => acharControlador(inicial ?? lerUltimo())?.id ?? null);
   const c = acharControlador(id);
   const [marca, setMarca] = useState<string>(() => c?.marca ?? marcas()[0]);
   const [abaEscolhida, setAba] = useState<Aba>('parametros');

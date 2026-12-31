@@ -2,6 +2,7 @@
  * Alicate amperímetro OWON CMS061 ao vivo pelo Bluetooth (Aparelhos › Alicate), igual em todos os temas:
  * visor grande com a escala, mínimo, média e máximo, a chave da corrente no Diagnóstico e as teclas do alicate.
  */
+import { comCaminho } from './caminhos';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AlicateAoVivo, type SituacaoAlicate } from '../bluetooth/alicateAoVivo';
@@ -81,6 +82,17 @@ export function conectarAlicateAoAbrir(): Promise<void> {
     const s = a.situacao();
     if (s.estado === 'erro' && !s.reconectando && !desconectouAMao) void a.desconectar();
   });
+}
+
+/**
+ * Avisa cada mudança do alicate, com o mínimo e o máximo desde que conectou (envio ao relógio) e se o app está passando
+ * por outras funções (essas leituras não valem). Não liga nada sozinho.
+ */
+export function ouvirSituacaoAlicate(f: (s: SituacaoAlicate, e: Estatistica, trocando: boolean) => void): () => void {
+  const g = (s: SituacaoAlicate) => f(s, estatistica, trocando);
+  ouvintes.add(g);
+  if (conexao) g(conexao.situacao());
+  return () => { ouvintes.delete(g); };
 }
 
 export function useAlicate(): SituacaoAlicate {
@@ -239,7 +251,7 @@ export function AlicateBluetooth({ unidade }: { unidade: UnidadePressao }) {
           )
           : (
             <>
-              {s.erro && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{s.erro}</p>}
+              {s.erro && <p class="foto-aviso" role="alert"><Icone nome="alerta" />{comCaminho(s.erro)}</p>}
               {s.falta === 'localizacao' && <button type="button" class="botao botao-secundario" onClick={() => void abrirLocalizacao()}>Ligar a Localização</button>}
               {s.falta === 'permissao' && <button type="button" class="botao botao-secundario" onClick={() => void abrirPermissoes()}>Abrir as permissões do app</button>}
               <p class="nota">Ligue o alicate OWON CMS061, segure a tecla Tab até o símbolo do Bluetooth aparecer no visor e toque em Conectar. Feche o iMeter antes: o alicate conversa com um aplicativo por vez.</p>

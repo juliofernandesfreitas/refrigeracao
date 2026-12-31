@@ -13,6 +13,22 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  */
 @CapacitorPlugin(name = "SegundoPlano")
 public class SegundoPlanoPlugin extends Plugin {
+    /** App abrindo ou fechando: nada está conectado; a parte web liga de novo quando precisar. */
+    @Override
+    public void load() { parar(); }
+
+    @Override
+    protected void handleOnDestroy() {
+        parar();
+        super.handleOnDestroy();
+    }
+
+    private void parar() {
+        try {
+            getContext().stopService(new Intent(getContext(), InstrumentosService.class));
+        } catch (Exception ignorado) { /* já parado */ }
+    }
+
     @PluginMethod
     public void ligar(PluginCall call) {
         try {
@@ -27,9 +43,7 @@ public class SegundoPlanoPlugin extends Plugin {
 
     @PluginMethod
     public void desligar(PluginCall call) {
-        try {
-            getContext().stopService(new Intent(getContext(), InstrumentosService.class));
-        } catch (Exception ignorado) { /* já parado */ }
+        parar();
         call.resolve();
     }
 }

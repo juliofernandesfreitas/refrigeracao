@@ -282,8 +282,8 @@
   padding-top: 11%; container-type: inline-size; text-align: center;
 }
 .nw-dial-tag { font-size: 8.8cqw; line-height: 1.35; letter-spacing: -0.2px; font-weight: 700; }
-.nw-dial-texto strong { font-size: 28.8cqw; letter-spacing: -0.9px; line-height: 1.19; color: var(--cor-tinta); font-weight: 700; }
-.nw-dial-texto strong.longo { font-size: 22.3cqw; }
+.nw-dial-texto strong { font-size: 23cqw; letter-spacing: -0.6px; line-height: 1.35; font-variant-numeric: tabular-nums; color: var(--cor-tinta); font-weight: 700; }
+.nw-dial-texto strong.longo { font-size: 19cqw; }
 .nw-dial-uni { font-size: 9.5cqw; color: var(--cor-tinta-suave); line-height: 1.05; }
 .nw-dial-min, .nw-dial-max { position: absolute; bottom: 2%; font-size: 6.8cqw; color: #ADB7C8; }
 .nw-dial-min { left: 21%; }

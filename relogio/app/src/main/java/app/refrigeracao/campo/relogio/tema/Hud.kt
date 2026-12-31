@@ -153,6 +153,7 @@ fun TelaHud(
     demo: Boolean,
     detalhe: String? = null,
     semSinal: Boolean = false,
+    textoSemSinal: String = "Sem sinal do celular",
     corpo: @Composable ColumnScope.() -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(Cores.tela)) {
@@ -164,7 +165,7 @@ fun TelaHud(
                 Modifier.padding(top = 7.5f.cw, start = 10f.cw, end = 10f.cw, bottom = 8f.cw),
             ) {
                 Cabecalho(titulo, hora, ligado, demo, detalhe)
-                if (semSinal) FaixaSemSinal()
+                if (semSinal) FaixaSemSinal(textoSemSinal)
                 corpo()
             }
             return@Box
@@ -174,7 +175,7 @@ fun TelaHud(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Cabecalho(titulo, hora, ligado, demo, detalhe)
-            if (semSinal) FaixaSemSinal()
+            if (semSinal) FaixaSemSinal(textoSemSinal)
             // Com letra maior o corpo pode não caber: rola (e continua centralizado quando cabe).
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).alpha(if (semSinal) 0.4f else 1f)) {
                 val altura = maxHeight
@@ -191,14 +192,14 @@ fun TelaHud(
 
 /** Faixa âmbar quando o celular parou de mandar dados (os números ficam apagados). */
 @Composable
-fun FaixaSemSinal() {
+fun FaixaSemSinal(texto: String = "Sem sinal do celular") {
     Box(
         Modifier
             .padding(top = 0.8f.cw)
             .background(Cores.alerta, RoundedCornerShape(1.dp))
             .padding(horizontal = 1.8f.cw, vertical = 0.45f.cw),
     ) {
-        Texto("SEM SINAL DO CELULAR", 2.3f, cor = Cores.tela, fonte = Mono, espacamentoEm = 0.05f)
+        Texto(texto.uppercase(), 2.3f, cor = Cores.tela, fonte = Mono, espacamentoEm = 0.05f)
     }
 }
 

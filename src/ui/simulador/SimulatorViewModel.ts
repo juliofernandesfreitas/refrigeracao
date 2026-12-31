@@ -18,6 +18,7 @@ import { FLUIDOS } from '../../core/saturacao';
 import type { Leituras } from '../../core/diagnostico';
 import type { Perfil, TipoCompressor } from '../../core/perfis';
 import type { FocoCanvas } from './canvas/RefrigerationCanvas';
+import { temEscala } from './escala/medidas';
 
 export type ModoSimulador = 'diagnostico' | 'explorador';
 
@@ -133,6 +134,14 @@ export function reduzirSimulador(s: EstadoSimulador, a: AcaoSimulador): EstadoSi
     case 'focar':
       return mesmoFoco(s.foco, a.foco) ? s : com({ foco: a.foco ? Object.freeze({ ...a.foco }) : null });
   }
+}
+
+/** O que a tela cheia abre quando a montagem não tem medidas: a câmara fria em escala ou a própria montagem. */
+export type EscolhaTelaCheia = 'escala' | 'minha';
+
+/** Montagem desenhada na tela cheia. A do laboratório não muda: a câmara fria entra só no desenho. */
+export function montagemDaTelaCheia(s: EstadoSimulador, escolha: EscolhaTelaCheia): EstadoSimulador {
+  return escolha === 'minha' || temEscala(s) ? s : doPreset('camara_fria_resfriados', s);
 }
 
 /** Circuito do modo Explorador: cenário escolhido à mão. */

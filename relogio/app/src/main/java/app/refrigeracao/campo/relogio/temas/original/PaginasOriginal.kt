@@ -1,5 +1,7 @@
 package app.refrigeracao.campo.relogio.temas.original
 
+import app.refrigeracao.campo.relogio.temas.comum.SemSinal
+import app.refrigeracao.campo.relogio.temas.comum.AVISOS_DESLIGADOS
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -84,9 +86,9 @@ fun PaginaOriginal(p: Pagina) {
         Pagina.Manifold -> Manifold()
         Pagina.Manifold02 -> Manifold02()
         Pagina.Temperaturas -> Temperaturas()
+        Pagina.Alicate -> app.refrigeracao.campo.relogio.temas.novos.PaginaAlicate()
         Pagina.Estanqueidade -> Estanqueidade()
         Pagina.Vacuometro -> Vacuometro()
-        Pagina.Elevacao -> Elevacao()
         Pagina.Alertas -> Alertas()
         Pagina.Sistema -> Sistema()
         Pagina.Tile -> Tile()
@@ -97,7 +99,7 @@ fun PaginaOriginal(p: Pagina) {
 @Composable
 private fun Tela(titulo: String, detalhe: String?, corpo: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val c = LocalContexto.current
-    TelaHud(titulo, c.hora, c.ligado, c.demo, detalhe, semSinal = c.semSinal, corpo = corpo)
+    TelaHud(titulo, c.hora, c.ligado, c.demo, detalhe, semSinal = c.semSinal, textoSemSinal = c.textoSemSinal, corpo = corpo)
 }
 
 private val Contexto.nomeManifold: String get() = (m?.nome ?: "Hulter HT5EF").replace("Hulter ", "Hulter · ").uppercase()
@@ -111,8 +113,8 @@ private fun Painel() {
         Caixa(Brush.verticalGradient(listOf(Cores.baixa, Cores.alta)), Modifier.width(66f.cw)) {
             Rotulo(c.nomeManifold, Modifier.align(Alignment.Start))
             Row(Modifier.fillMaxWidth().padding(top = 1.2f.cw), horizontalArrangement = Arrangement.SpaceEvenly) {
-                ValorPainel("LP", Formato.pressao(c.m?.pBaixa), Cores.baixa)
-                ValorPainel("HP", Formato.pressao(c.m?.pAlta), Cores.alta)
+                ValorPainel("LP", c.pressao(c.m?.pBaixa), Cores.baixa)
+                ValorPainel("HP", c.pressao(c.m?.pAlta), Cores.alta)
             }
             Row(Modifier.fillMaxWidth().padding(top = 1.2f.cw)) {
                 Rotulo("Manifold digital", Modifier.weight(1f), cor = Cores.texto.copy(alpha = 0.8f))
@@ -144,7 +146,7 @@ private fun ValorPainel(codigo: String, valor: String, cor: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         CodigoCanal(codigo, cor)
         Row(verticalAlignment = Alignment.Bottom) {
-            Numero(valor, 10f, cor)
+            Numero(valor, if (LocalContexto.current.monitor.ajustes.casaDecimal) 8.6f else 10f, cor)
             Unidade("psi", Modifier.padding(start = 0.6f.cw, bottom = 0.8f.cw))
         }
     }
@@ -169,13 +171,13 @@ private fun Manifold() {
     val detalhe = listOfNotNull(c.m?.nome, "psi").joinToString(" · ")
     Tela("Manifold", detalhe) {
         Row(Modifier.width(66f.cw), verticalAlignment = Alignment.CenterVertically) {
-            Celula("LP · baixa", Formato.pressao(c.m?.pBaixa), Cores.baixa, Modifier.weight(1f))
+            Celula("LP · baixa", c.pressao(c.m?.pBaixa), Cores.baixa, Modifier.weight(1f))
             Column(Modifier.width(4f.cw).height(12f.cw), horizontalAlignment = Alignment.CenterHorizontally) {
                 TracoVertical(Modifier.weight(1f))
                 Texto("Δ", 2.2f, Modifier.padding(vertical = 0.6f.cw), cor = Cores.textoApagado, fonte = Mono)
                 TracoVertical(Modifier.weight(1f))
             }
-            Celula("HP · alta", Formato.pressao(c.m?.pAlta), Cores.alta, Modifier.weight(1f))
+            Celula("HP · alta", c.pressao(c.m?.pAlta), Cores.alta, Modifier.weight(1f))
         }
         GraficoPressoes(c, Modifier.width(66f.cw).height(17f.cw))
         Espaco(0.6f)
@@ -198,7 +200,7 @@ private fun Manifold() {
 private fun Celula(codigo: String, valor: String, cor: Color, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         CodigoCanal(codigo, cor)
-        Numero(valor, 12.5f, cor, Modifier.padding(top = 0.4f.cw))
+        Numero(valor, if (LocalContexto.current.monitor.ajustes.casaDecimal) 10f else 12.5f, cor, Modifier.padding(top = 0.4f.cw))
     }
 }
 
@@ -263,9 +265,9 @@ private fun Manifold02() {
         val lp = mon.estatistica(Canal.LP); val hp = mon.estatistica(Canal.HP)
         fun v(e: app.refrigeracao.campo.relogio.monitor.Estatistica?) = when (tipo) { 0 -> e?.min; 1 -> e?.media; else -> e?.max }
         Row(Modifier.width(54f.cw).padding(top = 0.6f.cw).toque { mon.estatisticaMostrada++ }, verticalAlignment = Alignment.CenterVertically) {
-            Numero(F.um(v(lp)), 3.6f, Cores.texto, Modifier.weight(1f))
+            Numero(c.pressao(v(lp)), 3.6f, Cores.texto, Modifier.weight(1f))
             Texto(listOf("MIN", "AVG", "MAX")[tipo], 2.2f, cor = Cores.textoApagado, fonte = Mono, espacamentoEm = 0.12f)
-            Numero(F.um(v(hp)), 3.6f, Cores.texto, Modifier.weight(1f))
+            Numero(c.pressao(v(hp)), 3.6f, Cores.texto, Modifier.weight(1f))
         }
     }
 }
@@ -312,7 +314,7 @@ private fun LadoManometro(codigo: String, lado: String, valor: Double?, max: Dou
             Texto("0", 1.7f, Modifier.align(Alignment.BottomStart), cor = Cores.textoApagado, fonte = Mono)
             Texto("${max.toInt()}", 1.7f, Modifier.align(Alignment.BottomEnd), cor = Cores.textoApagado, fonte = Mono)
         }
-        Numero(F.um(valor), 5.6f, cor)
+        Numero(LocalContexto.current.pressao(valor), 5.6f, cor)
         Unidade("psi")
     }
 }
@@ -375,16 +377,25 @@ private fun Estanqueidade() {
             }
         }
         Espaco(1.4f)
-        Texto("P0 ${t.p0?.let { F.um(it) } ?: "—"}  |  LIMITE ${F.inteiro(t.limite)} psi", 2.3f, cor = Cores.texto, fonte = Mono, espacamentoEm = 0.06f)
+        Texto("P0 ${t.p0?.let { c.pressao(it) } ?: "—"}  |  LIMITE ${F.inteiro(t.limite)} psi", 2.3f, cor = Cores.texto, fonte = Mono, espacamentoEm = 0.06f)
         Column(Modifier.width(60f.cw).padding(top = 0.6f.cw)) {
             Divisoria()
             Row(Modifier.padding(vertical = 0.5f.cw), verticalAlignment = Alignment.CenterVertically) {
-                Rotulo(if (t.estado == EstadoTeste.Pronto) "Tempo de ensaio" else rotuloEstado(t.estado), Modifier.weight(1f))
+                RotuloTeste(t.estado, t.semLeitura, "Tempo de ensaio", Modifier.weight(1f))
                 Numero(Formato.cronometro(t.cronometro.segundos(c.agora)), 5f, Cores.texto, espacamentoEm = -0.05f)
             }
         }
         BotoesTeste(t.estado == EstadoTeste.Rodando, t.estado == EstadoTeste.Pausado, { t.alternar(System.currentTimeMillis()) }, { t.zerar() })
     }
+}
+
+/** Nome do tempo ou situação do teste; o que falta leitura vai em âmbar. */
+@Composable
+private fun RotuloTeste(e: EstadoTeste, semLeitura: Boolean, tempo: String, modifier: Modifier) = when {
+    semLeitura -> Rotulo("Sem leitura", modifier, cor = Cores.alerta)
+    e == EstadoTeste.Pronto -> Rotulo(tempo, modifier)
+    e == EstadoTeste.Inconclusivo -> Rotulo(rotuloEstado(e), modifier, cor = Cores.alerta)
+    else -> Rotulo(rotuloEstado(e), modifier)
 }
 
 private fun rotuloEstado(e: EstadoTeste) = when (e) {
@@ -393,6 +404,7 @@ private fun rotuloEstado(e: EstadoTeste) = when (e) {
     EstadoTeste.Pausado -> "Pausado"
     EstadoTeste.Aprovado -> "Aprovado"
     EstadoTeste.Reprovado -> "Reprovado"
+    EstadoTeste.Inconclusivo -> "Faltou leitura"
 }
 
 // ------------------------------------------------------------ 6. Vacuômetro
@@ -434,47 +446,16 @@ private fun Vacuometro() {
                 Icone(Ic.Engrenagem, 3f, Cores.textoApagado, traco = 1.4f)
             }
         }
-        Numero(Formato.cronometro(v.tempoMostrado(c.agora)), 4.6f, if (v.concluido) Cores.vacuo else Cores.texto, Modifier.padding(top = 0.4f.cw), espacamentoEm = -0.05f)
-        BotoesTeste(v.cronometro.rodando, v.cronometro.pausado, { v.alternar(System.currentTimeMillis()) }, { v.zerar() })
+        when {
+            v.estado == EstadoTeste.Inconclusivo -> Rotulo("Faltou leitura", cor = Cores.alerta)
+            v.semLeitura -> Rotulo("Sem leitura", cor = Cores.alerta)
+        }
+        Numero(Formato.cronometro(v.tempoMostrado(c.agora)), 4.6f, if (v.estado == EstadoTeste.Aprovado) Cores.vacuo else Cores.texto, Modifier.padding(top = 0.4f.cw), espacamentoEm = -0.05f)
+        BotoesTeste(v.cronometro.rodando, v.estado == EstadoTeste.Pausado, { v.alternar(System.currentTimeMillis()) }, { v.zerar() })
     }
 }
 
-// ------------------------------------------------------------ 7. Elevação (vácuo com a bomba isolada)
-
-@Composable
-private fun Elevacao() {
-    val c = LocalContexto.current
-    val e = c.monitor.elevacao
-    val d = e.delta()
-    val cor = if (e.estado == EstadoTeste.Reprovado) Cores.alta else Cores.vacuo
-    Tela("Elevação", "Isolamento · Testo 552") {
-        BotaoHud(
-            "Isolar bomba · ${if (e.isolada) "SIM" else "NÃO"}", { if (e.estado != EstadoTeste.Rodando) e.isolada = !e.isolada },
-            tom = if (e.isolada) Tom.Vacuo else Tom.Alerta, simbolo = "◎", tamanho = TamanhoBotao.Pequeno,
-        )
-        Espaco(1.2f)
-        Box(Modifier.size(26f.cw).toque { c.acoes.abrir(Sobreposta.AjustesTestes) }, contentAlignment = Alignment.Center) {
-            AnelMarcas(60, ((d ?: 0.0) / e.limite).toFloat().coerceIn(0f, 1f), cor, Cores.trilho.copy(alpha = 0.7f), Modifier.fillMaxSize(), comprimentoCw = 1.6f, maiorCada = 5)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Texto("Δ MICRONS", 2.2f, cor = Cores.texto, fonte = Mono, espacamentoEm = 0.1f)
-                Numero(if (d == null) "– –" else F.sinal(d).substringBefore(","), 7.4f, cor, Modifier.padding(vertical = 1f.cw))
-                Texto("elevação", 2.4f, cor = Cores.texto, fonte = Mono)
-            }
-        }
-        Espaco(1f)
-        Texto("INÍCIO ${e.inicial?.toInt() ?: "—"}  |  LIMITE ${e.limite.toInt()}", 2.3f, cor = Cores.texto, fonte = Mono, espacamentoEm = 0.06f)
-        Column(Modifier.width(60f.cw).padding(top = 0.4f.cw)) {
-            Divisoria()
-            Row(Modifier.padding(vertical = 0.5f.cw), verticalAlignment = Alignment.CenterVertically) {
-                Rotulo(if (e.estado == EstadoTeste.Pronto || e.estado == EstadoTeste.Rodando) "Tempo isolado" else rotuloEstado(e.estado), Modifier.weight(1f))
-                Numero(Formato.cronometro(e.cronometro.segundos(c.agora)), 5f, Cores.texto, espacamentoEm = -0.05f)
-            }
-        }
-        BotoesTeste(e.estado == EstadoTeste.Rodando, e.estado == EstadoTeste.Pausado, { e.alternar(System.currentTimeMillis()) }, { e.zerar() })
-    }
-}
-
-// ------------------------------------------------------------ 8. Alertas
+// ------------------------------------------------------------ 7. Alertas
 
 @Composable
 private fun Alertas() {
@@ -482,6 +463,7 @@ private fun Alertas() {
     val a = c.monitor.alertas
     val n = a.contagem
     Tela("Alertas", "Central de eventos") {
+        if (!c.avisosLigados) Texto(AVISOS_DESLIGADOS, 3f, cor = Cores.alerta, peso = FontWeight.Medium)
         Box(Modifier.size(20f.cw), contentAlignment = Alignment.Center) {
             AnelMarcas(40, if (n == 0) 0.3f else 1f, Cores.alerta, Cores.trilho.copy(alpha = 0.7f), Modifier.fillMaxSize(), comprimentoCw = 1.4f, inicio = -90f)
             Numero(String.format("%02d", n), 8f, Cores.alerta)
@@ -512,7 +494,7 @@ fun haQuanto(agora: Long, momento: Long): String {
     return when { min < 1 -> "Agora"; min < 60 -> "Há $min min"; else -> "Há ${min / 60} h" }
 }
 
-// ------------------------------------------------------------ 9. Sistema
+// ------------------------------------------------------------ 8. Sistema
 
 @Composable
 private fun Sistema() {
@@ -526,6 +508,7 @@ private fun Sistema() {
             Espaco(1.4f)
             Divisoria()
             LinhaSistema(Ic.Sincronizar, "Conexão", c.textoConexao, if (c.ligado) Cores.vacuo else Cores.alerta, Cores.vacuo)
+            LinhaSistema(Ic.Manometro, "Casa decimal", if (aj.casaDecimal) "Com" else "Sem", Cores.vacuo, Cores.vacuo) { aj.casaDecimal = !aj.casaDecimal }
             LinhaSistema(Ic.Raio, "Energia", if (aj.economia) "Economia" else "Normal", if (aj.economia) Cores.alerta else Cores.vacuo, Cores.vacuo) { aj.economia = !aj.economia }
             Row(Modifier.fillMaxWidth().padding(vertical = 1.2f.cw), verticalAlignment = Alignment.CenterVertically) {
                 Icone(Ic.Relogio, 3.6f, Cores.vacuo, traco = 1.6f)
@@ -601,7 +584,7 @@ private fun LinhaSistema(ic: Ic, rotulo: String, valor: String, corValor: Color,
     }
 }
 
-// ------------------------------------------------------------ 10. Tile
+// ------------------------------------------------------------ 9. Tile
 
 @Composable
 private fun Tile() {
@@ -616,15 +599,16 @@ private fun Tile() {
             Texto("REFRI WATCH PRO", 3.6f, Modifier.padding(top = 4f.cw), cor = Cores.texto, peso = FontWeight.Medium, espacamentoEm = 0.1f)
             Divisoria(Modifier.width(78f.cw).padding(top = 3f.cw))
             Row(Modifier.width(80f.cw).height(25f.cw), verticalAlignment = Alignment.CenterVertically) {
-                ColunaTile("LP", Formato.pressao(c.m?.pBaixa), "psi", Cores.baixa, Modifier.weight(1f))
+                ColunaTile("LP", c.pressao(c.m?.pBaixa), "psi", Cores.baixa, Modifier.weight(1f))
                 TracoVertical(Modifier.padding(vertical = 3f.cw))
-                ColunaTile("HP", Formato.pressao(c.m?.pAlta), "psi", Cores.alta, Modifier.weight(1f))
+                ColunaTile("HP", c.pressao(c.m?.pAlta), "psi", Cores.alta, Modifier.weight(1f))
                 TracoVertical(Modifier.padding(vertical = 3f.cw))
                 ColunaTile("VAC", F.micron(c.micron), "µm", Cores.vacuo, Modifier.weight(1f))
             }
             Divisoria(Modifier.width(78f.cw))
             Bateria(c.bateriaRelogio, Modifier.padding(top = 5f.cw))
         }
+        if (c.semSinal) SemSinal(Modifier.align(Alignment.BottomCenter).padding(bottom = 12f.cw))
     }
 }
 
@@ -647,7 +631,7 @@ private fun Bateria(nivel: Int?, modifier: Modifier = Modifier) {
     }
 }
 
-// ------------------------------------------------------------ 11. Mostrador
+// ------------------------------------------------------------ 10. Mostrador
 
 @Composable
 private fun Mostrador() {
@@ -671,13 +655,14 @@ private fun Mostrador() {
             Texto("REFRI WATCH PRO", 3.1f, cor = Cores.texto, peso = FontWeight.Medium, espacamentoEm = 0.06f)
             Texto(c.hora, 17f, cor = Cores.texto, peso = FontWeight.Medium, espacamentoEm = -0.02f)
             Row(Modifier.width(62f.cw).height(18f.cw), verticalAlignment = Alignment.CenterVertically) {
-                ColunaTile("LP", Formato.pressao(c.m?.pBaixa), "psi", Cores.baixa, Modifier.weight(1f), 6.4f)
+                ColunaTile("LP", c.pressao(c.m?.pBaixa), "psi", Cores.baixa, Modifier.weight(1f), 6.4f)
                 TracoVertical(Modifier.padding(vertical = 2f.cw))
-                ColunaTile("HP", Formato.pressao(c.m?.pAlta), "psi", Cores.alta, Modifier.weight(1f), 6.4f)
+                ColunaTile("HP", c.pressao(c.m?.pAlta), "psi", Cores.alta, Modifier.weight(1f), 6.4f)
                 TracoVertical(Modifier.padding(vertical = 2f.cw))
                 ColunaTile("VAC", F.micron(c.micron), "µm", Cores.vacuo, Modifier.weight(1f), 6.4f)
             }
             Bateria(c.bateriaRelogio, Modifier.padding(top = 3f.cw))
         }
+        if (c.semSinal) SemSinal(Modifier.align(Alignment.BottomCenter).padding(bottom = 7f.cw))
     }
 }

@@ -20,9 +20,11 @@ interface Props {
   /** Gás que o manifold mandou (texto do aparelho). */
   gas: string | null;
   acoes: AcoesFluido;
+  /** Tema Manifold: a leitura e o Diagnóstico são a mesma tela, então as contas já usam o gás do aparelho. */
+  contaUnica?: boolean;
 }
 
-export function AvisoFluido({ cfg, gas, acoes }: Props) {
+export function AvisoFluido({ cfg, gas, acoes, contaUnica }: Props) {
   const fechado = useAvisoFechado();
   const aviso = avisoDoFluido(gas, cfg);
   const chave = `${aviso}|${idDoFluido(gas) ?? gas}|${cfg.fluido}`;
@@ -37,7 +39,8 @@ export function AvisoFluido({ cfg, gas, acoes }: Props) {
         {aviso === 'manual-diferente' && (
           <p>Contas com <b>{doApp}</b>, escolhido à mão. O manifold está em <b>{doManifold}</b>: a saturação, o SA e o SR do visor dele não valem para este gás.</p>
         )}
-        {aviso === 'app-diferente' && <p>O manifold está em <b>{doManifold}</b> e o Diagnóstico em <b>{doApp}</b>. Qual gás está no sistema?</p>}
+        {aviso === 'app-diferente' && contaUnica && <p>As contas usam <b>{doManifold}</b>, o gás do manifold. No app estava <b>{doApp}</b>. Qual gás está no sistema?</p>}
+        {aviso === 'app-diferente' && !contaUnica && <p>O manifold está em <b>{doManifold}</b> e o Diagnóstico em <b>{doApp}</b>. Qual gás está no sistema?</p>}
         {aviso === 'desconhecido' && <p>O manifold está em <b>{doManifold}</b>, que o app não tem. As contas usam <b>{doApp}</b>, o fluido do app.</p>}
         <div class="aviso-fluido-botoes">
           {id && <button type="button" class="botao botao-secundario botao-pilula" onClick={() => acoes.aoMudar({ fluido: id, fluidoManual: false })}>{doManifold} do manifold</button>}

@@ -1,3 +1,4 @@
+import { comCaminho } from './caminhos';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { calcularAdega, type ResultadoAdega, type LadoAdega, type TipoConstrucao } from '../core/adega/cargaAdega';
@@ -159,7 +160,7 @@ function Dados({ f, set, altitude }: { f: FormAdega; set: (m: Partial<FormAdega>
         <div class="chips">
           {CIDADES.map((cid) => <button type="button" class="chip" onClick={() => aplicarCidade(cid)}>{cid.nome}</button>)}
         </div>
-        <p class="nota">Altitude {fmt(altitude, 0)} m (de Mais › Equipamento e local).</p>
+        <p class="nota">Altitude {fmt(altitude, 0)} m (de {comCaminho('Mais › Equipamento e local')}).</p>
       </Cartao>
 
       <Cartao titulo="Paredes, teto e piso">

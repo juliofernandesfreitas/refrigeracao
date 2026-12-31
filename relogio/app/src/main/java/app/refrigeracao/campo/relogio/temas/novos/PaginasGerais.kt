@@ -1,5 +1,7 @@
 package app.refrigeracao.campo.relogio.temas.novos
 
+import app.refrigeracao.campo.relogio.temas.comum.SemSinal
+import app.refrigeracao.campo.relogio.temas.comum.AVISOS_DESLIGADOS
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -88,6 +90,7 @@ fun AlertasNovo() {
             SAMSUNG_03 -> Row(verticalAlignment = Alignment.CenterVertically) { Icone(Ic.Sino, 5.8f, e.cor.baixaClara); EspH(1.7f); T("Alertas", 5.5f, peso = FontWeight.Medium) }
             else -> Cabecalho("Alertas", voltar = e.id != GARMIN_01 && e.id != GARMIN_03, tituloCw = 5.3f)
         }
+        if (!c.avisosLigados) T(AVISOS_DESLIGADOS, 3.6f, cor = e.cor.aviso, peso = FontWeight.Bold)
         Esp(1.0f)
         val eventos = al.eventos.take(3)
         val estavel = al.ativas.isEmpty()
@@ -173,6 +176,8 @@ fun SistemaNovo() {
             Esp(vao)
             Linha(w(), Ic.Documento, "Tamanho do texto", app.refrigeracao.campo.relogio.tema.NOMES_NIVEL_TEXTO[aj.tamanhoTexto.coerceIn(0, 2)], h, corIcone, sub = e.id == SAMSUNG_05 || e.id == GARMIN_05) { aj.tamanhoTexto = (aj.tamanhoTexto + 1) % 3 }
             Esp(vao)
+            Linha(w(), Ic.Manometro, "Casa decimal", null, h, corIcone, ligado = aj.casaDecimal, aoMudar = { aj.casaDecimal = it })
+            Esp(vao)
             Linha(w(), Ic.Sino, "Alertas", null, h, corIcone, ligado = aj.alertasAtivos, aoMudar = { aj.alertasAtivos = it })
             Esp(vao)
             Linha(w(), Ic.Deslizadores, "Limites de alerta", null, h, corIcone) { c.acoes.abrir(Sobreposta.Limites) }
@@ -236,7 +241,7 @@ fun MostradorNovo() {
     val e = LocalEstilo.current
     val c = LocalContexto.current
     val m = c.m
-    val lp = F.um(m?.pBaixa); val hp = F.um(m?.pAlta)
+    val lp = c.pressao(m?.pBaixa); val hp = c.pressao(m?.pAlta)
     Box(Modifier.fillMaxSize().background(Color.Black).toque { c.acoes.irPara(Pagina.Painel) }, contentAlignment = Alignment.TopCenter) {
         when (e.id) {
             SAMSUNG_01 -> {
@@ -377,6 +382,7 @@ fun MostradorNovo() {
                 Icone(Ic.Montanha, 18f, e.cor.acento, Modifier.align(Alignment.BottomCenter).padding(bottom = 4f.cw), preenchido = true, traco = 1f)
             }
         }
+        if (c.semSinal) SemSinal(Modifier.align(Alignment.BottomCenter).padding(bottom = 9f.cw))
     }
 }
 

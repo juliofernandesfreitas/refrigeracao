@@ -13,7 +13,6 @@ fun PaginaNova(p: Pagina) {
     // unidade de medida (1% da largura) dessas páginas em vez de redesenhar cada medida.
     val zoom = when (p) {
         Pagina.Estanqueidade -> 1.1f
-        Pagina.Elevacao -> 1.22f
         Pagina.Alertas -> 1.12f
         Pagina.Sistema -> 1.1f
         else -> 1f
@@ -25,9 +24,9 @@ fun PaginaNova(p: Pagina) {
             Pagina.Manifold -> ManifoldNovo()
             Pagina.Manifold02 -> Manifold02Novo()
             Pagina.Temperaturas -> TemperaturasNovo()
+            Pagina.Alicate -> PaginaAlicate()
             Pagina.Estanqueidade -> EstanqueidadeNovo()
             Pagina.Vacuometro -> VacuometroNovo()
-            Pagina.Elevacao -> ElevacaoNovo()
             Pagina.Alertas -> AlertasNovo()
             Pagina.Sistema -> SistemaNovo()
             Pagina.Tile -> TileNovo()

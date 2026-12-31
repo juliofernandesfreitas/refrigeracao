@@ -3,8 +3,12 @@ package app.refrigeracao.campo.relogio.temas
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** Os dez temas visuais. A lógica (monitor, testes, alertas) é a mesma; muda a composição visual. */
+/** Os catorze temas visuais. A lógica (monitor, testes, alertas) é a mesma; muda a composição visual. */
 enum class TemaId(val nome: String, val descricao: String) {
+    ARO("Aro", "A borda é o manômetro"),
+    CHEIA("Cor cheia", "Azul e vermelho na tela toda"),
+    CICLO("Ciclo", "O circuito em volta da tela"),
+    MANOMETRO("Manômetro", "Mostrador claro de ponteiros"),
     ORIGINAL("Tema Original", "HUD Ciano"),
     LEITURA("Leitura Fácil", "Letras grandes, pouca coisa por tela"),
     SAMSUNG_01("Samsung 01", "Cartões em vidro azul"),
@@ -17,11 +21,37 @@ enum class TemaId(val nome: String, val descricao: String) {
     GARMIN_05("Garmin 05", "Aro taquimétrico");
 
     val samsung get() = name.startsWith("SAMSUNG")
+    /** Os quatro temas da letra grande e das páginas próprias (pacote temas.visual). */
+    val visual get() = this == ARO || this == CHEIA || this == CICLO || this == MANOMETRO
     val garmin get() = name.startsWith("GARMIN")
 
     companion object {
         fun de(id: String?): TemaId = entries.firstOrNull { it.name == id } ?: ORIGINAL
     }
+}
+
+private val paginasVisuais = listOf(
+    Pagina.Painel, Pagina.Manifold02, Pagina.Vacuometro, Pagina.Estanqueidade, Pagina.Alicate, Pagina.Manifold, Pagina.Alertas, Pagina.Sistema,
+)
+
+/** Páginas do tema, na ordem de deslizar. Os temas visuais juntam as que repetiam os mesmos números. */
+val TemaId.paginas: List<Pagina> get() = if (visual) paginasVisuais else Pagina.entries
+
+/** Página do tema que mostra o que [p] mostra. */
+fun TemaId.equivalente(p: Pagina): Pagina = when {
+    p in paginas -> p
+    p == Pagina.Temperaturas -> Pagina.Manifold
+    else -> Pagina.Painel
+}
+
+/** Nome da página no tema. */
+fun TemaId.titulo(p: Pagina): String = if (!visual) p.titulo else when (p) {
+    Pagina.Painel -> "Pressões"
+    Pagina.Manifold02 -> "Superaquecimento"
+    Pagina.Vacuometro -> "Vácuo"
+    Pagina.Manifold -> "Medidas"
+    Pagina.Sistema -> "Ajustes"
+    else -> p.titulo
 }
 
 /** Cores de um tema. Baixa/alta/ok/aviso/perigo têm o mesmo significado em todos. */

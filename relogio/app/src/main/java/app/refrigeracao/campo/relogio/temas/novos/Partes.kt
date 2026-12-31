@@ -149,7 +149,7 @@ fun TabelaEstatistica(modifier: Modifier) {
         listOf(Triple("LP", lp, e.cor.baixaClara), Triple("HP", hp, e.cor.altaClara)).forEach { (n, s, cor) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 T(n, 2.8f, Modifier.weight(0.8f), cor = cor, peso = FontWeight.Bold, alinhar = TextAlign.Start)
-                listOf(s?.min, s?.media, s?.max).forEach { T(F.um(it), 3.1f, Modifier.weight(1f), cor = Color.White, peso = FontWeight.Medium) }
+                listOf(s?.min, s?.media, s?.max).forEach { T(c.pressao(it), 3.1f, Modifier.weight(1f), cor = Color.White, peso = FontWeight.Medium) }
             }
         }
     }
@@ -182,7 +182,7 @@ fun DialPressao(alta: Boolean, tamanhoCw: Float, modifier: Modifier = Modifier, 
                 EspH(0.5f * k)
                 T(if (alta) "HP" else "LP", 3.1f * k, cor = clara, peso = FontWeight.Medium)
             }
-            T(F.um(v), valorCw, cor = Color.White, peso = FontWeight.Bold)
+            T(c.pressao(v), valorCw, cor = Color.White, peso = FontWeight.Bold)
             if (psiPilula) Pilula("psi", Color.White, lerp(Color.Black, cor, 0.45f), tamanhoCw = 2.5f * k, horizCw = 2.2f * k)
             else T("psi", 2.8f * k, cor = e.cinzaTexto)
         }
@@ -276,10 +276,13 @@ fun icNivel(n: Nivel): Ic = when (n) {
 /** Situação do teste de estanqueidade, como as referências escrevem. */
 fun situacaoEstanq(c: Contexto): Pair<String, Nivel> {
     val t = c.monitor.estanqueidade
+    if (t.semLeitura) return "Sem leitura" to Nivel.Aviso
+    if (c.semSinal && t.estado == EstadoTeste.Rodando) return "Sem sinal" to Nivel.Aviso
     return when (t.estado) {
         EstadoTeste.Pronto -> "Pronto" to Nivel.Info
         EstadoTeste.Aprovado -> "Aprovado" to Nivel.Ok
         EstadoTeste.Reprovado -> "Reprovado" to Nivel.Perigo
+        EstadoTeste.Inconclusivo -> "Faltou leitura" to Nivel.Aviso
         EstadoTeste.Pausado -> "Pausado" to Nivel.Aviso
         EstadoTeste.Rodando -> if (t.queda()) "Queda de pressão" to Nivel.Perigo else "Estável" to Nivel.Ok
     }
@@ -298,6 +301,9 @@ fun deltaTexto(c: Contexto): String {
 fun situacaoVacuo(c: Contexto): String {
     val v = c.monitor.vacuo
     return when {
+        v.semLeitura -> "Sem leitura"
+        v.estado == EstadoTeste.Inconclusivo -> "Faltou leitura"
+        v.estado == EstadoTeste.Reprovado -> "Acima da meta"
         v.concluido -> "Concluído"
         v.cronometro.rodando && v.metaAtingida() -> "Meta atingida"
         v.cronometro.rodando -> "Em evacuação"
@@ -306,26 +312,12 @@ fun situacaoVacuo(c: Contexto): String {
     }
 }
 
-/** Botão do teste de elevação: isola a bomba e começa; depois pausa/retoma. */
-fun alternarElevacao(c: Contexto) {
-    val el = c.monitor.elevacao
-    if (!el.isolada) el.isolada = true
-    el.alternar(c.agora)
-}
-
-fun zerarElevacao(c: Contexto) { c.monitor.elevacao.zerar(); c.monitor.elevacao.isolada = false }
-
-/** Situação do teste de elevação. */
-fun situacaoElevacao(c: Contexto): Pair<String, Nivel> {
-    val el = c.monitor.elevacao
+fun nivelVacuo(c: Contexto): Nivel {
+    val v = c.monitor.vacuo
     return when {
-        !el.isolada -> "Bomba ligada" to Nivel.Info
-        el.estado == EstadoTeste.Pronto -> "Bomba isolada" to Nivel.Info
-        el.estado == EstadoTeste.Aprovado -> "Vácuo estável" to Nivel.Ok
-        el.estado == EstadoTeste.Reprovado -> "Perda de vácuo" to Nivel.Perigo
-        el.estado == EstadoTeste.Pausado -> "Pausado" to Nivel.Aviso
-        (el.delta() ?: 0.0) > el.limite * 0.6 -> "Subindo" to Nivel.Aviso
-        else -> "Teste em andamento" to Nivel.Ok
+        v.semLeitura || v.estado == EstadoTeste.Inconclusivo || v.estado == EstadoTeste.Reprovado -> Nivel.Aviso
+        v.concluido || v.metaAtingida() -> Nivel.Ok
+        else -> Nivel.Info
     }
 }
 

@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Preserva o plugin Capacitor e a ponte JNI do Simulador Vulkan caso R8/ProGuard seja ativado no futuro.
+-keep class app.refrigeracao.campo.simulador.** { *; }
+

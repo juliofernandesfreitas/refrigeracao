@@ -1399,11 +1399,14 @@ export interface RefrigerationCanvasProps {
   insetInferior?: number;
   /** false: sem toque, pinça nem botão de zoom. */
   interativo?: boolean;
+  /** Outra tela cobre o desenho: nada é desenhado nem agendado. Zoom, foco e tempo da animação ficam como estão. */
+  suspenso?: boolean;
   /** Por cima do desenho, na base (ex.: cartão compacto de inspeção). */
   children?: ComponentChildren;
 }
 
-function useTemaCanvas(): TemaCanvas {
+/** Tema do desenho, acompanhando o app e o aparelho (também usado pelo simulador em Vulkan). */
+export function useTemaCanvas(): TemaCanvas {
   const [t, setT] = useState<TemaCanvas>(temaCanvasDoDocumento);
   useEffect(() => {
     const atualizar = () => setT(temaCanvasDoDocumento());
@@ -1443,7 +1446,7 @@ interface Gesto {
 /** Circuito frigorífico animado, quadrado (1:1), ocupando a largura disponível, com zoom suave. */
 export function RefrigerationCanvas({
   estado, acessorios = null, tema, visorUmido = false, animar = true, velocidade = 1, mostrarCadencia = true, class: classe,
-  foco, aoTocarPeca, aoRestaurarZoom, insetInferior = 0, interativo = true, children,
+  foco, aoTocarPeca, aoRestaurarZoom, insetInferior = 0, interativo = true, suspenso = false, children,
 }: RefrigerationCanvasProps) {
   const caixa = useRef<HTMLDivElement>(null);
   const tela = useRef<HTMLCanvasElement>(null);
@@ -1458,7 +1461,9 @@ export function RefrigerationCanvas({
   ritmo.current = Number.isFinite(velocidade) ? Math.max(0, velocidade) : 1;
   const [focoInterno, setFocoInterno] = useState<FocoCanvas | null>(null);
   const podeAnimar = animar && !menosMovimento;
-  const animando = podeAnimar && visivel;
+  const animando = podeAnimar && visivel && !suspenso;
+  const coberto = useRef(suspenso);
+  coberto.current = suspenso;
   const temaFinal = tema ?? temaDoApp;
   const controlado = aoTocarPeca !== undefined;
   const focoFinal = controlado ? foco ?? null : focoInterno ?? foco ?? null;
@@ -1474,6 +1479,7 @@ export function RefrigerationCanvas({
   };
 
   const pintar = () => {
+    if (coberto.current) return;  // ao voltar, o efeito da animação repinta com o estado mais novo
     const ctx = tela.current?.getContext('2d', { alpha: false });
     if (ctx) motor.desenhar(ctx);
   };
@@ -1555,7 +1561,7 @@ export function RefrigerationCanvas({
     if (rotulo) rotulo.textContent = 'Medindo…';
     id = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(id);
-  }, [animando]);
+  }, [animando, suspenso]);
 
   // ── Gestos: toque, arrasto (só com zoom) e pinça ──
   const fracao = (e: PointerEvent): { x: number; y: number } => {

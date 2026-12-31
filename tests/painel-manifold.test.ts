@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contasDoPainel, fundoEscalaPsi, psiPara, somarExtremos, SEM_EXTREMOS } from '../src/bluetooth/painel';
+import { CASAS_MOSTRADOR, fmtN } from '../src/ui/new/AoVivo';
 
 describe('painel ao vivo do manifold', () => {
   it('bate com o painel do AI Tools (R1234ze, 49 e 377 psi)', () => {
@@ -37,5 +38,12 @@ describe('painel ao vivo do manifold', () => {
     expect(fundoEscalaPsi('alta', 377)).toBe(600);
     expect(fundoEscalaPsi('alta', 650)).toBe(800);
     expect(psiPara(100, 'kPa')).toBeCloseTo(689.48, 1);
+  });
+});
+
+describe('casas da pressão no celular', () => {
+  it('psig aparece com uma casa: "38,0" e "250,0"', () => {
+    expect(fmtN(38, CASAS_MOSTRADOR.psig)).toBe('38,0');
+    expect(fmtN(250, CASAS_MOSTRADOR.psig)).toBe('250,0');
   });
 });

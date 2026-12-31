@@ -13,16 +13,15 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { FotoManifold } from './FotoManifold';
 import { ComoMedirFolha } from './ComoMedirFolha';
-import { COMO_MEDIR } from './comoMedir';
-import { ManifoldBluetooth, camposDoManifold, useManifoldAoVivo } from './ManifoldBluetooth';
+import { LeiturasExtras } from './LeiturasExtras';
+import { useLeiturasDosAparelhos } from './leiturasDosAparelhos';
+import { ManifoldBluetooth, useManifoldAoVivo } from './ManifoldBluetooth';
 import { temBluetooth } from '../bluetooth/plugin';
 import type { AcoesFluido } from './comp/AvisoFluido';
 import { PainelManifold } from './PainelManifold';
-import { definirCorrenteNoDiagnostico, useAlicate, useCorrenteNoDiagnostico } from './AlicateBluetooth';
-import { correnteParaDiagnostico } from '../bluetooth/cms061';
 import { BarraInstrumentos } from './BarraInstrumentos';
 import { CartaoSintoma, FolhaEscolhaRelato, FolhaSintoma } from './Sintomas';
-import { camposDoSintoma, falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
+import { falhasDoSintoma, sintoma as acharSintoma } from '../core/sintomas';
 
 import { linhaSat } from './satLinha';
 import { EXTRAS, OBRIGATORIOS, calcularResultado, type Campos } from './leituras';
@@ -31,7 +30,7 @@ import type { Leituras } from '../core/diagnostico';
 import { useModoDiagnostico } from './modoDiagnostico';
 import { SeletorModoDiagnostico } from './comp/SeletorModoDiagnostico';
 
-const PASSOS = [
+export const PASSOS = [
   'Inspeção do ar e limpeza: filtros, serpentinas, ventiladores, recirculação de ar quente. Antes de ligar o manômetro.',
   'Identificação: fluido da etiqueta, dispositivo de expansão, reservatório de líquido, inverter.',
   'Teste de pressão estática, só se houver suspeita de não condensáveis ou vazamento grande.',
@@ -44,13 +43,6 @@ const PASSOS = [
 
 /** Rótulos curtos dos campos obrigatórios, na tela agrupada por lado do manifold. */
 const CURTOS: Record<string, string> = { pBaixa: 'Pressão', tSuccao: 'Temp. sucção', pAlta: 'Pressão', tLiquido: 'Temp. líquido' };
-
-/** Leituras extras que mais ajudam em cada tipo de sistema (o resto fica em "Outras leituras"). */
-function recomendadas(perfil: Perfil): string[] {
-  if (perfil.expansao === 'capilar') return ['tbuRetorno', 'tArCondensador', 'tArRetorno', 'tArInsuflamento', 'corrente', 'correnteNominal'];
-  if (perfil.dtAr !== null) return ['tSaidaEvap', 'tArCondensador', 'tArRetorno', 'tArInsuflamento', 'corrente', 'correnteNominal'];
-  return ['tSaidaEvap', 'tArRetorno', 'tArCondensador', 'tDescarga', 'corrente', 'correnteNominal'];
-}
 
 interface Props {
   cfg: Config;
@@ -89,20 +81,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, fl
   const [folhaAlta, setFolhaAlta] = useState(false);
   const bt = useManifoldAoVivo();
   const comBluetooth = temBluetooth();
-  // Conectado ao manifold pelo Bluetooth: as leituras entram sozinhas e se atualizam a cada segundo.
-  const camposBt = comBluetooth && bt.estado === 'lendo' && bt.leitura ? camposDoManifold(bt.leitura, cfg) : null;
-  useEffect(() => {
-    if (camposBt && Object.entries(camposBt).some(([k, v]) => c[k] !== v)) setC((x) => ({ ...x, ...camposBt }));
-  }, [bt.quando, cfg.unidade]);
-  // Alicate ligado em corrente AC: a corrente entra sozinha, uma vez por segundo, enquanto a chave estiver ligada.
-  const alicate = useAlicate();
-  const correnteLigada = useCorrenteNoDiagnostico();
-  const amperes = comBluetooth && correnteLigada && alicate.estado === 'lendo' && alicate.leitura ? correnteParaDiagnostico(alicate.leitura) : null;
-  useEffect(() => {
-    if (amperes === null) return;
-    const texto = fmt(amperes, 2);
-    if (c.corrente !== texto) setC((x) => ({ ...x, corrente: texto }));
-  }, [Math.floor((alicate.quando ?? 0) / 1000), amperes === null]);
+  const { camposBt, amperes } = useLeiturasDosAparelhos(cfg, c, setC);
   // Instrumentação: nada do diagnóstico aparece nem é calculado (o relato do cliente continua guardado no atendimento).
   const relato = modo === 'instrumentacao' ? undefined : acharSintoma(sintoma);
   const perfil = cfg.perfis.find((p) => p.id === cfg.perfil) ?? cfg.perfis[0];
@@ -110,11 +89,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, fl
   // Valores automáticos entram só quando o campo está vazio; o que o técnico digita sempre vale.
   const auto: Campos = arExterno ? { tArCondensador: fmt(arExterno.valor) } : {};
   const campo = (k: string) => c[k] || auto[k] || '';
-  const mudar = (k: string) => (v: string) => {
-    // Digitou a corrente à mão com o alicate ligado: vale o que o técnico digitou.
-    if (k === 'corrente' && amperes !== null) definirCorrenteNoDiagnostico(false);
-    setC((x) => ({ ...x, [k]: v }));
-  };
+  const mudar = (k: string) => (v: string) => setC((x) => ({ ...x, [k]: v }));
 
   const num = (k: string) => lerNumero(campo(k));
   // Só no modo automático o motor de hipóteses roda a cada leitura; nos outros, a conta é só de medição (SA, SR, faixas, alarmes).
@@ -125,19 +100,6 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, fl
 
   const faltam = OBRIGATORIOS.filter((o) => num(o.k) === undefined).length;
   const arEstimado = !c.tArCondensador && auto.tArCondensador !== undefined;
-  // Com relato do cliente, as leituras que ajudam a confirmar as causas dele sobem para o topo.
-  const doRelato = relato ? camposDoSintoma(relato, perfil).filter((k) => EXTRAS.some((e) => e.k === k)) : [];
-  const idsRec = [...new Set([...doRelato, ...recomendadas(perfil)])].slice(0, Math.max(6, Math.min(8, doRelato.length)));
-  const rec = idsRec.map((k) => EXTRAS.find((e) => e.k === k)!);
-  const outras = EXTRAS.filter((e) => !idsRec.includes(e.k));
-  const preenchidas = (lista: typeof EXTRAS) => lista.filter((e) => (c[e.k] ?? '') !== '').length;
-
-  const campoExtra = (e: (typeof EXTRAS)[number]) => (
-    <CampoNumero formato="linha" rotulo={e.rotulo} unidade={e.unidade} valor={c[e.k] ?? ''} onValor={mudar(e.k)}
-      ajuda={e.k === 'corrente' && amperes !== null ? 'Ao vivo do alicate. Digite para usar outro valor.' : e.ajuda} negativo={e.unidade !== 'A'} aoExplicar={COMO_MEDIR[e.k] ? () => setExplicar(e.k) : undefined}
-      sugestao={auto[e.k] ? { valor: auto[e.k], origem: `Previsão do tempo às ${arExterno!.hora} (estimado)` } : undefined} />
-  );
-
   const lado = (titulo: string, classe: string, nota: string, ks: [string, string], esclarecer?: { termo: string; aoAbrir: () => void }) => (
     <section class={`lado ${classe}`}>
       <div class="lado-topo">
@@ -243,13 +205,7 @@ export function Diagnostico({ cfg, leituras: c, setLeituras: setC, arExterno, fl
         </>
       )}
 
-      <section class="cartao cartao-lista">
-        <h2 class="cartao-titulo">{relato ? 'Leituras que ajudam neste relato' : 'Leituras que ajudam neste sistema'}</h2>
-        {rec.map(campoExtra)}
-        <Expansivel titulo="Outras leituras" resumo={`${preenchidas(outras)} de ${outras.length}`}>
-          {outras.map(campoExtra)}
-        </Expansivel>
-      </section>
+      <LeiturasExtras perfil={perfil} leituras={c} setLeituras={setC} auto={auto} arExterno={arExterno} amperes={amperes} relato={relato} aoExplicar={setExplicar} />
       <Folha aberta={folhaBaixa} titulo="Linha de sucção" aoFechar={() => setFolhaBaixa(false)} rotuloFechar="Entendi">
         <div class="como-medir">
           <p class="como-medir-oque">Baixa pressão é o lado da linha de sucção: a tubulação mais grossa, que volta para o compressor. No split, é a linha grossa, na válvula de serviço da condensadora.</p>

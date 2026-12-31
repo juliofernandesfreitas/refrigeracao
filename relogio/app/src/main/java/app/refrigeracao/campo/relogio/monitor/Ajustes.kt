@@ -20,7 +20,7 @@ class ArmazemMemoria : Armazem {
  * Preferências do relógio. Cada uma é estado do Compose (a tela muda na hora) e é gravada sozinha
  * a cada mudança (salvamento automático).
  */
-class Ajustes(private val armazem: Armazem) {
+class Ajustes(internal val armazem: Armazem) {
 
     private inner class Pref<T>(private val chave: String, padrao: T, private val ler: (String) -> T?) {
         private val estado: MutableState<T> = mutableStateOf(armazem.ler(chave)?.let { runCatching { ler(it) }.getOrNull() } ?: padrao)
@@ -43,10 +43,12 @@ class Ajustes(private val armazem: Armazem) {
     var altoContraste by logico("altoContraste", false)
     /** Tamanho do texto: 0 Normal, 1 Grande, 2 Máximo. */
     var tamanhoTexto by inteiro("texto.tamanho", 0)
-    /** Já mostrou a lista de temas na primeira abertura (v2: de novo, para mostrar o tema Leitura Fácil). */
-    var temasApresentados by logico("temas.apresentados.v2", false)
+    /** Já mostrou a lista de temas na primeira abertura (v3: de novo, para mostrar Aro, Cor cheia, Ciclo e Manômetro). */
+    var temasApresentados by logico("temas.apresentados.v3", false)
     /** Guardar o histórico das leituras para os gráficos ("Registro de dados"). */
     var registro by logico("registro", true)
+    /** Pressão com uma casa decimal ("250,0") ou inteira ("250"). */
+    var casaDecimal by logico("pressao.casa", true)
 
     // Alertas configuráveis (psi relativo, K).
     var alertasAtivos by logico("alertas.ativos", true)
@@ -68,8 +70,4 @@ class Ajustes(private val armazem: Armazem) {
     var estanqDuracaoMin by inteiro("estanq.duracao", 15)
     /** "HP" (lado de alta) ou "LP". */
     var estanqLado by texto("estanq.lado", "HP")
-
-    // Elevação do vácuo com a bomba isolada.
-    var elevLimite by numero("elev.limite", 500.0)
-    var elevDuracaoMin by inteiro("elev.duracao", 10)
 }

@@ -20,7 +20,22 @@ object Estilos {
         trilho = Color(0xFF34373D),
     )
 
+    /** Os temas visuais têm letra e cores próprias (visual/Cara.kt); daqui saem só as telas que todos dividem. */
+    private fun visual(id: TemaId, baixa: Long, alta: Long, acento: Long, cartao: Long, borda: Long) = id to Estilo(
+        id,
+        Paleta(
+            baixa = Color(baixa), baixaClara = Color(baixa), alta = Color(alta), altaClara = Color(alta), acento = Color(acento),
+            ok = Color(0xFF3FD98A), aviso = Color(0xFFFFB03A), perigo = Color(0xFFFF4B3E),
+            cartao = Color(cartao), cartaoFundo = Color(0xFF0B0F13), borda = Color(borda),
+        ),
+        Cabeca.Floco, pressao = Pressao.CartaoCheio, neon = 0f, raio = 4f, maiusculas = false,
+    )
+
     private val todos = mapOf(
+        visual(TemaId.ARO, 0xFF4DA3FF, 0xFFFF6B5E, 0xFFFFD21F, 0xFF17212B, 0xFF2A3540),
+        visual(TemaId.CHEIA, 0xFF3D8BFF, 0xFFFF5A4F, 0xFFFFC400, 0xFF24292E, 0xFF3A4148),
+        visual(TemaId.CICLO, 0xFF2F8DFF, 0xFFFF5A3C, 0xFFFFC933, 0xFF16202C, 0xFF2A3644),
+        visual(TemaId.MANOMETRO, 0xFF0757C8, 0xFFCC1F16, 0xFFF1F4F3, 0xFF1B2024, 0xFF3A4247),
         TemaId.ORIGINAL to Estilo(
             TemaId.ORIGINAL,
             Paleta(
