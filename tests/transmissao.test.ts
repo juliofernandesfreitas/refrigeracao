@@ -57,7 +57,7 @@ describe('código e link da transmissão', () => {
 });
 
 describe('sessão do técnico', () => {
-  it('abre com o prazo na hora do servidor e manda a cada 2 s', async () => {
+  it('abre com o prazo na hora do servidor e manda a cada segundo', async () => {
     const m = montar({ diferenca: 60_000 });
     await m.t.iniciar(2);
     const { codigo, expira, fase } = m.t.estado();
@@ -65,7 +65,7 @@ describe('sessão do técnico', () => {
     expect(expira).toBe(T0 + 60_000 + 2 * H);
     expect(m.banco.get(codigo!)?.dono).toBe('conta-1');
     await m.andar(10);
-    expect(m.enviadas.length).toBe(6);
+    expect(m.enviadas.length).toBe(11);
     expect(m.enviadas[0]).toBe(T0 + 60_000);
   });
   it('sem instrumento, só um sinal de vida a cada 10 s', async () => {
@@ -103,6 +103,21 @@ describe('sessão do técnico', () => {
     await m.andar(1);
     expect(m.enviadas.length - antes).toBeLessThanOrEqual(1);
     expect(m.enviadas.at(-1)).toBeGreaterThanOrEqual(T0 + 64_000);
+  });
+  it('rede lenta: não espera a confirmação para mandar a próxima, e com ela entupida pula em vez de fazer fila', async () => {
+    const m = montar();
+    await m.t.iniciar(1);
+    const confirmar: (() => void)[] = [];
+    const saiu: number[] = [];
+    m.srv.mandar = (_c, l) => { saiu.push(l.em); return new Promise((ok) => confirmar.push(ok)); };
+    await m.andar(3);
+    expect(saiu.length).toBe(3);
+    await m.andar(20);
+    expect(saiu.length).toBe(4);
+    confirmar.forEach((ok) => ok());
+    await m.andar(1);
+    expect(saiu.length).toBe(5);
+    expect(saiu.at(-1)).toBe(Date.now());
   });
   it('encerrar sem internet fica pendente até o servidor confirmar', async () => {
     const m = montar();

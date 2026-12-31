@@ -38,7 +38,9 @@ export interface EstadoTransmissao {
 const PARADA: EstadoTransmissao = { fase: 'parada', codigo: null, expira: null, conectado: false, enviadoEm: null, aviso: null, erro: null, contaRecusada: null };
 
 export const HORAS = [1, 2, 4] as const;
-const ENVIO_MS = 2000;
+const ENVIO_MS = 1000;
+/** Envios sem resposta ao mesmo tempo. Esperar a confirmação de cada um somava a demora da rede ao atraso; sem limite, a rede ruim faria fila. */
+const SEM_RESPOSTA = 4;
 /** Sem instrumento ligado: só para o visitante saber que o celular do técnico segue no ar. */
 const VIDA_MS = 10_000;
 const LIMITE_MS = 15_000;
@@ -65,7 +67,7 @@ export class Transmissao {
   private servidor: Servidor | null = null;
   private pararConexao: (() => void) | null = null;
   private ultimoEnvio = 0;
-  private enviando = false;
+  private semResposta = 0;
   private recusas = 0;
 
   constructor(private op: {
@@ -176,25 +178,25 @@ export class Transmissao {
     }
   }
 
-  /** Chamado a cada leitura e a cada segundo: manda só a última, uma por vez, e nunca guarda em fila. */
+  /** Chamado a cada leitura e a cada segundo: manda só a última. Sem conexão ou com a rede entupida, pula em vez de guardar em fila. */
   passo(): void {
     const srv = this.servidor;
     const { fase, codigo, expira, conectado } = this.s;
     if (fase !== 'ativa' || !codigo || expira === null) return;
     // Sem conexão a hora do servidor pode não estar acertada, mas o prazo vale assim mesmo.
     if ((srv?.agora() ?? Date.now()) >= expira) { void this.encerrar(); return; }
-    if (!srv || !conectado || this.enviando) return;
+    if (!srv || !conectado || this.semResposta >= SEM_RESPOSTA) return;
     const { json, ligado } = this.op.pacote();
     const agora = Date.now();
     if (agora - this.ultimoEnvio < (ligado ? ENVIO_MS : VIDA_MS) - 50) return;
     this.ultimoEnvio = agora;
-    this.enviando = true;
+    this.semResposta++;
     srv.mandar(codigo, { em: srv.agora(), json }).then(
       () => { this.recusas = 0; if (this.s.fase === 'ativa') this.mudar({ enviadoEm: Date.now() }); },
       (e) => {
         // Uma recusa isolada é leitura que esperou demais a internet. Três seguidas: a sessão não vale mais.
         if (e instanceof Recusado && this.s.fase === 'ativa' && ++this.recusas >= 3) void this.encerrar('O servidor parou de aceitar as leituras. A transmissão foi encerrada.');
       },
-    ).finally(() => { this.enviando = false; });
+    ).finally(() => { this.semResposta--; });
   }
 }
