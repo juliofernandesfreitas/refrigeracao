@@ -34,6 +34,7 @@ export const FUNCOES: readonly Funcao[] = [
   F('Gravações', 'datalog histórico curva', 'Pressões', 'Sistema', 'Medir', servicos('historico')),
   F('Gráfico', 'tendência curva tempo', 'Pressões', 'Sistema', 'Entender', tela('grafico')),
   F('Relógio', 'galaxy watch pulso', 'Ajustes', 'Sistema', 'Medir', tela('relogio')),
+  F('Transmitir leituras', 'outro celular internet link acompanhar compartilhar', 'Ajustes', 'Sistema', 'Medir', tela('transmissao')),
   F('Captura Bluetooth', 'registro sinal aparelho', 'Ajustes', 'Sistema', 'Medir', tela('bluetooth')),
   F('Instrumentos', 'conectar bluetooth manifold vacuômetro alicate relógio', 'Ajustes', 'Sistema', 'Chegar', tela('instrumentos')),
   F('Resultado do diagnóstico', 'falha hipótese causa', 'Pressões', 'Sistema', 'Entender', resultado),

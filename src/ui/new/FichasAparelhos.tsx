@@ -7,11 +7,12 @@ import type { NomeGlifo } from './glifos';
 
 const PRINCIPAIS: readonly FichaAparelhos[] = ['vivo', 'grafico', 'vacuometro', 'alicate'];
 const ICONES: Partial<Record<FichaAparelhos, NomeGlifo>> = {
-  gravacoes: 'FolderOpen', relogio: 'Clock', foto: 'Camera', bluetooth: 'Bluetooth',
+  gravacoes: 'FolderOpen', relogio: 'Clock', transmissao: 'Radio', foto: 'Camera', bluetooth: 'Bluetooth',
 };
 const DESCRICAO: Partial<Record<FichaAparelhos, string>> = {
   gravacoes: 'Leituras salvas de cada atendimento',
   relogio: 'Leituras no Galaxy Watch',
+  transmissao: 'Acompanhar de outro celular, pela internet',
   foto: 'Ler um manifold ou etiqueta pela câmera',
   bluetooth: 'Registrar o tráfego de um aparelho novo',
 };

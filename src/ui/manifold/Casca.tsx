@@ -36,6 +36,7 @@ import type { Preferencias } from '../preferencias';
 import { PressaoEstatica } from '../PressaoEstatica';
 import { Projetos } from '../Projetos';
 import { RelogioTela } from '../RelogioTela';
+import { FaixaTransmissao, TransmissaoTela } from '../Transmissao';
 import { SimuladorExploradorAdiado } from '../simulador/adiado';
 import { FolhaSintoma } from '../Sintomas';
 import { TabelaPT } from '../TabelaPT';
@@ -211,6 +212,7 @@ export function Casca(p: PropsCasca) {
       case 'instrumentos': return <><Dispositivos /><p class="nota">Toque num instrumento para conectar ou desconectar. A gravação começa sozinha na primeira leitura.</p></>;
       case 'faixas': return <Faixas cfg={cfg} set={p.set} />;
       case 'relogio': return <RelogioTela />;
+      case 'transmissao': return <TransmissaoTela />;
       case 'foto': return <FotoIa />;
       case 'bluetooth': return <CapturaBluetooth />;
       case 'grafico': return <GraficoNew cfg={cfg} aoSalvar={p.aoSalvar} />;
@@ -321,6 +323,7 @@ export function Casca(p: PropsCasca) {
               : conteudo}
       </main>
       <div class="mf-pe">
+        <FaixaTransmissao aoAbrir={() => { if (tela !== 'transmissao') abrir('transmissao'); }} />
         <BarraColeta ondeFica="Serviços › Histórico" aoVerAtual={() => abrir('gravacao')} aoSalvarDiagnostico={p.salvarNaColeta}
           aoVerGravacoes={() => p.mudarLugar({ aba: 'servicos', servicos: 'historico' })}
           faixa={(f) => <Faixa {...f} cfg={cfg} comPressoes={!(noAltoDaAba && lugar.aba === 'medir')} />} />

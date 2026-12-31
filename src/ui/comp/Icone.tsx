@@ -63,6 +63,7 @@ const CAMINHOS = {
   tocar: <path d="M7 4l12 8-12 8z" />,
   salvar: <path d="M6 4h12v17l-6-4-6 4z" />,
   relogio: <><circle cx="12" cy="12" r="6" /><path d="M9 6.5L9.5 2h5L15 6.5M9 17.5l.5 4.5h5l.5-4.5M12 9.5V12l1.5 1.5" /></>,
+  transmitir: <><circle cx="12" cy="12" r="2" /><path d="M7.8 16.2a6 6 0 010-8.4M16.2 7.8a6 6 0 010 8.4M4.9 19.1a10 10 0 010-14.2M19.1 4.9a10 10 0 010 14.2" /></>,
   limpar: <><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></>,
 };
 

@@ -1,5 +1,8 @@
 node_modules
 dist
+dist-visitante
+.firebase
+firebase-debug.log
 __pycache__
 dist-offline
 relatorios
