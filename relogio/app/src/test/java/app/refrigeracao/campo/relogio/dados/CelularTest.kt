@@ -113,4 +113,33 @@ class CelularTest {
         assertEquals(Alicate(true), Celular.interpretar("""{"v":1,"t":1,"alicate":{"conectado":true}}""").alicate)
         assertNull(Celular.interpretar("""{"v":1,"t":1}""").alicate)
     }
+
+    @Test
+    fun peloServidorValeComoInternetMesmoSemOCelularDizer() {
+        Celular.receber("""{"v":1,"t":1000}""", agora = 1_100L, porInternet = true)
+        assertTrue(Celular.leituras.value!!.internet)
+        assertEquals(0L, Celular.ultimaBluetooth)
+        assertTrue(Celular.ligado(12_000L))
+    }
+
+    @Test
+    fun soPedeAoServidorQuandoOBluetoothSome() {
+        // Acabou de abrir: dá tempo de o Bluetooth chegar.
+        assertFalse(Celular.precisaDoServidor(agora = 14_000L, visivelDesde = 10_000L))
+        assertTrue(Celular.precisaDoServidor(agora = 15_500L, visivelDesde = 10_000L))
+        Celular.receber("""{"v":1,"t":16000}""", agora = 16_000L)
+        assertFalse(Celular.precisaDoServidor(agora = 17_000L, visivelDesde = 10_000L))
+        // Leitura que veio pela internet não conta como Bluetooth: continua pedindo.
+        Celular.receber("""{"v":1,"t":21000,"internet":true}""", agora = 21_500L)
+        assertTrue(Celular.precisaDoServidor(agora = 21_600L, visivelDesde = 10_000L))
+        // Voltou para perto: para de pedir.
+        Celular.receber("""{"v":1,"t":23000}""", agora = 23_000L)
+        assertFalse(Celular.precisaDoServidor(agora = 23_100L, visivelDesde = 10_000L))
+    }
+
+    @Test
+    fun mesmaLeituraPelosDoisCaminhosValeUmaVez() {
+        assertNotNull(Celular.receber("""{"v":1,"t":5000}""", agora = 5_200L, porInternet = true))
+        assertNull(Celular.receber("""{"v":1,"t":5000,"internet":true}""", agora = 5_900L))
+    }
 }

@@ -65,6 +65,7 @@ public class RelogioPlugin extends Plugin {
     private volatile List<Node> nos = new ArrayList<>();
     private volatile long nosEm = 0;
     private volatile boolean atualizando = false;
+    private CaminhoProprio proprio;
 
     private final MessageClient.OnMessageReceivedListener ouvinteComando = (m) -> {
         String evento = CAMINHO_COMANDO.equals(m.getPath()) ? "comando" : CAMINHO_QUEDAS.equals(m.getPath()) ? "quedas" : null;
@@ -77,6 +78,12 @@ public class RelogioPlugin extends Plugin {
 
     @Override
     public void load() {
+        proprio = new CaminhoProprio(getContext(), (evento, json) -> {
+            JSObject o = new JSObject();
+            o.put("json", json);
+            notifyListeners(evento, o, true);
+        });
+        fila.execute(proprio::parear);
         try {
             Wearable.getMessageClient(getContext()).addListener(ouvinteComando);
         } catch (Exception ignorado) { /* sem Google Play Services: não há relógio */ }
@@ -87,6 +94,7 @@ public class RelogioPlugin extends Plugin {
         try {
             Wearable.getMessageClient(getContext()).removeListener(ouvinteComando);
         } catch (Exception ignorado) { /* nada a desligar */ }
+        proprio.usar(false);
         fila.shutdown();
         envio.shutdown();
         filaAdb.shutdown();
@@ -143,7 +151,14 @@ public class RelogioPlugin extends Plugin {
             }
             r.put("relogios", lista);
             lerVersao(r);
+            JSObject p = new JSObject();
+            p.put("par", proprio.temPar());
+            p.put("emUso", proprio.emUso());
+            if (proprio.erro() != null) p.put("erro", proprio.erro());
+            r.put("proprio", p);
             call.resolve(r);
+            // Com esta tela aberta, o par com o servidor se refaz logo. Depois da resposta, para não segurar a tela.
+            if (!proprio.temPar()) proprio.parear();
         });
     }
 
@@ -174,6 +189,8 @@ public class RelogioPlugin extends Plugin {
         String json = call.getString("json");
         if (json == null) { call.reject("Faltou o JSON."); return; }
         final byte[] dados = json.getBytes(StandardCharsets.UTF_8);
+        // Há instrumento ligado ou teste rodando: só assim vale abrir conexão com o servidor.
+        final boolean ligado = Boolean.TRUE.equals(call.getBoolean("ligado", false));
         final long pedido = SystemClock.elapsedRealtime();
         envio.execute(() -> {
             if (SystemClock.elapsedRealtime() - pedido > ESPERA_MAXIMA) { call.reject("Leitura velha."); return; }
@@ -189,6 +206,12 @@ public class RelogioPlugin extends Plugin {
                     } catch (Exception ignorado) { /* segue sem relógio */ }
                     nosEm = 0; // a próxima vez procura a capacidade de novo
                 }
+                // Longe: primeiro o nosso servidor; o caminho do Google fica de reserva.
+                boolean longe = true;
+                for (Node n : alvo) if (n.isNearby()) longe = false;
+                proprio.usar(longe && ligado);
+                if (!longe && proprio.horaDeParear() && !fila.isShutdown()) fila.execute(() -> { if (proprio.horaDeParear()) proprio.parear(); });
+                if (proprio.mandar(json)) { enviados = 1; alvo = new ArrayList<>(); }
                 for (Node n : alvo) {
                     try {
                         Tasks.await(Wearable.getMessageClient(getContext()).sendMessage(n.getId(), CAMINHO_LEITURAS, dados), 4, TimeUnit.SECONDS);
