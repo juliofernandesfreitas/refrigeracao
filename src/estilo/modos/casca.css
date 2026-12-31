@@ -143,7 +143,7 @@
 .cb-a2 { padding-right: 10px; } .cb-a2::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: repeating-linear-gradient(90deg, var(--faixa) 0 9px, transparent 9px 12px); } .cb-a2 .cb-t h1 { font-stretch: 84%; }
 /* Supervisório: caminho da planta até a tela. */
 :host(.topo) :is(.pc, .pc2) { background: var(--sup); }
-.cb-c1 { background: var(--tinta); color: var(--fundo); padding: 4px 6px 4px 0; } .cb-c1 .cb-t p { color: inherit; opacity: .82; } .cb-c1 .cb-t p:first-child::before { content: 'Planta  ›  '; white-space: pre; } .cb-c1 .cb-volta { border-right: 2px solid color-mix(in srgb, var(--fundo) 30%, transparent); width: 56px; height: 56px; } .cb-c1 .cb-b { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fundo) 45%, transparent); } .cb-c1 .cb-q { box-shadow: none; }
+.cb-c1 { background: var(--tinta); color: var(--fundo); padding: 4px 6px 4px 0; } .cb-c1 .cb-t p { color: inherit; opacity: .82; } .cb-c1 .cb-t p:first-child::before { content: 'Planta › '; } .cb-c1 .cb-volta { border-right: 2px solid color-mix(in srgb, var(--fundo) 30%, transparent); width: 56px; height: 56px; } .cb-c1 .cb-b { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fundo) 45%, transparent); } .cb-c1 .cb-q { box-shadow: none; }
 .pc .cb-ctx { background: var(--sup2); border-bottom: 2px solid var(--linha); }
 .cb-c2 { border-bottom: 1px solid var(--linha); } .cb-c2 .cb-t { padding-left: 12px; border-left: 4px solid var(--acao); } .cb-c2 .cb-t p:first-child::before { content: 'Planta › '; }
 .cb-c2 :is(.cb-volta, .cb-b) { border-radius: 24px; } .cb-c2 .cb-b:not(.cb-q) { box-shadow: inset 0 0 0 1.5px var(--linha); }

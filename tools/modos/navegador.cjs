@@ -40,3 +40,8 @@ exports.DADOS = (() => {
     'refrigeracao.cadastro.v1': { clientes: [{ id: 'c1', nome: 'Padaria de Exemplo', telefone: '', endereco: 'Rua de Exemplo, 100', criado: iso(90), atualizado: iso(2) }], equipamentos: [eq('e1', 'c1', 'Câmara de resfriados', 'Marca A', 'UC-12', 'S-0001'), eq('e2', null, 'Balcão refrigerado', 'Marca B', 'BR-3', 'S-0002')] },
   };
 })();
+/** Imita o Android só para o botão Voltar: a página acha que está no APK e o ouvinte fica guardado. */
+exports.COMO_APK = () => { const ouv = []; window.__voltar = () => ouv.forEach((f) => f({ canGoBack: true }));
+  window.androidBridge = { postMessage: () => {} };
+  window.Capacitor = { PluginHeaders: [{ name: 'App', methods: [{ name: 'addListener' }, { name: 'removeListener' }, { name: 'exitApp', rtype: 'promise' }] }],
+    nativeCallback: (pl, m, o, cb) => { if (m === 'addListener' && o.eventName === 'backButton') ouv.push(cb); return Promise.resolve('1'); }, nativePromise: () => Promise.resolve({}) }; };
