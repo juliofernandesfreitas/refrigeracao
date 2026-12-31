@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-31 02:30',
+    versao: '0.1.211',
+    titulo: 'Atualização de segurança da base do app',
+    itens: [
+      'A base que faz o app rodar no Android foi atualizada, com correções de segurança. As telas e as contas continuam iguais.',
+      'Esta parte só chega instalando o APK novo.',
+    ],
+  },
+  {
     id: '2026-12-30 00:10',
     versao: '0.1.210',
     titulo: 'Ajustes com cor e ícone nos temas da Central',
