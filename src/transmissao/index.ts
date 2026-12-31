@@ -10,9 +10,11 @@ import { temInstrumento } from '../relogio/pacote';
 import { alicateDeFora, desconectarAlicate, ouvirSituacaoAlicate, situacaoAlicate } from '../ui/AlicateBluetooth';
 import { salvarGravacaoAgora } from '../ui/gravacoes';
 import { desconectarManifold, manifoldDeFora, ouvirManifold, situacaoManifold } from '../ui/ManifoldBluetooth';
-import { naoPausar } from '../ui/telaAcesa';
+import { naoPausar, semPausaDisponivel } from '../ui/telaAcesa';
+import { numeroDoApk } from '../atualizacao/apkInstalado';
 import { desconectarVacuometro, ouvirVacuometro, situacaoVacuometro, vacuometroDeFora } from '../ui/VacuometroTesto';
 import { Acompanhante, type EstadoAcompanhar, type Recebida, type Recebidas } from './acompanhar';
+import { Diario, type Linha } from './registro';
 import { pacoteTransmissao, type Instrumentos } from './pacote';
 import { Transmissao, type EstadoTransmissao } from './sessao';
 
@@ -22,20 +24,37 @@ let lerCfg: () => EscolhaFluido & { altitude: number } = () => ({ fluido: 'R410A
 const ouvintes = new Set<(s: EstadoTransmissao) => void>();
 let relogio: ReturnType<typeof setInterval> | null = null;
 
+const CHAVE_DIARIO = 'refrigeracao.transmissao.diario.v1';
+const diario = new Diario(
+  (() => { try { const l: unknown = JSON.parse(localStorage.getItem(CHAVE_DIARIO) ?? '[]'); return Array.isArray(l) ? (l as Linha[]) : []; } catch { return []; } })(),
+  (l) => { try { localStorage.setItem(CHAVE_DIARIO, JSON.stringify(l)); } catch { /* sem espaço: fica na memória */ } },
+);
+export const linhasDoDiario = () => diario.ver();
+let faseAnterior: EstadoTransmissao['fase'] = 'parada';
+const usoLigado = () => temInstrumento(instrumentos.manifold, instrumentos.vacuometro, false, instrumentos.alicate);
+/** Uma volta da transmissão: anota no diário o que parou e manda, se for hora. */
+function volta(nova: boolean) { diario.olhar({ nova, ligado: usoLigado() }); transmissao.passo(nova); }
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (faseAnterior === 'ativa') diario.anotar(document.visibilityState === 'hidden' ? 'Tela bloqueada ou outro app na frente' : 'App ativo para o Android'); });
+
 const transmissao = new Transmissao({
   servidor: async () => (await import('./firebase')).abrirServidor(),
   pacote: () => ({
     json: JSON.stringify(pacoteTransmissao(instrumentos, lerCfg(), Date.now())),
-    ligado: temInstrumento(instrumentos.manifold, instrumentos.vacuometro, false, instrumentos.alicate),
+    ligado: usoLigado(),
   }),
   memoria: {
     ler: () => { try { return localStorage.getItem(CHAVE); } catch { return null; } },
     gravar: (s) => { try { if (s === null) localStorage.removeItem(CHAVE); else localStorage.setItem(CHAVE, s); } catch { /* sem espaço */ } },
   },
+  aoConfirmar: () => diario.confirmou(),
+  aoReligar: (motivo) => diario.anotar(motivo === 'muda' ? 'Conexão sem resposta: religando' : 'Sem conexão: religando'),
   aoMudar: (s) => {
+    if (s.fase === 'ativa' && faseAnterior !== 'ativa') { diario.anotar(`Transmissão no ar (APK ${numeroDoApk() || 'desconhecido'})`); diario.comecou(); setTimeout(() => { if (!semPausaDisponivel()) diario.anotar('Este APK é antigo: o Android pode pausar o app com a tela bloqueada. Instale o APK novo.'); }, 3000); }
+    if (s.fase !== 'ativa' && faseAnterior === 'ativa') { diario.parou(); diario.anotar(s.erro ?? 'Encerrada'); }
+    faseAnterior = s.fase;
     const noAr = s.fase === 'ativa' || s.fase === 'encerrando';
     naoPausar('transmissao', noAr);
-    if (noAr && !relogio) relogio = setInterval(() => transmissao.passo(), 1000);
+    if (noAr && !relogio) relogio = setInterval(() => volta(false), 1000);
     if (!noAr && relogio) { clearInterval(relogio); relogio = null; }
     ouvintes.forEach((f) => f(s));
   },
@@ -48,10 +67,10 @@ export function prepararTransmissao(cfg: typeof lerCfg): void {
   iniciada = true;
   lerCfg = cfg;
   instrumentos.manifold = situacaoManifold();
-  ouvirManifold((s) => { instrumentos.manifold = s; transmissao.passo(true); });
-  ouvirVacuometro((s) => { instrumentos.vacuometro = s; transmissao.passo(true); });
+  ouvirManifold((s) => { instrumentos.manifold = s; volta(true); });
+  ouvirVacuometro((s) => { instrumentos.vacuometro = s; volta(true); });
   // Passando por outras funções, as leituras do alicate não valem (mesma regra do relógio).
-  ouvirSituacaoAlicate((s, e, trocando) => { instrumentos.alicate = trocando ? { ...s, leitura: null } : s; instrumentos.estatistica = e; transmissao.passo(true); });
+  ouvirSituacaoAlicate((s, e, trocando) => { instrumentos.alicate = trocando ? { ...s, leitura: null } : s; instrumentos.estatistica = e; volta(true); });
   void transmissao.retomar();
   cuidarDaOrigem({ perguntar: () => new Promise((ok) => { responder?.(false); responder = ok; avisarPergunta(); }), parar: () => acompanhante.parar({ aviso: 'Você parou de acompanhar.' }) });
   // O app se atualizou ou recarregou no meio: volta a acompanhar. Fechado de vez, não volta.

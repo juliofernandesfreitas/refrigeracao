@@ -7,7 +7,7 @@ no 0.1.215. O relógio usa o mesmo banco por outro caminho (`relogio/PROTOCOLO.m
 
 1. O celular do técnico recebe o manifold, o vacuômetro e o alicate por Bluetooth, como sempre. A transmissão é só mais um
    ouvinte dessas leituras: não abre outra conexão.
-2. Em Aparelhos › Transmitir, ele escolhe 1, 2 ou 4 horas. O app sorteia um código de 128 bits e cria `assistir/{código}` no banco.
+2. Em Aparelhos › Transmitir, ele escolhe 1, 4 ou 12 horas. O app sorteia um código de 128 bits e cria `assistir/{código}` no banco.
 3. O visitante abre o link no navegador, sem conta. O código vai depois do `#`, que o navegador não manda ao servidor da página.
 4. Encerrar apaga a sessão. O app só diz "encerrada" com a confirmação do servidor; sem internet, fica "Encerramento pendente"
    e continua tentando, inclusive na próxima vez que abrir.
@@ -33,6 +33,9 @@ no 0.1.215. O relógio usa o mesmo banco por outro caminho (`relogio/PROTOCOLO.m
 - **Tela apagada ou outro app:** com a página escondida, o Firebase espera até 5 minutos para reconectar depois de qualquer queda. Por isso o app
   vigia sozinho: sem conexão, ou com ela muda há 8 s, larga e abre outra, chamado pelas leituras do Bluetooth. No Android,
   `SegundoPlano.semPausa` diz ao WebView que a janela segue visível, para ele não segurar nem congelar a página.
+- **Diário** (`src/transmissao/registro.ts`): anota no celular quando o Bluetooth, o app ou a internet pararam, para a tela Transmitir mostrar.
+- **Prazo:** o limite de 12 h está em `HORAS` (`sessao.ts`) e nas regras do banco. Ao aumentar, publique as regras antes do app: com as antigas, o
+  banco recusa o prazo maior, e o app mostra a mesma mensagem de celular não autorizado.
 - **Recusa do banco** só encerra a transmissão quando é de três leituras frescas seguidas. As que ficaram presas numa queda voltam recusadas por
   serem velhas, e até o 0.1.216 isso podia encerrar a sessão.
 - **Quem transmite:** só a conta anônima que estiver em `tecnicos/{conta}: true`, cadastrada à mão no console. O app mostra a conta
@@ -85,8 +88,9 @@ dados com o custo da conexão.
 
 ## Próximas etapas, cada uma com autorização do Júlio
 
-1. Conferir entre dois celulares, com a 0.1.217, a transmissão por 15 minutos ou mais com a tela bloqueada e em outro app. No 0.1.216 ela
-   parava depois de um tempo. A parte nativa (`semPausa`) só foi compilada, não testada em aparelho. O acompanhamento dentro do app (0.1.215) já
+1. **Em aberto:** depois de publicada a 0.1.217, o Júlio relatou em 31/12/2026 que a transmissão ainda para com a tela bloqueada
+   (versão do APK instalado não confirmada). Causa ainda não conhecida;
+   o diário (0.1.218) é para achá-la. O atraso ficou em uns 3 s. A parte nativa (`semPausa`) só foi compilada, não testada em aparelho. O acompanhamento dentro do app (0.1.215) já
    funcionou entre dois celulares em 31/12/2026, com 5 a 10 s de atraso.
 2. Se a página do visitante mudar, publicar de novo, num computador com a conta Google do projeto:
 

@@ -69,9 +69,12 @@ export function manterVivo(fonte: string, ligar: boolean): void {
 
 /** Quem está mandando ou recebendo pela internet com a tela apagada: além de vivo, o app não pode ser pausado. */
 const semPausa = new Set<string>();
+/** O APK aceitou manter a página ativa? null = ainda não perguntou. */
+let aceitou: boolean | null = null;
+export const semPausaDisponivel = () => aceitou !== false;
 export function naoPausar(fonte: string, ligar: boolean): void {
   manterVivo(fonte, ligar);
   if (ligar === semPausa.has(fonte)) return;
   if (ligar) semPausa.add(fonte); else semPausa.delete(fonte);
-  try { void segundoPlano()?.semPausa({ ligar: semPausa.size > 0 }).catch(() => { /* APK antigo: segue como antes */ }); } catch { /* sem plugin */ }
+  try { void segundoPlano()?.semPausa({ ligar: semPausa.size > 0 }).then(() => { aceitou = true; }, () => { aceitou = false; /* APK antigo: segue como antes */ }); } catch { /* sem plugin */ }
 }

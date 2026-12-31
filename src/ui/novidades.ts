@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-31 20:00',
+    versao: '0.1.218',
+    titulo: 'Transmissão de até 12 horas e diário',
+    itens: [
+      'Em Transmitir leituras, o tempo agora é de 1, 4 ou 12 horas. Acima de 4 horas, deixe o celular no carregador.',
+      'Novo Diário da transmissão, na mesma tela: se ela parar, ele diz a hora e se quem parou foi o Bluetooth, o app ou a internet. Dá para copiar e mandar.',
+    ],
+  },
+  {
     id: '2026-12-31 18:00',
     versao: '0.1.217',
     titulo: 'Transmissão continua com a tela bloqueada',
