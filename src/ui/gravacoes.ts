@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Gravador, guardarGravacao, type Gravacao, type LeituraManifoldGravada, type LeituraVacuometroGravada, type SituacaoInstrumento } from '../core/gravacao';
 import { INTERVALO_VERIFICACAO_S, verificarGravacao, type ContextoVerificacao, type Verificacao } from '../core/avisosGravacao';
+import { leiturasDeFora } from '../bluetooth/origem';
 import { ouvirManifold } from './ManifoldBluetooth';
 import { ouvirVacuometro } from './VacuometroTesto';
 import { abrirBanco, type Banco } from './gravacoesBanco';
@@ -63,6 +64,7 @@ export function iniciarGravacaoAutomatica(ctx: () => ContextoVerificacao, bancoP
   contexto = ctx;
   if (gravador) return;
   gravador = new Gravador({
+    deOutroCelular: leiturasDeFora,
     aoMudar: (g) => {
       const comecou = !atual && !!g;
       // Cópia rasa das séries: a tela compara pela identidade para saber se mudou.

@@ -1,7 +1,7 @@
 # Transmissão das leituras para outro celular (piloto)
 
-Situação em 31/12/2026: **etapa 1 pronta na branch, testada só no emulador.** Nada foi publicado no Firebase, a página continua
-fechada e não há APK. O relógio está fora do escopo.
+Situação em 31/12/2026: **publicada no app 0.1.213**, com as regras e a página no Firebase. Acompanhar dentro do app (abaixo) está na
+branch, sem publicar. O relógio usa o mesmo banco por outro caminho (`relogio/PROTOCOLO.md`).
 
 ## Como funciona
 
@@ -29,10 +29,25 @@ fechada e não há APK. O relógio está fora do escopo.
   recusa leitura medida há mais de 15 s.
 - **Quem transmite:** só a conta anônima que estiver em `tecnicos/{conta}: true`, cadastrada à mão no console. O app mostra a conta
   quando ela é recusada. Limpar os dados do app cria outra conta.
-- **O que vai:** só leituras e gás. Sem cliente, endereço, localização nem identificação dos aparelhos. Pressão em psi.
+- **O que vai:** leituras, gás e a altitude usada nas contas. Sem cliente, endereço, localização nem identificação dos aparelhos. Na página, pressão em psi.
 - **Um arquivo de regras para o banco inteiro.** Publicar regras troca todas. `servidor/regras.json` traz a parte do relógio (`pares`,
   PR #163) e a da transmissão (`tecnicos` e `assistir`); é igual nas duas branches. Publique sempre o arquivo inteiro.
 - **Ordem combinada com o Júlio em 31/12/2026:** o relógio (PR #163) entra antes da transmissão.
+
+## Acompanhar dentro do app
+
+Quem tem o app pode abrir o link em Aparelhos › Transmitir › Acompanhar outro celular (colando ou fotografando o QR code).
+
+- `src/transmissao/acompanhar.ts` recebe e confere campo a campo; `src/transmissao/index.ts` entrega às telas.
+- A troca de origem fica nos três módulos por onde todas as telas leem (`manifoldDeFora`, `vacuometroDeFora`, `alicateDeFora`). Painel, gráfico,
+  diagnóstico, gravação e relógio de quem acompanha não sabem a diferença. `src/bluetooth/origem.ts` impede as duas origens juntas.
+- O pacote leva também `bruto`: as leituras como o instrumento mandou, para as contas serem refeitas com o gás e a altitude de lá. A página
+  do navegador ignora esse campo, e as regras do banco não mudam. Celular com app anterior a esta versão não manda `bruto`: quem acompanha é
+  avisado para pedir a atualização.
+- Leitura parada: a faixa fica amarela depois de 6 s e o valor sai das telas depois de 15 s. Os campos já preenchidos no Diagnóstico ficam,
+  como acontece quando o manifold daqui desconecta.
+- O alicate atualiza a cada 2 s, e não 5 vezes por segundo; mínimo e máximo contam desde que a pessoa começou a acompanhar.
+- Gravações saem marcadas com `deOutroCelular`.
 
 ## Limites conhecidos
 
@@ -53,19 +68,17 @@ node servidor/testar-regras.mjs /tmp/db.jar
 
 Para ver no navegador: `VITE_EMULADOR=1 npm run dev` e abrir com `?bt=falso`, com o emulador de contas na porta 9099 e o do banco na 9000.
 
-**Verificado em 31/12/2026:** testes automáticos; regras no emulador oficial; e, no navegador com instrumentos de mentira, conta não
-autorizada, transmissão ao vivo, técnico sem internet, volta sozinha, app recarregado, encerramento e nova tentativa de acesso.
+**Verificado em 31/12/2026:** testes automáticos; regras no emulador oficial; no navegador, com instrumentos de mentira, a transmissão e o
+acompanhamento dentro do app entre dois aplicativos abertos (QR fotografado, atraso, volta, recarga, encerramento, gravação e instrumentos nos
+dois lados).
 
-**Não verificado:** nada em celular real (4G, tela bloqueada, app fechado à força, compartilhar pelo Android) nem no banco de verdade
-com as regras novas. O consumo de dados com o custo da conexão não foi medido.
+**Não verificado:** acompanhar dentro do app em celular real; transmissão com a tela bloqueada, pelo 4G e com o app fechado à força; consumo de
+dados com o custo da conexão.
 
 ## Próximas etapas, cada uma com autorização do Júlio
 
-1. **Firebase (console):** confirmar plano Spark sem cartão, login anônimo ligado, restrições da chave (a que está no código é a do app
-   Android do PR #163; a web pode precisar de um app Web). Publicar `servidor/regras.json`.
-2. **Publicar a página no Firebase Hosting** (escolha do Júlio em 31/12/2026). Endereço: `https://refrigeracao-relogio.web.app/acompanhar.html`.
-   Vai só esse arquivo; o app e o porteiro da Netlify não mudam. A produção da Netlify foi descartada porque estava na versão de 05/12/2026.
-   Num computador com o Node 22 e a conta Google do projeto, nesta branch:
+1. Publicar o acompanhamento dentro do app (0.1.215) e testar entre dois celulares, inclusive com a tela bloqueada.
+2. Se a página do visitante mudar, publicar de novo, num computador com a conta Google do projeto:
 
    ```bash
    npm ci && npm run visitante
@@ -79,7 +92,5 @@ com as regras novas. O consumo de dados com o custo da conexão não foi medido.
    npx firebase-tools deploy --only hosting
    ```
 
-   Se o Hosting ainda não estiver ligado, abra Hosting no console e toque em "Começar" antes. O `firebase.json` não tem as regras do
-   banco de propósito, para a publicação da página nunca trocá-las. Para tirar do ar: `npx firebase-tools hosting:disable`.
-3. **APK de teste** e os testes em celular acima. Autorizar a conta do celular em `tecnicos`.
-4. **Merge**, que publica o app e o APK. Conferir antes o número da versão em `src/ui/novidades.ts`.
+   O `firebase.json` não tem as regras do banco de propósito, para a publicação da página nunca trocá-las. As regras são coladas no console.
+   Para tirar a página do ar: `npx firebase-tools hosting:disable`.

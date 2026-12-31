@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-31 14:00',
+    versao: '0.1.215',
+    titulo: 'Leituras de outro celular dentro do app',
+    itens: [
+      'Recebeu um link de leituras? Em Aparelhos › Transmitir, cole o link ou fotografe o QR code em Acompanhar outro celular. O painel, o gráfico, o diagnóstico e a gravação passam a usar as leituras de lá, como se os instrumentos estivessem aqui.',
+      'Uma faixa roxa mostra que as leituras são de outro celular. Se atrasarem, ela fica amarela, e o valor sai da tela depois de 15 segundos.',
+      'O gás e a altitude das contas são os do local da medição. As gravações ficam marcadas como "de outro celular".',
+      'É só para acompanhar: as teclas do alicate ficam com quem está com ele. Se você ligar os seus instrumentos, o app pergunta qual usar.',
+      'Os dois celulares precisam desta versão. Quem não tem o app continua abrindo o link no navegador.',
+    ],
+  },
+  {
     id: '2026-12-31 12:00',
     versao: '0.1.214',
     titulo: 'Cada modo com o próprio botão na lista de temas',

@@ -2,6 +2,7 @@ import { comCaminho } from './caminhos';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ManifoldAoVivo, type SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
 import { ble } from '../bluetooth/plugin';
+import { leiturasDeFora, pararLeiturasDeFora, podeUsarOsProprios } from '../bluetooth/origem';
 import type { LeituraElitech } from '../bluetooth/elitech';
 import { SEM_EXTREMOS, somarExtremos, type Extremos } from '../bluetooth/painel';
 import { camposDaLeitura } from '../foto/visor';
@@ -34,8 +35,13 @@ function aoMudar(s: SituacaoAoVivo) {
   }
   ouvintes.forEach((f) => f(s));
 }
+/** Leitura que chega de outro celular, no lugar da do Bluetooth; null = vale a deste celular. */
+let deFora: SituacaoAoVivo | null = null;
+export function manifoldDeFora(s: SituacaoAoVivo | null): void { deFora = s; aoMudar(situacaoAtual()); }
+const situacaoAtual = (): SituacaoAoVivo => deFora ?? manifold().situacao();
+
 function manifold(): ManifoldAoVivo {
-  conexao ??= new ManifoldAoVivo(ble, aoMudar, {
+  conexao ??= new ManifoldAoVivo(ble, (s) => { if (!deFora) aoMudar(s); }, {
     memoria: {
       ler: () => { try { return localStorage.getItem(CHAVE_MANIFOLD); } catch { return null; } },
       gravar: (id) => { try { localStorage.setItem(CHAVE_MANIFOLD, id); } catch { /* sem espaço */ } },
@@ -49,10 +55,10 @@ let desconectouAMao = false;
 let jaTentouAoAbrir = false;
 
 /** Liga a conexão com o manifold (de qualquer tela). */
-export function conectarManifold(): Promise<void> { desconectouAMao = false; return manifold().conectar(); }
+export async function conectarManifold(): Promise<void> { if (!(await podeUsarOsProprios())) return; desconectouAMao = false; return manifold().conectar(); }
 
 /** Desliga a conexão a pedido do técnico. */
-export function desconectarManifold(): Promise<void> { desconectouAMao = true; return manifold().desconectar(); }
+export async function desconectarManifold(): Promise<void> { if (deFora) { pararLeiturasDeFora(); return; } desconectouAMao = true; return manifold().desconectar(); }
 
 /** Já conectou alguma vez neste celular (sabe o endereço). */
 export function manifoldConhecido(): boolean { try { return !!localStorage.getItem(CHAVE_MANIFOLD); } catch { return false; } }
@@ -63,7 +69,7 @@ export function manifoldConhecido(): boolean { try { return !!localStorage.getIt
  */
 export function conectarManifoldAoAbrir(): Promise<void> {
   const m = manifold();
-  if (jaTentouAoAbrir || desconectouAMao || !manifoldConhecido() || m.situacao().estado !== 'parado') return Promise.resolve();
+  if (leiturasDeFora() || jaTentouAoAbrir || desconectouAMao || !manifoldConhecido() || m.situacao().estado !== 'parado') return Promise.resolve();
   jaTentouAoAbrir = true;
   return m.conectar().then(() => {
     const s = m.situacao();
@@ -72,7 +78,7 @@ export function conectarManifoldAoAbrir(): Promise<void> {
 }
 
 /** Situação agora (sem assinar as mudanças). */
-export function situacaoManifold(): SituacaoAoVivo { return manifold().situacao(); }
+export function situacaoManifold(): SituacaoAoVivo { return situacaoAtual(); }
 
 /** Mínimo e máximo das pressões (psi) desde que conectou. */
 export function extremosDoManifold(): Extremos { return extremos; }
@@ -80,7 +86,7 @@ export function extremosDoManifold(): Extremos { return extremos; }
 /** Zera o mínimo e o máximo (começam de novo na próxima leitura). */
 export function zerarExtremos(): void {
   extremos = SEM_EXTREMOS;
-  const s = { ...manifold().situacao() };
+  const s = { ...situacaoAtual() };
   ouvintes.forEach((f) => f(s));
 }
 
@@ -92,11 +98,10 @@ export function ouvirManifold(f: (s: SituacaoAoVivo) => void): () => void {
 }
 
 export function useManifoldAoVivo(): SituacaoAoVivo {
-  const m = manifold();
-  const [s, setS] = useState(() => m.situacao());
+  const [s, setS] = useState(situacaoAtual);
   useEffect(() => {
     ouvintes.add(setS);
-    setS(m.situacao());
+    setS(situacaoAtual());
     return () => { ouvintes.delete(setS); };
   }, []);
   return s;

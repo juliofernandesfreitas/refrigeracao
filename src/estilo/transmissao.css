@@ -3,7 +3,7 @@
 .transm-horas .botao { padding: 0 8px; }
 .transm-iniciar { width: 100%; }
 .transm-qr { display: block; width: min(100%, 240px); margin: var(--e4) auto; border-radius: 12px; }
-.transm-botoes { display: grid; gap: var(--e2); margin-bottom: var(--e2); }
+.transm-botoes { display: grid; gap: var(--e2); margin: var(--e3) 0 var(--e2); }
 .transm-encerrar { background: var(--cor-critico-fundo); color: var(--cor-critico); box-shadow: inset 0 0 0 1.5px currentColor; }
 .transm-conta { font-family: 'JetBrains Mono', monospace; overflow-wrap: anywhere; user-select: all; margin: var(--e2) 0 var(--e3); }
 .transm-recado { border-radius: 14px; padding: 12px 14px; font-weight: var(--fw-medio); }
@@ -11,6 +11,8 @@
 .transm-recado.erro { background: var(--cor-critico-fundo); color: var(--cor-critico); }
 
 .transm-faixa { display: flex; align-items: center; gap: 8px; margin: 8px 0; border-radius: 12px; background: #0B7A43; color: #fff; }
+.transm-faixa.de-fora { background: #6A35C9; }
+.transm-recado.atencao { background: var(--cor-atencao-fundo); color: var(--cor-atencao); margin: var(--e3) 0; }
 .transm-faixa.parada { background: #FFD069; color: #3D2800; }
 .transm-faixa button { min-height: 44px; border: 0; background: none; color: inherit; font-size: 15px; font-weight: 700; }
 .transm-faixa-texto { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; text-align: left; }

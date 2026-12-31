@@ -3,10 +3,11 @@ import { Capacitor } from '@capacitor/core';
 import { BleClient } from '@capacitor-community/bluetooth-le';
 import type { Ble } from './captura';
 import { bleFalso } from './falso';
+import { leiturasDeFora } from './origem';
 import { modoTesteLigado } from './teste';
 
-/** O plugin de Bluetooth só existe no APK novo; APKs antigos e o navegador não têm. */
-export const temBluetooth = () => modoTesteLigado() || (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BluetoothLe'))
+/** Há de onde vir leitura: o plugin de Bluetooth (só no APK novo; o navegador não tem) ou outro celular, pela internet. */
+export const temBluetooth = () => leiturasDeFora() || modoTesteLigado() || (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BluetoothLe'))
   // Só para ver as telas no navegador durante o desenvolvimento (npm run dev, endereço com ?bt).
   || (import.meta.env.DEV && location.search.includes('bt'));
 

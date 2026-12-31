@@ -29,6 +29,8 @@ export interface Gravacao {
   fluidoManual?: string | null;
   /** Local ou observação que o técnico escreveu depois. */
   obs: string;
+  /** As leituras vieram de outro celular, pela internet, e não dos instrumentos deste. */
+  deOutroCelular?: true;
   manifold: PontoManifold[];
   vacuometro: PontoVacuometro[];
   /** Verificações a cada 5 minutos (possíveis problemas apontados pelas leituras). */
@@ -75,6 +77,8 @@ export const instrumentosDa = (g: Gravacao): InstrumentoGravado[] => [
 
 interface Opcoes {
   agora?: () => number;
+  /** As leituras de agora vêm de outro celular? */
+  deOutroCelular?: () => boolean;
   novoId?: () => string;
   /** A gravação em andamento mudou (ponto novo, começou, terminou); null = nenhuma. */
   aoMudar?: (g: Gravacao | null) => void;
@@ -122,6 +126,7 @@ export class Gravador {
     this.g = {
       id: this.op.novoId?.() ?? `${agora.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       inicio: agora, fim: null, passo: PASSO_INICIAL_S, fluido: null, obs: '', manifold: [], vacuometro: [], avisos: [], camara: [],
+      ...(this.op.deOutroCelular?.() && { deOutroCelular: true as const }),
     };
     this.ultimoPonto = { manifold: -Infinity, vacuometro: -Infinity };
   }

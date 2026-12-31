@@ -3,8 +3,10 @@
  * Sem nome nem endereço dos aparelhos, sem testes e sem dados do atendimento.
  */
 import type { SituacaoAlicate } from '../bluetooth/alicateAoVivo';
-import type { Estatistica } from '../bluetooth/cms061';
+import type { Estatistica, LeituraAlicate } from '../bluetooth/cms061';
+import type { LeituraElitech } from '../bluetooth/elitech';
 import type { SituacaoAoVivo } from '../bluetooth/manifoldAoVivo';
+import type { LeituraTesto } from '../bluetooth/testo552';
 import type { SituacaoVacuometro } from '../bluetooth/vacuometroAoVivo';
 import type { EscolhaFluido } from '../core/fluidoManifold';
 import { alicateDoPacote, pacoteRelogio, type PacoteRelogio } from '../relogio/pacote';
@@ -15,7 +17,10 @@ export type ManifoldVisto = ComIdade<Omit<NonNullable<PacoteRelogio['manifold']>
 export type VacuometroVisto = ComIdade<NonNullable<PacoteRelogio['vacuometro']>>;
 export type AlicateVisto = ComIdade<NonNullable<PacoteRelogio['alicate']>>;
 
-export interface PacoteTransmissao { v: 1; manifold?: ManifoldVisto; vacuometro?: VacuometroVisto; alicate?: AlicateVisto }
+/** Leituras como o instrumento mandou, para o app de outro celular refazer as próprias contas. A página do navegador ignora. */
+export interface Bruto { manifold?: LeituraElitech; vacuometro?: LeituraTesto; alicate?: LeituraAlicate; altitude: number }
+
+export interface PacoteTransmissao { v: 1; manifold?: ManifoldVisto; vacuometro?: VacuometroVisto; alicate?: AlicateVisto; bruto?: Bruto }
 
 export interface Instrumentos {
   manifold: SituacaoAoVivo | null;
@@ -34,5 +39,12 @@ export function pacoteTransmissao(i: Instrumentos, cfg: EscolhaFluido & { altitu
   }
   if (r.vacuometro) p.vacuometro = 'micron' in r.vacuometro ? { ...r.vacuometro, idadeMs: idade(i.vacuometro?.quandoVacuo) } : r.vacuometro;
   if (r.alicate) p.alicate = 'texto' in r.alicate ? { ...r.alicate, idadeMs: idade(i.alicate?.quando) } : r.alicate;
+  // Só vai cru o que também vai com valor: o que está velho não sai por nenhum dos dois.
+  const b: Bruto = { altitude: cfg.altitude };
+  const m = i.manifold?.leitura;
+  if (p.manifold?.idadeMs !== undefined && m) b.manifold = { ...m, fluido: cfg.fluidoManual ? cfg.fluido : m.fluido };
+  if (p.vacuometro?.idadeMs !== undefined && i.vacuometro?.leitura) b.vacuometro = i.vacuometro.leitura;
+  if (p.alicate?.idadeMs !== undefined && i.alicate?.leitura) b.alicate = i.alicate.leitura;
+  if (b.manifold || b.vacuometro || b.alicate) p.bruto = b;
   return p;
 }
