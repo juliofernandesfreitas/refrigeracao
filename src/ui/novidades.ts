@@ -15,8 +15,8 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-31 02:00',
-    versao: '0.1.211',
+    id: '2026-12-31 11:00',
+    versao: '0.1.213',
     titulo: 'Transmitir as leituras para outro celular',
     itens: [
       'Em Aparelhos › Transmitir (ou Ajustes › Transmitir leituras, nos temas de Ajustes em lista): escolha 1, 2 ou 4 horas e mande o link. Quem abrir vê o manifold, o vacuômetro e o alicate no navegador, sem instalar nada.',
@@ -24,6 +24,20 @@ export const NOVIDADES: readonly Novidade[] = [
       'Leitura atrasada aparece em amarelo, com o tempo. Passou de 15 segundos sem medir, o valor some.',
       'Uma faixa mostra que você está transmitindo. Ao encerrar, o link para de abrir. Sem internet, o app avisa que falta confirmar e continua tentando.',
       'Em teste: só funciona nos celulares autorizados.',
+    ],
+  },
+  {
+    id: '2026-12-31 09:00',
+    versao: '0.1.211',
+    titulo: 'Tema Modos: quatro jeitos de medir na tela inicial',
+    itens: [
+      'Em Ajustes › Aparência, o tema Modos troca a tela inicial por quatro modos: Instrumentação, Supervisório, Atendimento e Engenharia. A troca é na hora, pelo nome do modo no alto da tela. Os outros 11 temas continuam iguais.',
+      'Instrumentação: mostrador de ponteiros ou digital, com a faixa verde de onde a pressão deveria estar. Segurar o dedo no mostrador para a leitura.',
+      'Supervisório: cada medida no lugar dela, no desenho da instalação. Tem a versão avançada, ilustrada, e a clássica, em esquema.',
+      'Atendimento: a visita em cinco passos, de Chegar a Registrar. Engenharia: todos os indicadores na mesma mesa, com gráficos.',
+      'Os quatro usam as mesmas leituras, a mesma gravação e o mesmo resultado das outras telas. Sem leitura, aparece um traço, e a tela diz se o número é ao vivo, digitado ou parado.',
+      'Duas identidades para escolher: unificada, com uma cor viva por modo, ou de cada modo, com cores e letra próprias. No claro e no escuro.',
+      'A animação econômica descansa ventiladores e bolhas 6 segundos depois do último toque, para poupar bateria. A leitura não para.',
     ],
   },
   {

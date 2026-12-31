@@ -1,0 +1,31 @@
+/** Dicionário das fontes de amostra: acompanha o arquivo bruto. A cobertura é o que se sabe, não o que se supõe. */
+export interface FonteDic { interface: string; relogio: string; resolucao: string; cobre: string; naoCobre: string }
+const M = 'monotônico do Android', P = 'da página, alinhado ao do Android no começo e no fim do trecho';
+export const FONTES: Record<string, FonteDic> = {
+  'janela.total': { interface: 'FrameMetrics.TOTAL_DURATION', relogio: M, resolucao: 'por quadro', cobre: 'Tempo de cada quadro desenhado na janela do Lab', naoCobre: 'O JavaScript e a montagem da página, em processo separado' },
+  'janela.gpu': { interface: 'FrameMetrics.GPU_DURATION', relogio: M, resolucao: 'por quadro', cobre: 'GPU que o Android atribui à janela', naoCobre: 'Uso da GPU do aparelho; cobertura do trabalho do WebView não comprovada' },
+  'janela.folga_prazo': { interface: 'FrameMetrics.DEADLINE − TOTAL_DURATION', relogio: M, resolucao: 'por quadro', cobre: 'Quanto sobrou até o prazo; negativo é atraso', naoCobre: 'Se o quadro foi à tela' },
+  'janela.sem_registro': { interface: 'FrameMetrics (avisos perdidos)', relogio: M, resolucao: 'por aviso', cobre: 'Quadros que o Android desenhou sem entregar a medida', naoCobre: '' },
+  engasgo: { interface: 'registerOnJankDataListener', relogio: M + ', pelo vsync do quadro', resolucao: 'por quadro', cobre: 'Classificação do próprio sistema', naoCobre: 'O motivo do engasgo' },
+  'engasgo.hora_aproximada': { interface: 'registerOnJankDataListener', relogio: M + ', na chegada do aviso', resolucao: 'por quadro', cobre: 'Classificação do próprio sistema, sem par de vsync', naoCobre: 'O instante exato' },
+  vsync: { interface: 'Choreographer.postVsyncCallback', relogio: M, resolucao: 'por vsync', cobre: 'Ritmo oferecido ao Lab', naoCobre: 'Se o quadro foi aproveitado' },
+  apresentado: { interface: 'SurfaceControl.TransactionStats', relogio: M, resolucao: 'por quadro', cobre: 'Instante em que a janela foi à tela', naoCobre: 'Se o conteúdo da página mudou: ver o teste Conferir a evidência' },
+  'apresentado.sem_horario': { interface: 'SurfaceControl.TransactionStats', relogio: M, resolucao: 'por resposta', cobre: 'Respostas sem horário', naoCobre: '' },
+  'pagina.quadro': { interface: 'requestAnimationFrame', relogio: P, resolucao: 'por chamada', cobre: 'Cadência do JavaScript', naoCobre: 'Desenho e apresentação' },
+  'pagina.movimento': { interface: 'getAnimations, requestAnimationFrame do conteúdo, toque e rolagem', relogio: P, resolucao: 'por volta da tela, só quando muda', cobre: '1: algo se move na página; 0: nada se move. Prova as pausas', naoCobre: 'Se o quadro foi desenhado' },
+  'pagina.tarefa_longa': { interface: 'PerformanceObserver longtask', relogio: P, resolucao: 'acima de 50 ms', cobre: 'Travamentos da linha principal da página', naoCobre: 'Tarefas menores' },
+  'pagina.quadro_longo': { interface: 'PerformanceObserver long-animation-frame', relogio: P, resolucao: 'acima de 50 ms', cobre: 'Quadros longos da página', naoCobre: 'Quadros menores' },
+  'pagina.marca': { interface: 'performance.now', relogio: P, resolucao: 'por evento', cobre: 'Abertura, troca, gesto ou atualização do código visual; o valor é a duração em ms ou o código', naoCobre: '' },
+  'pagina.codigo': { interface: 'canvas do teste de evidência', relogio: P, resolucao: 'por atualização', cobre: 'Código desenhado pela página', naoCobre: '' },
+  'bateria.corrente': { interface: 'BatteryManager.CURRENT_NOW', relogio: M, resolucao: 'cerca de 0,3 s, só quando muda', cobre: 'Celular inteiro', naoCobre: 'Quanto é do Lab' },
+  'bateria.tensao': { interface: 'ACTION_BATTERY_CHANGED', relogio: M + ', na leitura', resolucao: '1 s; o Android atualiza mais devagar', cobre: 'Bateria', naoCobre: '' },
+  'bateria.temperatura': { interface: 'ACTION_BATTERY_CHANGED', relogio: M + ', na leitura', resolucao: '1 s; o Android atualiza mais devagar', cobre: 'Bateria', naoCobre: 'CPU, GPU e superfície' },
+  'bateria.carga': { interface: 'BatteryManager.CHARGE_COUNTER', relogio: M, resolucao: '1 s; muda em degraus', cobre: 'Celular inteiro', naoCobre: 'Quanto é do Lab' },
+  'termico.folga': { interface: 'PowerManager.getThermalHeadroom', relogio: M, resolucao: '2 s', cobre: 'Proximidade do limite térmico do aparelho', naoCobre: 'Temperatura em graus' },
+  'termico.estado': { interface: 'PowerManager.getCurrentThermalStatus', relogio: M, resolucao: '2 s', cobre: 'Nível térmico do sistema', naoCobre: 'Temperatura em graus' },
+  'cpu.lab': { interface: 'Process.getElapsedCpuTime', relogio: M, resolucao: '0,5 s', cobre: 'CPU do processo do Lab', naoCobre: 'O processo isolado da página; o quanto do WebView entra aqui é verificado no teste de carga' },
+  'mem.rss': { interface: '/proc/self/statm', relogio: M, resolucao: '0,5 s', cobre: 'Memória residente do processo do Lab', naoCobre: 'Processo da página e parte da memória gráfica' },
+  'mem.pss_depois': { interface: 'Debug.getMemoryInfo', relogio: M, resolucao: 'uma leitura, logo depois do trecho', cobre: 'Memória do processo do Lab', naoCobre: 'Processo da página' },
+  'mem.graficos_depois': { interface: 'Debug.getMemoryInfo (summary.graphics)', relogio: M, resolucao: 'uma leitura, logo depois do trecho', cobre: 'Memória gráfica atribuída ao Lab', naoCobre: 'Memória gráfica de outros processos' },
+  'tela.taxa': { interface: 'Display.getRefreshRate', relogio: M, resolucao: '1 s', cobre: 'Taxa informada da tela', naoCobre: 'Mudanças entre leituras' },
+};
