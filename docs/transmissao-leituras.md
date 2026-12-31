@@ -17,7 +17,7 @@ fechada e não há APK. O relógio está fora do escopo.
 | `src/transmissao/sessao.ts` | Abrir, mandar, retomar e encerrar (sem rede nem Bluetooth, para testar) |
 | `src/transmissao/firebase.ts` | Ligação com o banco, carregada só ao transmitir |
 | `src/transmissao/pacote.ts` | Leituras com a idade de cada medição; reaproveita `src/relogio/pacote.ts` sem mudá-lo |
-| `src/transmissao/pagina/`, `acompanhar.html` | Página do visitante, montada em um arquivo só |
+| `src/transmissao/pagina/`, `acompanhar.html` | Página do visitante; `npm run visitante` a monta em um arquivo só (`vite.visitante.config.ts`) |
 | `src/ui/Transmissao.tsx` | Tela do técnico e a faixa "Transmitindo" |
 | `servidor/regras.json` | Regras do banco |
 
@@ -62,10 +62,23 @@ com as regras novas. O consumo de dados com o custo da conexão não foi medido.
 
 1. **Firebase (console):** confirmar plano Spark sem cartão, login anônimo ligado, restrições da chave (a que está no código é a do app
    Android do PR #163; a web pode precisar de um app Web) e quais regras estão no ar. Publicar `servidor/regras.json`.
-2. **Endereço da página: a decidir.** O plano era a Netlify, mas a produção `refrigeracao-y7jo` estava na versão de 05/12/2026 em
-   31/12/2026: a `main` não chega lá sozinha.
-   - Firebase Hosting: publica só `dist/acompanhar.html`, sem mexer no porteiro. Pede um comando num computador com a conta do projeto.
-   - Netlify: publicar a produção (gasta créditos do plano) e liberar só `/acompanhar.html` e `/acompanhar` em `netlify/edge-functions/porteiro.ts`.
-   - Nos dois casos, o endereço fica em `SITE`, em `src/transmissao/link.ts`.
+2. **Publicar a página no Firebase Hosting** (escolha do Júlio em 31/12/2026). Endereço: `https://refrigeracao-relogio.web.app/acompanhar.html`.
+   Vai só esse arquivo; o app e o porteiro da Netlify não mudam. A produção da Netlify foi descartada porque estava na versão de 05/12/2026.
+   Num computador com o Node 22 e a conta Google do projeto, nesta branch:
+
+   ```bash
+   npm ci && npm run visitante
+   ```
+
+   ```bash
+   npx firebase-tools login
+   ```
+
+   ```bash
+   npx firebase-tools deploy --only hosting
+   ```
+
+   Se o Hosting ainda não estiver ligado, abra Hosting no console e toque em "Começar" antes. O `firebase.json` não tem as regras do
+   banco de propósito, para a publicação da página nunca trocá-las. Para tirar do ar: `npx firebase-tools hosting:disable`.
 3. **APK de teste** e os testes em celular acima. Autorizar a conta do celular em `tecnicos`.
 4. **Merge**, que publica o app e o APK. Conferir antes o número da versão em `src/ui/novidades.ts`.

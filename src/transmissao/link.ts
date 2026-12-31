@@ -1,6 +1,6 @@
 /** Código e endereço da transmissão. O código vai depois do "#": o navegador não o manda ao servidor da página. */
-/** O mesmo site do app (ENDERECO_ATUALIZACAO), escrito aqui para a página do visitante não carregar o atualizador. */
-export const SITE = 'https://refrigeracao-y7jo.netlify.app';
+/** Firebase Hosting do projeto (firebase.json): só a página do visitante mora ali. */
+const SITE = 'https://refrigeracao-relogio.web.app';
 export const PAGINA = 'acompanhar.html';
 
 const CODIGO = /^[A-Za-z0-9_-]{22}$/;

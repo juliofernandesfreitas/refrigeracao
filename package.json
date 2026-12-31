@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && tsc -p netlify && vite build",
     "preview": "vite preview",
+    "visitante": "vite build --config vite.visitante.config.ts",
     "test": "vitest run",
     "tabelas": "python3 tools/gerar_tabelas.py",
     "android": "npm run build && cap sync android"

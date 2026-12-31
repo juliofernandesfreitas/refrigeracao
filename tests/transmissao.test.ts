@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SEM_ESTATISTICA } from '../src/bluetooth/cms061';
-import { ENDERECO_ATUALIZACAO } from '../src/atualizacao/atualizador';
-import { SITE, codigoDoEndereco, codigoValido, linkDe, novoCodigo } from '../src/transmissao/link';
+import { codigoDoEndereco, codigoValido, linkDe, novoCodigo } from '../src/transmissao/link';
 import { pacoteTransmissao } from '../src/transmissao/pacote';
 import { Painel, tempo } from '../src/transmissao/pagina/estado';
 import { Recusado, Transmissao, type Servidor } from '../src/transmissao/sessao';
@@ -54,7 +53,6 @@ describe('código e link da transmissão', () => {
     expect(l.pathname + l.search).not.toContain(c);
     expect(codigoDoEndereco(l.hash)).toBe(c);
     expect(codigoDoEndereco('#../tecnicos')).toBeNull();
-    expect(ENDERECO_ATUALIZACAO).toBe(`${SITE}/`);
   });
 });
 
