@@ -4,6 +4,7 @@ import { SecaoMenu, LinhaMenu } from '../comp/Menu';
 import { EscolhaTema } from '../comp/EscolhaTema';
 import { ItensCabecalho } from '../comp/ItensCabecalho';
 import { useContorno, ESTILOS_CONTORNO } from '../contorno';
+import { IDENTIDADES, MOVIMENTOS, useEscolhas } from '../modos/escolhas';
 import { TAXAS_ESCOLHA, resumoTaxa, useTaxaEscolhida } from '../taxaTela';
 
 /** Tema e cabeçalho (os mais usados) primeiro; contorno e taxa da tela, que se ajustam uma vez, no fim. */
@@ -16,9 +17,28 @@ export function Aparencia({ tema, setTema, cab, setCab }: {
   const [luz, setLuz] = useLuz();
   // O Manifold e os da Central têm claro e escuro no mesmo tema; o cabeçalho e o contorno são dos outros.
   const manifold = usaCasca(tema);
+  const [modos, escolher] = useEscolhas();
   return (
     <SecaoMenu titulo="Personalização" id="aparencia-config">
       <div class="menu-bloco"><EscolhaTema valor={tema} aoEscolher={setTema} /></div>
+      {tema === 'modos' && (
+        <LinhaMenu titulo="Identidade dos modos" sub="Unificada: mesma letra e mesmas cores de medida, com uma cor viva por modo. De cada modo: cores e letra próprias" empilhar>
+          <div class="chips" role="group" aria-label="Identidade dos modos">
+            {IDENTIDADES.map((i) => (
+              <button type="button" key={i.id} class={`chip ${modos.identidade === i.id ? 'ativo' : ''}`} aria-pressed={modos.identidade === i.id} onClick={() => escolher({ identidade: i.id })}>{i.nome}</button>
+            ))}
+          </div>
+        </LinhaMenu>
+      )}
+      {tema === 'modos' && (
+        <LinhaMenu titulo="Animação das ilustrações" sub="Econômica: ventiladores e bolhas descansam 6 s depois do último toque. A leitura não para" empilhar>
+          <div class="chips" role="group" aria-label="Animação das ilustrações">
+            {MOVIMENTOS.map((i) => (
+              <button type="button" key={i.id} class={`chip ${modos.movimento === i.id ? 'ativo' : ''}`} aria-pressed={modos.movimento === i.id} onClick={() => escolher({ movimento: i.id })}>{i.nome}</button>
+            ))}
+          </div>
+        </LinhaMenu>
+      )}
       {manifold && (
         <LinhaMenu titulo="Claro ou escuro" sub="No automático, segue o celular" empilhar>
           <div class="chips" role="group" aria-label="Claro ou escuro">

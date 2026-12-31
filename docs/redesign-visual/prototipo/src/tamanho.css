@@ -1,0 +1,57 @@
+/* Fase 1 do Refrigeração Lab: altura curta, letra ampliada, paisagem e áreas seguras.
+   Abaixo da altura mínima a versão rola inteira, em vez de espremer; dentro dela, cada lista continua com a própria rolagem. */
+.rola { height:100%; overflow:hidden auto; overscroll-behavior:none; scrollbar-width:none; padding:var(--st,env(safe-area-inset-top,0px)) var(--sr,env(safe-area-inset-right,0px)) var(--sb,env(safe-area-inset-bottom,0px)) var(--sl,env(safe-area-inset-left,0px)); } .rola::-webkit-scrollbar { display:none; }
+.rola>.p { height:max(100%,calc(var(--hm,640)*1px)); max-width:480px; margin-inline:auto; }
+.rola:has(>.p>.fo-fundo) { overflow:hidden; } .rola>.p>.fo-fundo { top:var(--rt,0px); bottom:auto; height:var(--rh,100%); }
+.rola.rola-alta :is(.b-plano,.h-cv,.j-orb) { touch-action:pan-y; }
+/* No app com modos a barra fica com a área de cima; a versão, com a de baixo. */
+.mo { padding-top:var(--st,env(safe-area-inset-top,0px)); } .mo .rola { padding-top:0; } .mo-fundo { top:calc(48px + var(--st,env(safe-area-inset-top,0px))); }
+.mm { padding:var(--st,env(safe-area-inset-top,0px)) var(--sr,0px) var(--sb,env(safe-area-inset-bottom,0px)) var(--sl,0px); } .mm .mm-corpo { min-width:0; }
+
+.pa { --hm:690; } .lz115 .pa { --hm:710; } .lz130 .pa { --hm:760; }
+.pb1 { --hm:700; } .lz115 .pb1 { --hm:745; } .lz130 .pb1 { --hm:765; }
+.pc2 { --hm:760; } .lz130 .pc2 { --hm:790; }
+.ph { --hm:690; } .lz115 .ph { --hm:720; } .lz130 .ph { --hm:750; }
+.pi2 { --hm:690; } .lz115 .pi2 { --hm:720; } .lz130 .pi2 { --hm:760; }
+
+/* Sinal de que há mais conteúdo embaixo, sem máscara (que pesaria na composição). */
+:is(.pa .a-acoes,.d-nav,.j-pe,.f-pe) { position:relative; } :is(.pa .a-acoes,.d-nav,.j-pe,.f-pe)::before { content:''; position:absolute; left:0; right:0; bottom:100%; height:16px; background:linear-gradient(transparent,var(--fundo)); pointer-events:none; }
+.a-corpo,.d-dentro,.j-lente,.f-corpo { padding-bottom:16px; }
+
+.lz130 .pb1 .b-tres .b-n { min-height:0; } .lz115 .pb1 .b-vistas button { min-width:0; padding:0 11px; font-size:15px; } .lz130 .pb1 .b-vistas button { min-width:0; padding:0 9px; font-size:14px; font-stretch:86%; }
+:is(.lz115,.lz130) .pc .c-trilha { gap:2px; padding-inline:8px; } .lz130 .pc .c-trilha { font-stretch:78%; }
+.lz130 .f-n { font-stretch:78%; font-size:14px; overflow-wrap:anywhere; } .lz130 .f-h2.f-w2 .f-v { font-size:44px; font-stretch:78%; } .lz130 .f-v small { font-size:12.500px; margin-left:3px; } .lz130 .f-s { font-size:14px; } .lz130 .f-st { font-size:12.500px; font-stretch:82%; } .lz130 .f-pe button { font-size:15px; } .lz130 .pf .aviso,.lz130 .pe .aviso { font-size:12px; white-space:nowrap; } .lz130 .pf .aviso-sinal,.lz130 .pe .aviso-sinal { white-space:normal; }
+.h-t { transform-origin:0 0; } .lz130 .h-vs button { padding:8px 7px; } .lz130 .h-vs button>span { font-size:12px; letter-spacing:-.02em; }
+.lz115 .pi:not(.pi2) .troca { top:66px; } .lz130 .pi:not(.pi2) .troca { top:78px; } .lz130 .pi .aviso { font-size:12.500px; } .lz115 .i2-n { padding-top:34px; } .lz130 .i2-n { padding-top:46px; } .lz130 .i2-v .num { font-size:132px; }
+.lz130 .j-par button>span { font-size:12px; }
+@container (max-width:380px) { .c-trilha { padding-inline:6px; font-stretch:76%; font-size:15px; } .lz130 .i2-v .num { font-size:112px; } .lz130 .f-h2.f-w2 .f-v { font-size:36px; } .lz130 .f-n { font-size:13px; font-stretch:75%; } .lz130 .pa .a-p strong { font-size:23px; } .a-p strong { font-size:28px; } .a-p em { font-size:15px; margin-top:2px; } .a-p small { font-size:11.500px; } .lz130 .e-p b { font-stretch:78%; } }
+@container (max-height:760px) { .pa .a-p strong { font-size:29px; } .lz130 .pa .a-p strong { font-size:24px; } .pa .a-p em { font-size:16px; margin-top:2px; } }
+@container (max-height:760px) and (max-width:380px) { .pa .a-p strong { font-size:25px; } .lz130 .pa .a-p strong { font-size:21px; } .pa .a-p em { font-size:14px; } .pa .a-p small { font-size:10.500px; } }
+.lz115 .pd .d-cena { margin-bottom:46px; } .lz115 .pd .d-ilu { left:14px; right:14px; bottom:-44px; font-size:12px; }
+.rola>.pc2 { max-width:412px; } .lz130 .e-p header { flex-wrap:wrap; } .lz130 .e-p header>* { overflow-wrap:anywhere; min-width:0; }
+@media (max-width:380px) { .pb1 { --hm:700; } .lz115 .pb1 { --hm:730; } .lz130 .pb1 { --hm:770; } }
+@container (max-width:380px) { .lz130 .h-niv button { padding:0 8px; font-size:12px; } .lz130 .h-den { padding:0 9px; font-size:12px; } .lz115 .h-niv button { padding:0 9px; font-size:13px; } .lz115 .h-den { padding:0 9px; font-size:13px; } }
+.vg-f.vg-i .f-h2 .f-v { font-size:38px; font-stretch:76%; letter-spacing:-.03em; } .lz130 .vg-f.vg-i .f-h2 .f-v { font-size:34px; } .vg-f.vg-i .f-v small { font-size:12px; margin-left:3px; } .vg-f .f-st { font-stretch:80%; font-size:13px; } @media (max-width:380px) { .vg-f.vg-i .f-h2 .f-v { font-size:33px; } .vg-f .f-st { font-size:12px; } .lz130 .vg-f.vg-i .f-h2 .f-v { font-size:27px; } }
+@media (max-width:380px) { .lz130 .vg-a1 .a-p strong { font-size:21px; } .lz130 .vg-a1 .a-p :is(span,small) { font-size:9.500px; } .lz130 .vg-a1 .a-p em { font-size:12px; } }
+.lz115 .pc2 .pl2 svg { --lz:1.01; }
+
+/* Fase 3: área de toque mínima de 48 dp em tudo e 56 dp nas ações de campo (parar, diagnóstico, buscar, menu, ciente). */
+.troca { height:48px; } .pc2 .q2-b,.b-vistas button,.c-cab button,.c-cab>button,.f-esp button,.h-t,.h-niv button,.h-den,.e-mesas button,.mo-v button,.j-como,.fo-un button { min-height:48px; } .f-esp .f-mais { width:48px; }
+.c-cab :is(button) { min-height:48px; } .b-vistas button { min-width:48px; }
+.a-bt,.a-acoes button,.b-ac button,.f-pe button,.h-pe button,.j-pe button,.e-busca,.e-parar,.mm-ac button,.d-etapas button,.i-pe button,.i2-pe button,.c-rec { min-height:56px; }
+.b-ic { width:56px; height:56px; } .mm-lu { min-width:56px; min-height:56px; flex:none; display:grid; place-items:center; }
+/* A alça da folha continua fina; a área que responde é que cresce, para cima e para baixo. */
+.b-puxa::after { inset:-24px 0 0; } .b-puxa { z-index:2; }
+.e-p header button { width:48px; height:48px; }
+@media (max-width:400px) { .h-cam { grid-template-columns:1fr; } .h-cam>button { display:none; } .h-cam div button { width:auto; min-width:48px; flex:1; } }
+/* Modos: três versões cabem a partir de 360 px. */
+.mo-v button { min-width:48px; } @media (max-width:400px) { .mo-barra { padding-inline:2px; gap:2px; } .mo-m { padding-inline:6px; gap:4px; min-width:0; } .mo-m span { overflow:hidden; text-overflow:ellipsis; } .mo-v button { padding-inline:6px; font-size:13px; font-stretch:78%; } .mo-barra:has(.mo-v button:nth-child(3)) .mo-m .ic:first-child { display:none; } .lz115 .mo-m { font-size:15px; } .lz130 .mo-m { font-size:13.500px; } .lz130 .mo-v button { font-size:11.500px; padding-inline:4px; } }
+/* Prontas: a avaliação da B quebra em duas linhas e o mostrador deitado acompanha a altura. */
+.vaga.pb1 .b-s { white-space:normal; align-items:flex-start; } .vg-a1 { container-type:inline-size; } .vg-a1 .a-p strong { font-size:clamp(20px,8.200cqw,30px); } .vg-a1 .a-p em { font-size:clamp(12px,4.200cqw,17px); margin-top:2px; } .vg-a1 .a-p :is(span,small) { font-size:clamp(9.500px,3.100cqw,13px); }
+.h-cam div button { width:auto; min-width:48px; flex:1; } .pb1 .b-vistas button,.lz115 .pb1 .b-vistas button,.lz130 .pb1 .b-vistas button { min-width:50px; }
+.pe .e-busca,.pe .e-parar { min-height:56px; } .pe .e-estr button { min-height:48px; }
+.lz130 .vg-a1 .a-disco { width:min(330px,88cqw); }
+.pc .c-b { min-height:50px; }
+.lz115 .pb1 .b-tres .b-n { min-height:0; } .lz115 .pc .c-planta { --lz:1.01; }
+@container (max-width:380px) { .b-vistas button,.lz115 .pb1 .b-vistas button,.lz130 .pb1 .b-vistas button { min-width:48px; padding:0 7px; font-size:13.500px; font-stretch:80%; } .lz130 .pb1 .b-vistas button { font-size:12px; } }
+@container (max-width:380px) { .lz115 .j-par button>span { font-size:10.800px; } }
