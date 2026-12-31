@@ -1,0 +1,4 @@
+// Projeto Android do Refrigeração Lab: separado do android/ do aplicativo oficial. Só reaproveita o Capacitor de node_modules.
+include ':app'
+include ':capacitor-android'
+project(':capacitor-android').projectDir = new File(settingsDir, '../../../../node_modules/@capacitor/android/capacitor')

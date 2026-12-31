@@ -15,12 +15,26 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2026-12-31 02:30',
-    versao: '0.1.211',
+    id: '2026-12-31 12:00',
+    versao: '0.1.214',
     titulo: 'Atualização de segurança da base do app',
     itens: [
       'A base que faz o app rodar no Android foi atualizada, com correções de segurança. As telas e as contas continuam iguais.',
       'Esta parte só chega instalando o APK novo.',
+    ],
+  },
+  {
+    id: '2026-12-31 09:00',
+    versao: '0.1.211',
+    titulo: 'Tema Modos: quatro jeitos de medir na tela inicial',
+    itens: [
+      'Em Ajustes › Aparência, o tema Modos troca a tela inicial por quatro modos: Instrumentação, Supervisório, Atendimento e Engenharia. A troca é na hora, pelo nome do modo no alto da tela. Os outros 11 temas continuam iguais.',
+      'Instrumentação: mostrador de ponteiros ou digital, com a faixa verde de onde a pressão deveria estar. Segurar o dedo no mostrador para a leitura.',
+      'Supervisório: cada medida no lugar dela, no desenho da instalação. Tem a versão avançada, ilustrada, e a clássica, em esquema.',
+      'Atendimento: a visita em cinco passos, de Chegar a Registrar. Engenharia: todos os indicadores na mesma mesa, com gráficos.',
+      'Os quatro usam as mesmas leituras, a mesma gravação e o mesmo resultado das outras telas. Sem leitura, aparece um traço, e a tela diz se o número é ao vivo, digitado ou parado.',
+      'Duas identidades para escolher: unificada, com uma cor viva por modo, ou de cada modo, com cores e letra próprias. No claro e no escuro.',
+      'A animação econômica descansa ventiladores e bolhas 6 segundos depois do último toque, para poupar bateria. A leitura não para.',
     ],
   },
   {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Frasco de laboratório com líquido refrigerante e floco: roxo, para não se confundir com o oficial nem com o Refrigeração Vulkan. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M44,28h20a3,3 0 0 1 0,6h-1v12.500l15.500,26.500a7,7 0 0 1 -6,10.500h-37a7,7 0 0 1 -6,-10.500l15.500,-26.500v-12.500h-1a3,3 0 0 1 0,-6z" />
+    <path android:fillColor="#19D3E6" android:pathData="M42.300,58h23.400l8.900,15.500a3.500,3.500 0 0 1 -3,5.200h-35.200a3.500,3.500 0 0 1 -3,-5.200z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.400" android:strokeLineCap="round" android:pathData="M54,60.500v15M47.500,64.250l13,7.500M60.500,64.250l-13,7.500" />
+</vector>
