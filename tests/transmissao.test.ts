@@ -101,8 +101,9 @@ describe('sessão do técnico', () => {
     expect(m.enviadas.length).toBe(antes);
     m.rede(true);
     await m.andar(1);
-    expect(m.enviadas.length - antes).toBeLessThanOrEqual(1);
-    expect(m.enviadas.at(-1)).toBeGreaterThanOrEqual(T0 + 64_000);
+    // Uma ao voltar e a do segundo seguinte; nenhuma medida enquanto estava sem internet.
+    const novas = m.enviadas.slice(antes);
+    expect(novas).toEqual([T0 + 64_000, T0 + 65_000]);
   });
   it('rede lenta: não espera a confirmação para mandar a próxima, e com ela entupida pula em vez de fazer fila', async () => {
     const m = montar();
