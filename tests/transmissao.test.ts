@@ -26,7 +26,7 @@ function montar(op: { rede?: boolean; autorizado?: boolean; diferenca?: number; 
     criar: async (c, s) => { await comRede(); if (op.autorizado === false) throw new Recusado(); banco.set(c, s); },
     mandar: async (c, leitura) => { await comRede(); const s = banco.get(c); if (!s || recusar) throw new Recusado(); s.leitura = leitura; enviadas.push(leitura.em); },
     apagar: async (c) => { await comRede(); banco.delete(c); },
-    desligar: vi.fn(),
+    desligar: vi.fn(), reconectar: vi.fn(),
   };
   let memoria = op.guardado ?? null;
   let ligado = true;
@@ -37,7 +37,7 @@ function montar(op: { rede?: boolean; autorizado?: boolean; diferenca?: number; 
   return {
     t, srv, banco, enviadas, memoria: () => memoria, instrumento: (l: boolean) => { ligado = l; }, recusar: () => { recusar = true; },
     rede: (r: boolean) => { rede = r; conexao.forEach((f) => f(r)); if (r) espera.splice(0).forEach((f) => f()); },
-    andar: async (s: number) => { for (let i = 0; i < s; i++) { await vi.advanceTimersByTimeAsync(1000); t.passo(); await vi.advanceTimersByTimeAsync(0); } },
+    andar: async (s: number) => { for (let i = 0; i < s; i++) { await vi.advanceTimersByTimeAsync(1000); t.passo(true); await vi.advanceTimersByTimeAsync(0); } },
   };
 }
 
@@ -57,7 +57,7 @@ describe('código e link da transmissão', () => {
 });
 
 describe('sessão do técnico', () => {
-  it('abre com o prazo na hora do servidor e manda a cada 2 s', async () => {
+  it('abre com o prazo na hora do servidor e manda a cada segundo', async () => {
     const m = montar({ diferenca: 60_000 });
     await m.t.iniciar(2);
     const { codigo, expira, fase } = m.t.estado();
@@ -65,7 +65,7 @@ describe('sessão do técnico', () => {
     expect(expira).toBe(T0 + 60_000 + 2 * H);
     expect(m.banco.get(codigo!)?.dono).toBe('conta-1');
     await m.andar(10);
-    expect(m.enviadas.length).toBe(6);
+    expect(m.enviadas.length).toBe(11);
     expect(m.enviadas[0]).toBe(T0 + 60_000);
   });
   it('sem instrumento, só um sinal de vida a cada 10 s', async () => {
@@ -101,8 +101,57 @@ describe('sessão do técnico', () => {
     expect(m.enviadas.length).toBe(antes);
     m.rede(true);
     await m.andar(1);
-    expect(m.enviadas.length - antes).toBeLessThanOrEqual(1);
-    expect(m.enviadas.at(-1)).toBeGreaterThanOrEqual(T0 + 64_000);
+    // Uma ao voltar e a do segundo seguinte; nenhuma medida enquanto estava sem internet.
+    const novas = m.enviadas.slice(antes);
+    expect(novas).toEqual([T0 + 64_000, T0 + 65_000]);
+  });
+  it('rede lenta: não espera a confirmação para mandar a próxima, e com ela entupida pula em vez de fazer fila', async () => {
+    const m = montar();
+    await m.t.iniciar(1);
+    const confirmar: (() => void)[] = [];
+    const saiu: number[] = [];
+    m.srv.mandar = (_c, l) => { saiu.push(l.em); return new Promise((ok) => confirmar.push(ok)); };
+    await m.andar(3);
+    expect(saiu.length).toBe(3);
+    await m.andar(5);
+    expect(saiu.length).toBe(8);
+    expect(m.srv.reconectar).not.toHaveBeenCalled();
+    // Muda há mais de 8 s: religa e volta a mandar a de agora, sem esperar as que ficaram na conexão velha.
+    await m.andar(2);
+    expect(m.srv.reconectar).toHaveBeenCalledOnce();
+    expect(saiu.at(-1)).toBe(Date.now());
+  });
+  it('medição nova sai na hora, até umas duas por segundo; sem novidade, repete a cada 2 s', async () => {
+    const m = montar();
+    await m.t.iniciar(1);
+    await vi.advanceTimersByTimeAsync(0);
+    const mandou = async (ms: number, passos: number, nova: boolean) => { const n = m.enviadas.length; for (let i = 0; i < passos; i++) { await vi.advanceTimersByTimeAsync(ms); m.t.passo(nova); } await vi.advanceTimersByTimeAsync(0); return m.enviadas.length - n; };
+    expect(await mandou(200, 50, true)).toBe(25);
+    expect(await mandou(500, 20, false)).toBe(5);
+  });
+  it('sem conexão, religa a cada 8 s em vez de esperar o Firebase', async () => {
+    const m = montar();
+    await m.t.iniciar(1);
+    m.rede(false);
+    await m.andar(25);
+    expect(vi.mocked(m.srv.reconectar).mock.calls.length).toBe(4);
+  });
+  it('leituras que ficaram presas numa queda e voltam recusadas não encerram a transmissão', async () => {
+    const m = montar();
+    await m.t.iniciar(1);
+    const recusar: (() => void)[] = [];
+    const mandar = m.srv.mandar;
+    m.srv.mandar = () => new Promise((_ok, falha) => recusar.push(() => falha(new Recusado())));
+    await m.andar(6);
+    m.rede(false);
+    await m.andar(20);
+    m.srv.mandar = mandar;
+    m.rede(true);
+    expect(recusar.length).toBeGreaterThan(3);
+    recusar.forEach((f) => f());
+    await m.andar(3);
+    expect(m.t.estado().fase).toBe('ativa');
+    expect(m.enviadas.at(-1)).toBe(Date.now());
   });
   it('encerrar sem internet fica pendente até o servidor confirmar', async () => {
     const m = montar();

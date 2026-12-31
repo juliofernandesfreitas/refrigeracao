@@ -15,6 +15,26 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-31 18:00',
+    versao: '0.1.217',
+    titulo: 'Transmissão continua com a tela bloqueada',
+    itens: [
+      'Com a tela apagada ou em outro app, bastava a internet falhar um segundo para a transmissão parar. Agora o app religa sozinho em poucos segundos.',
+      'A transmissão também não se encerra mais sozinha quando a internet volta depois de uma falha.',
+      'Cada medição nova sai na hora, para chegar mais rápido ao outro celular. Gasta um pouco mais de internet.',
+      'Instale o APK novo no celular que transmite: parte da correção só vem nele. Não feche o app pela lista de recentes durante a transmissão.',
+    ],
+  },
+  {
+    id: '2026-12-31 16:00',
+    versao: '0.1.216',
+    titulo: 'Transmissão entre celulares com menos atraso',
+    itens: [
+      'As leituras chegam ao outro celular a cada segundo, e não a cada dois. Com internet lenta, o app não espera mais a resposta de uma leitura para mandar a seguinte.',
+      'Quem precisa atualizar é o celular que transmite. Vale também para quem acompanha pelo navegador.',
+    ],
+  },
+  {
     id: '2026-12-31 14:00',
     versao: '0.1.215',
     titulo: 'Leituras de outro celular dentro do app',

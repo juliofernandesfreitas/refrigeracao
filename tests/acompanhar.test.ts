@@ -23,14 +23,14 @@ afterEach(() => { vi.useRealTimers(); });
 /** `diferenca`: quanto o relógio deste celular está atrasado em relação ao servidor. */
 async function montar(diferenca = 0) {
   let f: Parameters<Leitor['ouvir']>[1] | null = null;
-  const soltou = vi.fn();
+  const soltou = vi.fn(), reconectar = vi.fn();
   const entregas: (Recebidas | null)[] = [];
   const a = new Acompanhante({
-    leitor: async () => ({ agora: () => Date.now() + diferenca, ouvir: (_c, x) => { f = x; x.conexao(true); return soltou; } }),
+    leitor: async () => ({ agora: () => Date.now() + diferenca, reconectar, ouvir: (_c, x) => { f = x; x.conexao(true); return soltou; } }),
     entregar: (r) => { entregas.push(r); }, aoMudar: () => undefined,
   });
   await a.iniciar('A'.repeat(22));
-  return { a, soltou, entregas, ultima: () => entregas.at(-1), dados: (leitura: unknown, expira = T0 + diferenca + H) => f!.dados({ expira, leitura }), fim: () => f!.fim() };
+  return { a, soltou, reconectar, entregas, ultima: () => entregas.at(-1), dados: (leitura: unknown, expira = T0 + diferenca + H) => f!.dados({ expira, leitura }), fim: () => f!.fim() };
 }
 
 describe('achar o código', () => {
@@ -82,6 +82,15 @@ describe('leituras de outro celular', () => {
     m.dados(pacote(T0 + 17_000));
     expect(m.a.estado().atraso).toBeNull();
     expect(m.ultima()!.manifold.estado).toBe('lendo');
+  });
+  it('nada chega há mais de 14 s: religa a conexão daqui, e de novo só depois de outros 14 s', async () => {
+    const m = await montar();
+    m.dados(pacote(T0));
+    for (let s = 1; s <= 14; s++) { vi.setSystemTime(T0 + s * 1000); m.a.passo(); }
+    expect(m.reconectar).not.toHaveBeenCalled();
+    for (let s = 15; s <= 28; s++) { vi.setSystemTime(T0 + s * 1000); m.a.passo(); }
+    expect(m.reconectar).toHaveBeenCalledOnce();
+    expect(m.a.estado().fase).toBe('ativa');
   });
   it('a mesma medição não vira outra: o objeto entregue é o mesmo até chegar uma nova', async () => {
     const m = await montar();

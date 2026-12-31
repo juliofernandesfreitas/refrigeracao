@@ -1,10 +1,13 @@
 /** O servidor da transmissão no Firebase. Carregado só quando o técnico transmite (não pesa na abertura do app). */
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, indexedDBLocalPersistence, initializeAuth, signInAnonymously } from 'firebase/auth';
-import { connectDatabaseEmulator, getDatabase, goOffline, goOnline, onValue, ref, remove, set } from 'firebase/database';
+import { connectDatabaseEmulator, forceWebSockets, getDatabase, goOffline, goOnline, onValue, ref, remove, set } from 'firebase/database';
 import { EMULADOR, FIREBASE, PORTA_BANCO, PORTA_CONTAS } from './config';
 import type { Leitor } from './acompanhar';
 import { Recusado, type Servidor } from './sessao';
+
+// Depois de uma queda, o Firebase passa a usar consultas repetidas no lugar da conexão contínua, e as leituras atrasam.
+forceWebSockets();
 
 const traduzir = (e: unknown): never => {
   if (/permission.denied/i.test(`${(e as { code?: string }).code ?? ''} ${String(e)}`)) throw new Recusado('Recusado pelas regras do banco.');
@@ -43,6 +46,7 @@ export function abrirServidor(): Servidor {
     criar: (codigo, s) => set(sessao(codigo), s).catch(traduzir),
     mandar: (codigo, l) => set(sessao(codigo, '/leitura'), l).catch(traduzir),
     apagar: (codigo) => remove(sessao(codigo)).catch(traduzir),
+    reconectar: () => { goOffline(banco); goOnline(banco); },
     desligar: () => goOffline(banco),
   };
 }
@@ -55,6 +59,7 @@ export function abrirLeitor(): Leitor {
   onValue(ref(banco, '.info/serverTimeOffset'), (x) => { diferenca = Number(x.val()) || 0; });
   return {
     agora: () => Date.now() + diferenca,
+    reconectar: () => { goOffline(banco); goOnline(banco); },
     ouvir(codigo, f) {
       goOnline(banco);
       const paradas = [
