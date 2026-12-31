@@ -6,7 +6,7 @@ import type { Ficha } from './comp/SubAbas';
 
 export type FichaDiag = 'leituras' | 'estatica' | 'equalizar';
 export type FichaConsulta = 'pt' | 'linha' | 'vet' | 'faixas' | 'vinhos' | 'simulador' | 'compressores' | 'controladores' | 'carga' | 'projetos';
-export type FichaAparelhos = 'vivo' | 'grafico' | 'vacuometro' | 'alicate' | 'gravacoes' | 'relogio' | 'foto' | 'bluetooth';
+export type FichaAparelhos = 'vivo' | 'grafico' | 'vacuometro' | 'alicate' | 'gravacoes' | 'relogio' | 'transmissao' | 'foto' | 'bluetooth';
 export type FichaServico = 'agenda' | 'atendimentos' | 'equipamentos';
 
 export const FICHAS_DIAG: readonly Ficha<FichaDiag>[] = [
@@ -34,6 +34,7 @@ export const FICHAS_APARELHOS: readonly Ficha<FichaAparelhos>[] = [
   { id: 'alicate', nome: 'Alicate' },
   { id: 'gravacoes', nome: 'Gravações' },
   { id: 'relogio', nome: 'Relógio' },
+  { id: 'transmissao', nome: 'Transmitir' },
   { id: 'foto', nome: 'Foto (IA)' },
   { id: 'bluetooth', nome: 'Captura Bluetooth' },
 ];
@@ -46,6 +47,7 @@ export const FICHAS_APARELHOS_NEW: readonly Ficha<FichaAparelhos>[] = [
   { id: 'alicate', nome: 'Alicate' },
   { id: 'gravacoes', nome: 'Gravações' },
   { id: 'relogio', nome: 'Relógio' },
+  { id: 'transmissao', nome: 'Transmitir' },
   { id: 'foto', nome: 'Foto (IA)' },
   { id: 'bluetooth', nome: 'Captura Bluetooth' },
 ];

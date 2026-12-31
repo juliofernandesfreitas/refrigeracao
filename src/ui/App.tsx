@@ -46,7 +46,9 @@ import { Compressores } from './Compressores';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
 import { CapturaBluetooth } from './mais/CapturaBluetooth';
 import { RelogioTela } from './RelogioTela';
+import { FaixaTransmissao, TransmissaoTela } from './Transmissao';
 import { iniciarPonteRelogio } from '../relogio/ponte';
+import { prepararTransmissao } from '../transmissao';
 import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto } from './VacuometroTesto';
 import { AlertaAoVivo, BarraColeta, Gravacoes } from './Gravacoes';
@@ -206,7 +208,9 @@ export function App() {
   const cfgRelogio = useRef(cfg);
   cfgRelogio.current = cfg;
   useEffect(() => {
-    iniciarPonteRelogio(() => ({ fluido: cfgRelogio.current.fluido, fluidoManual: cfgRelogio.current.fluidoManual, altitude: lerNumero(cfgRelogio.current.altitude) ?? 0 }));
+    const lerCfg = () => ({ fluido: cfgRelogio.current.fluido, fluidoManual: cfgRelogio.current.fluidoManual, altitude: lerNumero(cfgRelogio.current.altitude) ?? 0 });
+    iniciarPonteRelogio(lerCfg);
+    prepararTransmissao(lerCfg);
   }, []);
 
   // Resultado e telas de Ajustes entram no histórico para o botão Voltar do celular fechar só elas.
@@ -625,6 +629,12 @@ export function App() {
             fichas={FICHAS_SERVICO.map((f) => ({ ...f, contagem: f.id === 'agenda' ? hoje.length : f.id === 'atendimentos' ? atendimentos.length : cadastro.equipamentos.length }))} />
         )}
         </>)}
+        <FaixaTransmissao aoAbrir={() => {
+          if (resultadoAberto) fecharResultado();
+          if (sub) sairDasSubs();
+          if (equipAberto) fecharEquip();
+          setAba('aparelhos'); setFichaAparelhos('transmissao'); window.scrollTo(0, 0);
+        }} />
       </header>
 
       <main class={`tela tela-${aba === 'diag' && fichaDiag === 'estatica' ? 'estatica' : aba}${naSub ? ` subtela subtela-${sub}` : aba === 'consulta' && fichaConsulta === 'faixas' ? ' subtela subtela-faixas' : ''}`}>
@@ -662,6 +672,7 @@ export function App() {
         {aba === 'aparelhos' && fichaAparelhosVista === 'alicate' && <>{!novo && <BarraInstrumentos aoAbrir={false} />}<AlicateBluetooth unidade={cfg.unidade} /></>}
         {aba === 'aparelhos' && fichaAparelhosVista === 'gravacoes' && <Gravacoes unidade={cfg.unidade} />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'relogio' && <RelogioTela />}
+        {aba === 'aparelhos' && fichaAparelhosVista === 'transmissao' && <TransmissaoTela />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'foto' && <FotoIa />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'bluetooth' && <CapturaBluetooth />}
 

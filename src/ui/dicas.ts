@@ -10,7 +10,7 @@ import type { NomeIcone } from './comp/Icone';
 export type TelaDica =
   | 'diag.leituras' | 'diag.resultado' | 'diag.estatica' | 'diag.equalizar'
   | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador' | 'consulta.compressores' | 'consulta.controladores' | 'consulta.carga' | 'consulta.projetos'
-  | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.alicate' | 'aparelhos.gravacoes' | 'aparelhos.relogio' | 'aparelhos.foto' | 'aparelhos.bluetooth'
+  | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.alicate' | 'aparelhos.gravacoes' | 'aparelhos.relogio' | 'aparelhos.transmissao' | 'aparelhos.foto' | 'aparelhos.bluetooth'
   | 'servico.agenda' | 'servico.atendimentos' | 'servico.equipamentos' | 'servico.ficha';
 
 export interface Dica {
@@ -67,6 +67,8 @@ export const DICAS: readonly Dica[] = [
     texto: 'Conectou o manifold ou o vacuômetro, o app já grava. Ao desconectar, a gravação fica aqui com o gráfico, para abrir, anotar o local e enviar.' },
   { id: 'aparelhos-relogio-pulso', tela: 'aparelhos.relogio', icone: 'bluetooth', titulo: 'Leituras no pulso',
     texto: 'Com o app aberto no Galaxy Watch, as pressões, o SA, o SR e o vácuo aparecem no relógio sozinhos. Atualize o relógio por aqui.' },
+  { id: 'aparelhos-transmissao-link', tela: 'aparelhos.transmissao', icone: 'transmitir', titulo: 'Leituras em outro celular',
+    texto: 'Escolha o tempo, toque em Transmitir e mande o link. Quem abrir acompanha pelo navegador, sem mudar nada. Encerre quando terminar.' },
   { id: 'aparelhos-foto-visor', tela: 'aparelhos.foto', icone: 'camera', titulo: 'Foto do manifold',
     texto: 'Fotografe o visor de frente, sem reflexo. Se algum número sair errado, arraste os cantos até as bordas do visor e o app lê de novo.' },
   { id: 'aparelhos-bluetooth-captura', tela: 'aparelhos.bluetooth', icone: 'bluetooth', titulo: 'Captura Bluetooth',
@@ -94,7 +96,7 @@ export const ABAS_DICAS: { id: string; nome: string; telas: { tela: TelaDica; no
   { id: 'aparelhos', nome: 'Aparelhos', telas: [
     { tela: 'aparelhos.vivo', nome: 'Ao vivo' }, { tela: 'aparelhos.vacuometro', nome: 'Vacuômetro' }, { tela: 'aparelhos.alicate', nome: 'Alicate' },
     { tela: 'aparelhos.gravacoes', nome: 'Gravações' },
-    { tela: 'aparelhos.relogio', nome: 'Relógio' }, { tela: 'aparelhos.foto', nome: 'Foto (IA)' }, { tela: 'aparelhos.bluetooth', nome: 'Captura Bluetooth' } ] },
+    { tela: 'aparelhos.relogio', nome: 'Relógio' }, { tela: 'aparelhos.transmissao', nome: 'Transmitir' }, { tela: 'aparelhos.foto', nome: 'Foto (IA)' }, { tela: 'aparelhos.bluetooth', nome: 'Captura Bluetooth' } ] },
   { id: 'servico', nome: 'Serviço', telas: [
     { tela: 'servico.agenda', nome: 'Agenda' }, { tela: 'servico.atendimentos', nome: 'Atendimentos' },
     { tela: 'servico.equipamentos', nome: 'Equipamentos' }, { tela: 'servico.ficha', nome: 'Ficha do equipamento' } ] },

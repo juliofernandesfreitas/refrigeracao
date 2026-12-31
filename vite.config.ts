@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { zipSync } from 'fflate';
-import { defineConfig, type Plugin } from 'vite';
+import { build, defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -49,6 +49,34 @@ const APK_DE_TESTE = process.env.APK_VULKAN_TESTE === 'true'
 // 25: o plugin @capacitor/app (botão Voltar do Android) entrou no APK 0.1.25; sem ele o duplo Voltar não funciona.
 const APK_MINIMO = 25;
 
+/** Página de quem acompanha a transmissão: não faz parte do app, então não vai no pacote do APK nem no cache offline. */
+const PAGINA_VISITANTE = 'acompanhar.html';
+const SEGURANCA = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; "
+  + "script-src 'unsafe-inline' https://*.firebaseio.com; connect-src https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseio.com";
+
+/** Monta acompanhar.html num arquivo só, com o código dentro: o site não entrega os outros arquivos a quem não tem a chave do app. */
+function paginaVisitante(): Plugin {
+  let saida = 'dist';
+  return {
+    name: 'pagina-visitante',
+    apply: 'build',
+    configResolved(c) { saida = c.build.outDir; },
+    async writeBundle() {
+      const r = await build({
+        configFile: false, logLevel: 'warn', publicDir: false,
+        build: { write: false, modulePreload: false, rollupOptions: { input: 'src/transmissao/pagina/main.ts', output: { format: 'iife' } } },
+      });
+      const codigo = (Array.isArray(r) ? r : [r]).flatMap((x) => ('output' in x ? x.output : [])).find((x) => x.type === 'chunk');
+      if (codigo?.type !== 'chunk') throw new Error('A página do visitante não foi montada.');
+      const html = readFileSync(PAGINA_VISITANTE, 'utf8')
+        .replace('<!--SEGURANCA-->', `<meta http-equiv="Content-Security-Policy" content="${SEGURANCA}" />`)
+        .replace(/<script type="module"[^>]*><\/script>/, () => `<script>${codigo.code.replace(/<\/script/gi, '<\\/script')}</script>`);
+      if (html.includes('src="/src')) throw new Error('O código não entrou na página do visitante.');
+      writeFileSync(join(saida, PAGINA_VISITANTE), html);
+    },
+  };
+}
+
 /** Na montagem, grava versao.json e atualizacao/app-<versão>.zip (o app inteiro) para o APK se atualizar sozinho. */
 function pacoteAtualizacao(): Plugin {
   let saida = 'dist';
@@ -65,7 +93,7 @@ function pacoteAtualizacao(): Plugin {
           for (const e of readdirSync(pasta, { withFileTypes: true })) {
             const caminho = join(pasta, e.name);
             const nome = relative(saida, caminho).split(sep).join('/');
-            if (e.name.startsWith('.') || nome === 'versao.json' || nome.startsWith('atualizacao/')) continue;
+            if (e.name.startsWith('.') || nome === 'versao.json' || nome === PAGINA_VISITANTE || nome.startsWith('atualizacao/')) continue;
             if (e.isDirectory()) andar(caminho);
             else arquivos[nome] = readFileSync(caminho);
           }
@@ -90,6 +118,7 @@ export default defineConfig({
   base: './',
   plugins: [
     preact(),
+    paginaVisitante(),
     VitePWA({
       registerType: 'prompt', // a troca é feita por src/atualizacao (sozinha ou no botão "Atualizar")
       includeAssets: ['icone.svg', 'icone-192.png', 'icone-512.png'],
@@ -116,7 +145,8 @@ export default defineConfig({
         // As fotos dos aparelhos do tema New (Dispositivos) também ficam offline: são poucos KB.
         // Fotos e desenhos de ligação das controladoras também ficam offline (aba Diagrama elétrico).
         // versao.json e o pacote do APK ficam fora do cache offline.
-        globIgnores: ['versao.json', 'atualizacao/**'],
+        globIgnores: ['versao.json', 'atualizacao/**', PAGINA_VISITANTE],
+        navigateFallbackDenylist: [/\/acompanhar/],
       },
     }),
     pacoteAtualizacao(),

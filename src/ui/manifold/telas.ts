@@ -84,6 +84,7 @@ export const TITULOS_TELAS = {
   instrumentos: 'Instrumentos',
   faixas: 'Faixas de SA e SR',
   relogio: 'Relógio',
+  transmissao: 'Transmitir leituras',
   foto: 'Leitura por foto (IA)',
   bluetooth: 'Captura do Bluetooth',
   resultado: 'Resultado',
@@ -105,7 +106,7 @@ export function tituloDaTela(t: Tela): string {
 
 /** Telas que fazem parte de Ajustes (para "tela anterior" do relato não ser o próprio Ajustes). */
 export const ehDeAjustes = (t: Tela | null): boolean =>
-  ehSubtela(t) || t === 'ajustes' || t === 'instrumentos' || t === 'faixas' || t === 'relogio' || t === 'foto' || t === 'bluetooth';
+  ehSubtela(t) || t === 'ajustes' || t === 'instrumentos' || t === 'faixas' || t === 'relogio' || t === 'transmissao' || t === 'foto' || t === 'bluetooth';
 
 /** Título de cada aba no topo. Início mostra a data. */
 export function tituloDaAba(aba: AbaManifold, hoje: Date): string {
@@ -117,7 +118,7 @@ export function tituloDaAba(aba: AbaManifold, hoje: Date): string {
 const DICA_DA_TELA: Partial<Record<Tela, TelaDica>> = {
   resultado: 'diag.resultado', estatica: 'diag.estatica', equalizar: 'diag.equalizar', pt: 'consulta.pt', linha: 'consulta.linha', vet: 'consulta.vet',
   faixas: 'consulta.faixas', vinhos: 'consulta.vinhos', simulador: 'consulta.simulador', compressores: 'consulta.compressores', controladores: 'consulta.controladores',
-  carga: 'consulta.carga', projetos: 'consulta.projetos', instrumentos: 'aparelhos.vivo', gravacao: 'aparelhos.gravacoes', relogio: 'aparelhos.relogio',
+  carga: 'consulta.carga', projetos: 'consulta.projetos', instrumentos: 'aparelhos.vivo', gravacao: 'aparelhos.gravacoes', relogio: 'aparelhos.relogio', transmissao: 'aparelhos.transmissao',
   foto: 'aparelhos.foto', bluetooth: 'aparelhos.bluetooth', equipamento: 'servico.ficha',
 };
 
@@ -139,7 +140,7 @@ export const DICAS_POR_ABA_MANIFOLD: { id: string; nome: string; telas: { tela: 
     { tela: 'servico.agenda', nome: 'Agenda' }, { tela: 'servico.atendimentos', nome: 'Histórico' }, { tela: 'aparelhos.gravacoes', nome: 'Gravação' },
     { tela: 'servico.equipamentos', nome: 'Equipamentos' }, { tela: 'servico.ficha', nome: 'Ficha do equipamento' } ] },
   { id: 'ajustes', nome: 'Ajustes', telas: [
-    { tela: 'aparelhos.vivo', nome: 'Instrumentos' }, { tela: 'consulta.faixas', nome: 'Faixas' }, { tela: 'aparelhos.relogio', nome: 'Relógio' },
+    { tela: 'aparelhos.vivo', nome: 'Instrumentos' }, { tela: 'consulta.faixas', nome: 'Faixas' }, { tela: 'aparelhos.relogio', nome: 'Relógio' }, { tela: 'aparelhos.transmissao', nome: 'Transmitir leituras' },
     { tela: 'aparelhos.foto', nome: 'Leitura por foto' }, { tela: 'aparelhos.bluetooth', nome: 'Captura do Bluetooth' } ] },
 ];
 

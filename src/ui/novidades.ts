@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2026-12-31 02:00',
+    versao: '0.1.211',
+    titulo: 'Transmitir as leituras para outro celular',
+    itens: [
+      'Em Aparelhos › Transmitir (ou Ajustes › Transmitir leituras, nos temas de Ajustes em lista): escolha 1, 2 ou 4 horas e mande o link. Quem abrir vê o manifold, o vacuômetro e o alicate no navegador, sem instalar nada.',
+      'Quem acompanha só olha: não muda nada no seu celular nem nos instrumentos.',
+      'Leitura atrasada aparece em amarelo, com o tempo. Passou de 15 segundos sem medir, o valor some.',
+      'Uma faixa mostra que você está transmitindo. Ao encerrar, o link para de abrir. Sem internet, o app avisa que falta confirmar e continua tentando.',
+      'Em teste: só funciona nos celulares autorizados.',
+    ],
+  },
+  {
     id: '2026-12-30 00:10',
     versao: '0.1.210',
     titulo: 'Ajustes com cor e ícone nos temas da Central',

@@ -66,6 +66,7 @@ export function AjustesManifold({ hud, cfg, set, prefs, setPrefs, equipamento, a
           <Linha icone={ic('instrumentos')} titulo={TITULOS_TELAS.instrumentos} sub="Conectar e desconectar manifold, vacuômetro, alicate e relógio" aoTocar={() => abrir('instrumentos')} />
           <LinhaChave icone={ic('gravar')} titulo="Gravar sozinho" sub="Começa quando o manifold ou o vacuômetro conecta" ligada={automatica} aoMudar={ligarGravacaoAutomatica} />
           <Linha icone={ic('relogio')} titulo={TITULOS_TELAS.relogio} aoTocar={() => abrir('relogio')} />
+          <Linha icone={ic('transmitir')} titulo={TITULOS_TELAS.transmissao} sub="Acompanhar de outro celular, pela internet" aoTocar={() => abrir('transmissao')} />
           <Linha icone={ic('camera')} titulo={TITULOS_TELAS.foto} aoTocar={() => abrir('foto')} />
           <Linha icone={ic('bluetooth')} titulo={TITULOS_TELAS.bluetooth} sub="Para ensinar um aparelho novo ao app" aoTocar={() => abrir('bluetooth')} />
         </Lista>

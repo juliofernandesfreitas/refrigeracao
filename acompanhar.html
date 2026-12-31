@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0F2336" />
+    <!--SEGURANCA-->
+    <title>Leituras ao vivo · Refrigeração</title>
+    <style>
+      :root { --fundo: #E8EEF5; --cartao: #fff; --tinta: #14212F; --suave: #4A5868; --linha: #DCE4ED; --baixa: #0B5FD8; --alta: #D12B1F; --vacuo: #6A35C9; --alicate: #C24A00; --ok: #0B7A43; --ok-f: #DDF6E8; --at: #7A4B00; --at-f: #FFE9B8; --sem: #A61B12; --sem-f: #FDE3E0; color-scheme: light dark; }
+      @media (prefers-color-scheme: dark) { :root { --fundo: #0A131D; --cartao: #142232; --tinta: #F1F6FB; --suave: #A9B9CA; --linha: #263A50; --baixa: #5CA8FF; --alta: #FF7468; --vacuo: #BC98FF; --alicate: #FFA05C; --ok: #55E09A; --ok-f: #103A28; --at: #FFD069; --at-f: #42320A; --sem: #FF9D94; --sem-f: #46191A; } }
+      * { box-sizing: border-box; margin: 0; }
+      [hidden] { display: none !important; }
+      body { background: var(--fundo); color: var(--tinta); font: 16px/1.4 system-ui, -apple-system, Roboto, sans-serif; min-height: 100vh; }
+      header { background: #0F2336; color: #fff; padding: max(14px, env(safe-area-inset-top)) 16px 14px; }
+      header div, main { max-width: 720px; margin: 0 auto; }
+      h1 { font-size: 20px; }
+      header p { color: #B7C4D3; font-size: 14px; }
+      main { padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+      .faixa { border-radius: 14px; padding: 12px 14px; font-weight: 700; background: var(--at-f); color: var(--at); }
+      .faixa.sem { background: var(--sem-f); color: var(--sem); }
+      section { background: var(--cartao); border-radius: 18px; padding: 14px 16px 16px; border-top: 5px solid var(--cor); }
+      #manifold { --cor: var(--baixa); border-image: linear-gradient(90deg, var(--baixa) 50%, var(--alta) 50%) 1; border-radius: 0 0 18px 18px; }
+      #vacuometro { --cor: var(--vacuo); }
+      #alicate { --cor: var(--alicate); }
+      .topo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+      h2 { font-size: 17px; flex: 1; }
+      .selo { font-size: 14px; font-weight: 700; border-radius: 99px; padding: 4px 11px; font-variant-numeric: tabular-nums; }
+      .viva .selo { background: var(--ok-f); color: var(--ok); }
+      .atrasada .selo { background: var(--at-f); color: var(--at); }
+      .sem .selo { background: var(--sem-f); color: var(--sem); }
+      .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+      .grade > div { min-width: 0; }
+      dt { font-size: 14px; color: var(--suave); }
+      dd { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+      dd small { font-size: 14px; font-weight: 500; color: var(--suave); }
+      .grande dd { font-size: 40px; }
+      .baixa dd { color: var(--baixa); } .alta dd { color: var(--alta); }
+      #vacuometro .grande dd { color: var(--vacuo); } #alicate .grande dd { color: var(--alicate); }
+      .atrasada dd { color: var(--at) !important; }
+      .sem dd { color: var(--suave) !important; }
+      .largo { grid-column: 1 / -1; }
+      .rodape { font-size: 14px; color: var(--suave); }
+      #fim { text-align: center; padding: 48px 20px; border-top-color: var(--suave); }
+      #fim h2 { font-size: 24px; margin-bottom: 8px; }
+    </style>
+  </head>
+  <body>
+    <header><div><h1 id="titulo">Leituras ao vivo</h1><p id="prazo">Conectando…</p></div></header>
+    <main>
+      <p class="faixa sem" id="faixa" role="status" hidden></p>
+      <section id="fim" hidden><h2>Transmissão encerrada</h2><p>O técnico encerrou, o prazo acabou ou o link está incompleto. Para voltar a acompanhar, peça um link novo.</p></section>
+      <section id="manifold" hidden>
+        <div class="topo"><h2>Manifold <span data-v="fluido"></span></h2><span class="selo"></span></div>
+        <dl class="grade">
+          <div class="grande baixa"><dt>Baixa</dt><dd><span data-v="pBaixa"></span> <small>psi</small></dd></div>
+          <div class="grande alta"><dt>Alta</dt><dd><span data-v="pAlta"></span> <small>psi</small></dd></div>
+          <div><dt>Evaporação</dt><dd><span data-v="satBaixa"></span> <small>°C</small></dd></div>
+          <div><dt>Condensação</dt><dd><span data-v="satAlta"></span> <small>°C</small></dd></div>
+          <div><dt>Pinça da baixa</dt><dd><span data-v="tBaixa"></span> <small>°C</small></dd></div>
+          <div><dt>Pinça da alta</dt><dd><span data-v="tAlta"></span> <small>°C</small></dd></div>
+          <div><dt>Superaquecimento</dt><dd><span data-v="sa"></span> <small>K</small></dd></div>
+          <div><dt>Sub-resfriamento</dt><dd><span data-v="sr"></span> <small>K</small></dd></div>
+        </dl>
+      </section>
+      <section id="vacuometro" hidden>
+        <div class="topo"><h2>Vacuômetro</h2><span class="selo"></span></div>
+        <dl class="grade"><div class="grande largo"><dt>Vácuo</dt><dd><span data-v="micron"></span> <small>mícrons</small></dd></div></dl>
+      </section>
+      <section id="alicate" hidden>
+        <div class="topo"><h2>Alicate amperímetro</h2><span class="selo"></span></div>
+        <dl class="grade">
+          <div class="grande largo"><dt data-v="funcao"></dt><dd><span data-v="texto"></span> <small data-v="unidade"></small></dd></div>
+          <div><dt>Mínimo</dt><dd data-v="min"></dd></div>
+          <div><dt>Máximo</dt><dd data-v="max"></dd></div>
+          <p class="largo faixa" data-v="avisos" hidden></p>
+        </dl>
+      </section>
+      <p class="rodape" id="vazio" hidden>O técnico está transmitindo, mas nenhum instrumento está ligado agora.</p>
+      <p class="rodape" id="nota" hidden>Somente leitura. Leitura sem atualização há mais de 15 segundos não aparece.</p>
+    </main>
+    <script type="module" src="/src/transmissao/pagina/main.ts"></script>
+  </body>
+</html>
