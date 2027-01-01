@@ -57,7 +57,7 @@ try {
     New-Item -ItemType Directory -Path $projeto | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $projeto 'package.json'), "{`n  `"name`": `"projeto-de-mentira`",`n  `"description`": `"$([guid]::NewGuid())`"`n}`n", $utf8)
     foreach ($caso in @(@{ porta = 18771; opcao = ''; }, @{ porta = 18772; opcao = 'pular=3' })) {
-      $api = Start-Process -FilePath node -ArgumentList @("`"$(Join-Path $aqui 'api-simulada.mjs')`"", "$($caso.porta)", $caso.opcao) -PassThru
+      $api = Start-Process -FilePath node -ArgumentList @(@("`"$(Join-Path $aqui 'api-simulada.mjs')`"", "$($caso.porta)", $caso.opcao) | Where-Object { $_ }) -PassThru
       Start-Sleep -Seconds 2
       $env:ANTHROPIC_BASE_URL = "http://127.0.0.1:$($caso.porta)"; $env:ANTHROPIC_API_KEY = 'teste-local'; $env:NO_PROXY = '127.0.0.1'
       try {
