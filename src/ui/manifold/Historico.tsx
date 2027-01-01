@@ -58,7 +58,7 @@ export function HistoricoManifold({ atendimentos, cfg, telaOcupada, aoContinuar,
       {carregada && itens.length === 0 && !atual && (
         <div class={cls('mf-vazio')}>
           <h2>Nada salvo ainda</h2>
-          <p>Salve um atendimento em Medir, ou conecte o manifold ou o vacuômetro: a gravação aparece aqui sozinha.</p>
+          <p>Salve um atendimento em Medir, ou conecte o manifold, o vacuômetro ou o alicate: a gravação aparece aqui sozinha.</p>
         </div>
       )}
       {Entradas ? itens.length > 0 && <Entradas itens={itens.map(entrada)} /> : (

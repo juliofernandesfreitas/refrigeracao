@@ -157,7 +157,7 @@ function grafico(g: Grafico, modelo: Modelo): Bloco {
   const a = modelo === 'A';
   const cor = a ? '#2437B8' : '#0B3D91';
   const resumo = quebrar(`${g.unidade} · ${g.resumo}`, W - 16, 11.5);
-  const alto = 150, topo = (a ? 38 : 34) + resumo.length * 15, h = topo + alto + 30;
+  const alto = 150, topo = (a ? 48 : 46) + resumo.length * 15, h = topo + alto + 30;
   const todos = g.linhas.flatMap((l) => l.pts.map((p) => p[1])).filter((v): v is number => v !== null);
   const tempos = g.linhas.flatMap((l) => l.pts.map((p) => p[0]));
   const t0 = tempos.reduce((x, y) => Math.min(x, y)), t1 = Math.max(tempos.reduce((x, y) => Math.max(x, y)), t0 + 1000);
@@ -183,7 +183,7 @@ function grafico(g: Grafico, modelo: Modelo): Bloco {
         ? ret(M, y + 14, 7, 18, '#FF7A00', 2) + txt(M + 16, y + 28, g.titulo, 16, cor, NEGRITO)
         : ret(M, y + 10, W, 22, cor) + txt(M + 9, y + 26, g.titulo.toUpperCase(), 13, '#FFFFFF', NEGRITO);
       const grade = marcas.map((m) => `<line x1="${x0}" y1="${yy(m)}" x2="${x0 + larg}" y2="${yy(m)}" stroke="#D9DEEA"/>`
-        + txt(x0 - 7, yy(m) + 4, m.toLocaleString('pt-BR'), 10, SUAVE, 'text-anchor="end"')).join('');
+        + txt(x0 - 7, yy(m) + 4, (Number(m.toFixed(3)) || 0).toLocaleString('pt-BR'), 10, SUAVE, 'text-anchor="end"')).join('');
       const eixo = [[t0, 'start'], [(t0 + t1) / 2, 'middle'], [t1, 'end']]
         .map(([t, ancora]) => txt(x(Number(t)), y + topo + alto + 16, hora(Number(t)), 10, SUAVE, `text-anchor="${ancora}"`)).join('');
       const linhas = g.linhas.map((l) => {
@@ -199,7 +199,7 @@ function grafico(g: Grafico, modelo: Modelo): Bloco {
           + (todas.length <= 14 ? txt(x(t), yy(v) - 8, v.toLocaleString('pt-BR', { minimumFractionDigits: 1 }), 10, TINTA, 'text-anchor="middle"') : '')).join('') : '';
         return `<path d="${caminho}" fill="none" stroke="${l.cor}" stroke-width="2" stroke-linejoin="round"/>${bolas}`;
       }).join('');
-      return cabeca + resumo.map((r, i) => txt(M + (a ? 16 : 9), y + (a ? 46 : 46) + i * 15, r, 11.5, SUAVE)).join('') + grade + eixo + linhas;
+      return cabeca + resumo.map((r, i) => txt(M + (a ? 16 : 9), y + 46 + i * 15, r, 11.5, SUAVE)).join('') + grade + eixo + linhas;
     },
   };
 }

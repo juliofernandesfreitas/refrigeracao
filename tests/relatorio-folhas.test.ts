@@ -92,6 +92,11 @@ describe('folhas', () => {
     }
   });
 
+  it('o eixo não mostra "-0"', () => {
+    const p = paginasDoRelatorio(dados(), montarSeries([grav('a', T0, { alicate: [[0, 0], [1, 14.8]] })], [], 'psig'), opcoes());
+    expect(junto(p)).not.toContain('>-0<');
+  });
+
   it('visita sem leitura digitada sai sem a seção de medições', () => {
     const d = dados(visita({ leituras: {}, resumo: null }));
     const t = junto(paginasDoRelatorio(d, [], opcoes()));

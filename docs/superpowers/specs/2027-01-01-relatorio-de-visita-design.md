@@ -1,6 +1,6 @@
 # Relatório técnico de visita (PDF) · projeto
 
-Situação: **aprovado pelo Júlio** em 2027-01-01, com os modelos A e C e marca d'água nos dois, podendo escolher entre três marcas. Nada implementado.
+Situação: **aprovado pelo Júlio** em 2027-01-01, com os modelos A e C e marca d'água nos dois, podendo escolher entre três marcas. Implementado na branch `claude/nice-gates-oidqh3`, ainda não publicado; conferido só no navegador, com dados fictícios (falta conferir no celular e com o alicate real).
 
 ## Para que serve
 

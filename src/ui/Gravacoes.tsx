@@ -20,6 +20,7 @@ import {
 } from './gravacoes';
 import { desconectarManifold } from './ManifoldBluetooth';
 import { desconectarVacuometro } from './VacuometroTesto';
+import { desconectarAlicate } from './AlicateBluetooth';
 import { INTERVALO_VERIFICACAO_S, ehDiagnostico, problemasDe, problemasOperacionais, sugestoesDeDiagnostico, type ItemAviso, type Verificacao } from '../core/avisosGravacao';
 
 const NOME: Record<string, string> = { manifold: 'Manifold', vacuometro: 'Vacuômetro', alicate: 'Alicate' };
@@ -281,9 +282,12 @@ export function GravandoAgora({ unidade, ondeFica = 'na lista abaixo', encerrarF
               <TabelaDatalog g={vivo} u={unidade} />
             </details>
           )}
-          <p class="nota ajuda">A cada 5 minutos o app olha as leituras e mostra na tela os possíveis problemas. Próxima verificação em {fmtDuracao(Math.max(0, (atual.avisos.at(-1)?.t ?? 0) + INTERVALO_VERIFICACAO_S - (Date.now() - atual.inicio) / 1000))}.</p>
-          <button type="button" class="botao botao-texto" onClick={verificarAgora}>Verificar agora</button>
-          <HistoricoAvisos g={atual} />
+          {/* As verificações olham só o manifold e o vacuômetro. */}
+          {atual.manifold.length + atual.vacuometro.length > 0 && (<>
+            <p class="nota ajuda">A cada 5 minutos o app olha as leituras e mostra na tela os possíveis problemas. Próxima verificação em {fmtDuracao(Math.max(0, (atual.avisos.at(-1)?.t ?? 0) + INTERVALO_VERIFICACAO_S - (Date.now() - atual.inicio) / 1000))}.</p>
+            <button type="button" class="botao botao-texto" onClick={verificarAgora}>Verificar agora</button>
+            <HistoricoAvisos g={atual} />
+          </>)}
           <button type="button" class="botao botao-principal largura-toda" onClick={encerrarGravacao}>
             <Icone nome="ok" />Parar de gravar e salvar
           </button>
@@ -489,7 +493,7 @@ export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico, aoSalvarVisit
   const encerrar = async (desconectar: boolean) => {
     const id = atual?.id;
     encerrarGravacao();
-    if (desconectar) { await desconectarManifold(); await desconectarVacuometro(); }
+    if (desconectar) { await desconectarManifold(); await desconectarVacuometro(); await desconectarAlicate(); }
     setFolha('pronto');
     setIdSalva(id ?? null);
   };
