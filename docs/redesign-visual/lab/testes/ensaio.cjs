@@ -28,7 +28,7 @@ const G = {
   async aplicativo(b) {
     // O aplicativo real, dentro da moldura: todos os temas e modos, com os gestos em tempo real.
     const vs = process.env.APP ? process.env.APP.split(',') : null, l0 = await nova(b, {}), todos = await l0.evaluate(() => window.__labTeste.planejar('aplicativo', { luz: 'claro', brilho: 0.5, letra: 1.15, versoes: [], conjunto: 'tudo' }, 3, null).blocos.map((x) => x.cena));
-    T('aplicativo: 11 temas e 6 telas, três vezes', todos.length === 51 && new Set(todos).size === 17, todos.length); await l0.context().close();
+    T('aplicativo: 11 temas e 9 telas, três vezes', todos.length === 60 && new Set(todos).size === 20, todos.length); await l0.context().close();
     const fila = vs ?? [...new Set(todos)], roda = async () => { while (fila.length) { const v = fila.shift(), g = await nova(b, { escala: 0.12 }); const r = await g.evaluate(async (v) => { const p = window.__labTeste.planejar('aplicativo', { luz: 'claro', brilho: 0.5, letra: 1.15, versoes: [], conjunto: 'tudo' }, 1, null); p.blocos = p.blocos.filter((x) => x.cena === v).slice(0, 1); return window.__labTeste.roda(p); }, v);
       // O rastreio precisa ver o que acontece dentro do aplicativo e da tela isolada: os gestos movem, e há descanso onde nada pisca sem parar.
       const mv = await g.evaluate(() => { const l = window.__log[window.__log.length - 1].fontes.find((y) => y.id === 'pagina.movimento'); return l ? [l.v.filter((y) => y === 1).length, l.v.filter((y) => y === 0).length] : null; }); T(`aplicativo ${v}: movimento registrado dentro do app`, mv && mv[0] >= 1 && (!/^(t-manifold|t-hud-(arco|painel)|o-(a|c|e))/.test(v) || mv[1] >= 1), JSON.stringify(mv));
