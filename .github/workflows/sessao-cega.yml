@@ -1,13 +1,14 @@
 name: BCCT (sessão cega, testes)
 
-# Só testa os pacotes da sessão cega. No Windows: os scripts, no PowerShell 5.1 e no 7, com o Claude Code verdadeiro ligado
-# a uma API simulada na própria máquina. No Linux: a inspeção e a execução isolada do JavaScript devolvido.
+# Só testa o pacote 3.1 da sessão cega: o ajuste de modelo e esforço, no PowerShell 5.1 e no 7, com o Claude Code verdadeiro
+# ligado a uma API simulada na própria máquina. A bateria completa é a do pacote 3 (execução 53195124036, commit 723cd55).
+# O teste do recebimento do JavaScript, que não mudou, só roda a pedido.
 # Não usa segredo nem conta, não abre a tarefa e não publica nada.
 on:
   push:
     branches: [bcct/r-integracao]
     paths:
-      - 'tools/bcct/sessao-cega/f2-rb-3-v3/**'
+      - 'tools/bcct/sessao-cega/f2-rb-3-v3.1/**'
       - '.github/workflows/sessao-cega.yml'
   workflow_dispatch:
 
@@ -16,6 +17,7 @@ permissions:
 
 env:
   V: tools/bcct/sessao-cega/f2-rb-3-v3
+  N: tools/bcct/sessao-cega/f2-rb-3-v3.1
   PYTHONUTF8: '1'
 
 jobs:
@@ -42,15 +44,16 @@ jobs:
           python-version: '3.12'
       - run: pip install pyyaml
       - run: npm install -g @anthropic-ai/claude-code@2.1.358
-      - name: Montar o pacote de teste e separar o script original do pacote 1
+      - name: Montar o pacote 3 de teste e derivar o 3.1
         shell: bash
         run: |
-          python $V/montar.py --sem-fontes --saida pacote-teste --commit HEAD
-          git show 4e4c465:tools/bcct/sessao-cega/f2-rb-3/iniciar.ps1 > pacote1-iniciar.ps1
+          python $V/montar.py --sem-fontes --saida pacote-teste --commit 723cd559f99db85d1798252bed8610cd7c6a95f2
+          python $N/derivar.py --base pacote-teste/F2-RB-3-sessao-cega-v3-teste.zip --saida pacote-teste --commit HEAD --teste
       - name: Testar
-        run: ${{ matrix.motor }} -NoProfile -ExecutionPolicy Bypass -File ${{ env.V }}/teste/testar.ps1 -Zip pacote-teste/F2-RB-3-sessao-cega-v3-teste.zip -ClaudeReal -Pacote1 pacote1-iniciar.ps1 -Gerenciadas
+        run: ${{ matrix.motor }} -NoProfile -ExecutionPolicy Bypass -File ${{ env.N }}/teste/testar.ps1 -Zip pacote-teste/F2-RB-3-sessao-cega-v3.1-teste.zip -ClaudeReal
 
   retorno:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
