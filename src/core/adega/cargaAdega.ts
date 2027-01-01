@@ -14,6 +14,7 @@ import { type FormatoGarrafa, GARRAFAS, calcularReposicao, conferirDensidade, in
 import { type UsoAdega, conferirMicroclima, aguaRemovida, H_FG, SHR_CLIMATIZADOR_ADEGA, SHR_SPLIT_CONFORTO } from './microclima';
 import { type ResultadoVidro, verificarCondensacao } from './vidros';
 import { type ResultadoSelecao, selecionar } from '../selecao';
+import { type SolVidro, SOL_VIDRO_APROVADO, solNoVidro } from './solVidro';
 
 export type LadoAdega = 'sala' | 'rua-sombra' | 'rua-sol' | 'solo' | 'outro';
 export type TipoConstrucao = 'painel' | 'alvenaria' | 'laje' | 'u';
@@ -35,6 +36,8 @@ export interface SuperficieAdega {
   /** Área de vidro dentro desta superfície (m²), já descontada da parte opaca. */
   vidroM2: number;
   vidro: TipoVidro;
+  /** Fator solar do fabricante (0 a 1). */
+  fatorSolar?: number;
 }
 
 export interface Ar { tC: number; urPct: number }
@@ -44,6 +47,8 @@ export interface ProjetoAdega {
   ti_C: number;
   ur_pct: number;
   altitudeM: number;
+  /** Para o sol no vidro (graus, sul negativo). */
+  latitude?: number;
   dim: { c: number; l: number; a: number };
   /** Ambiente vizinho (onde fica a porta): sala, corredor, loja. */
   sala: Ar;
@@ -81,6 +86,8 @@ export interface ResultadoAdega {
   vidros: VidroConferido[];
   inercia: { tau_h: number; subida6: number; subida12: number; subida24: number; horasAte: number; tLimite: number } | null;
   selecao: ResultadoSelecao | null;
+  /** Sol pelo vidro; `somado` só depois da aprovação (ver solVidro.ts). */
+  sol: { itens: (SolVidro & { superficie: string })[]; total_kJ_dia: number; somado: boolean } | null;
   avisos: Aviso[];
 }
 
@@ -124,7 +131,7 @@ export function calcularAdega(p: ProjetoAdega): ResultadoAdega {
   const Apiso = p.dim.c * p.dim.l;
   const vazio: ResultadoAdega = {
     ok: false, volumeM3: V, areaPisoM2: Apiso, dentro: null, sala: null, rua: null, superficies: [], fechamento: null,
-    qReq_W: NaN, wPorM3: NaN, paredesDeVidro: false, shr: NaN, umidade: null, vidros: [], inercia: null, selecao: null, avisos,
+    qReq_W: NaN, wPorM3: NaN, paredesDeVidro: false, shr: NaN, umidade: null, vidros: [], inercia: null, selecao: null, sol: null, avisos,
   };
   if (![p.dim.c, p.dim.l, p.dim.a].every((x) => x > 0)) avisos.push(erro('dim', 'Informe comprimento, largura e altura internos.'));
   const dentro = estado({ tC: p.ti_C, urPct: p.ur_pct }, p.altitudeM);
@@ -138,7 +145,7 @@ export function calcularAdega(p: ProjetoAdega): ResultadoAdega {
 
   // Q_1: parte opaca e vidro de cada superfície.
   const sups: Superficie[] = [];
-  let temVidro = false;
+  const sois: (SolVidro & { superficie: string })[] = [];
   for (const s of p.superficies) {
     const lado = arDoLado(s, sala, rua);
     const solar = s.lado === 'rua-sol' ? DELTA_SOLAR[s.cor][s.elemento === 'teto' ? 'telhado' : s.orientacao] : 0;
@@ -146,10 +153,13 @@ export function calcularAdega(p: ProjetoAdega): ResultadoAdega {
     if (vid > s.areaM2) avisos.push(erro('vidro_area', `${s.nome}: a área de vidro passa da área da superfície.`));
     sups.push({ id: s.id, nome: s.nome, areaM2: Math.max(0, s.areaM2 - vid), construcao: construcaoOpaca(s), teC: lado.t, deltaSolarK: solar });
     if (vid > 0) {
-      temVidro = true;
       // O Δt solar é da superfície opaca; a radiação que atravessa o vidro não está no método.
       sups.push({ id: `${s.id}-vidro`, nome: `${s.nome} (vidro)`, areaM2: vid, construcao: { tipo: 'vidro', vidro: s.vidro }, teC: lado.t, deltaSolarK: 0 });
-      if (s.lado === 'rua-sol') avisos.push(aviso('vidro_sol', `${s.nome}: vidro com sol direto. O app não calcula o sol que atravessa o vidro, que pode passar de todo o resto: proteja do sol.`));
+      if (s.lado === 'rua-sol') {
+        if (p.latitude !== undefined) sois.push({ superficie: s.nome, ...solNoVidro({ areaM2: vid, vidro: s.vidro, fsManual: s.fatorSolar, latitude: p.latitude, altitudeM: p.altitudeM, face: s.elemento === 'teto' ? 'telhado' : s.orientacao }) });
+        if (!SOL_VIDRO_APROVADO || p.latitude === undefined)
+          avisos.push(aviso('vidro_sol', `${s.nome}: vidro com sol direto. O sol que atravessa o vidro não está somado na carga e pode passar de todo o resto: proteja do sol.`));
+      }
     }
   }
   if (avisos.some((a) => a.nivel === 'erro')) return { ...vazio, dentro, sala, rua };
@@ -166,10 +176,15 @@ export function calcularAdega(p: ProjetoAdega): ResultadoAdega {
   // Q_3: garrafas (trava T12: só por aqui).
   const garrafas: ResultadoParcela = calcularReposicao({ n: p.garrafas.reposicaoDia, formato: p.garrafas.formato, tEnt_C: p.garrafas.tEnt_C, ti_C: p.ti_C, pullDown_h: p.garrafas.pullDown_h });
 
+  const totalSol = sois.reduce((x, i) => x + i.kJ_dia, 0);
+  const sol = sois.length ? { itens: sois, total_kJ_dia: totalSol, somado: SOL_VIDRO_APROVADO } : null;
+  const parcelaSol: ResultadoParcela[] = sol?.somado ? [{ id: 'solar', nome: 'Sol pelo vidro', kJ_dia: totalSol, latente_kJ_dia: 0, avisos: [],
+    memoria: sois.map((i) => `${i.superficie}: 3,6 × área × fator solar ${fmt(i.fs, 2)} × ${fmt(i.H_Wh_m2, 0)} Wh/m²·dia = ${fmt(i.kJ_dia, 0)} kJ/dia`) }] : [];
+
   const equip = p.equipamentos.W > 0 ? [{ caso: 'B' as const, nome: 'equipamentos dentro da adega', P_eixo_W: p.equipamentos.W, h: p.equipamentos.h }] : [];
   const fech = calcularFechamento({
     perfil: 'adega', ti_C: p.ti_C, FS: p.FS,
-    Q1_kJ_dia: tr.parcela, Q2_kJ_dia: inf.parcela, extras: [garrafas],
+    Q1_kJ_dia: tr.parcela, Q2_kJ_dia: inf.parcela, extras: [garrafas, ...parcelaSol],
     internas: {
       pessoas: { modelo: 'adega', n: p.pessoas.n, h: p.pessoas.h, atividade: p.pessoas.atividade },
       iluminacao: { tipo: 'led', W_m2: p.iluminacao.W_m2, area_m2: Apiso, h: p.iluminacao.h },
@@ -180,7 +195,7 @@ export function calcularAdega(p: ProjetoAdega): ResultadoAdega {
     degelo: { abordagem: 'implicita', tOp_h: p.tOp_h },
   });
   avisos.push(...fech.avisos);
-  const base = { ...vazio, dentro, sala, rua, superficies: tr.superficies, fechamento: fech };
+  const base = { ...vazio, dentro, sala, rua, superficies: tr.superficies, fechamento: fech, sol };
   if (!fech.ok || fech.qReq_kW === null) return base;
 
   const qReq = fech.qReq_kW;
