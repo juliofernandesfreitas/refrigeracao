@@ -9,6 +9,7 @@ import '@fontsource/barlow-semi-condensed/latin-700.css';
 import { calcular, estoqueMaximo } from './carga';
 import { ajustarMoldura, criarNavegacao } from './navegar.js';
 import { desenharValvula } from './valvula.js';
+import { textosDeCapacidade } from './resultado';
 import { comprimentoEvap, escolherEvaporadora, escolherValvula, SERIE_HP, temDistribuidor } from './equipamentos';
 import { reiniciarSorte, hpTexto, textura, sorte, ruido, M, m, por, cx, red, cil, tubo, instancias, helices, ventilador, curvas, UX, chapas, fazerCondensadora, fazerCompressor, fazerTanque, TX, TZ, CX, CZ } from './pecas.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -449,8 +450,8 @@ function montar() {
     for (const Y of [0.95, 1.5]) por(t, red(0.02, 0.03, 0.16), m.galv, 2.115, Y, -1.22);
     for (const [Y, Z, R] of [[yL, -1.2, 0.022], [yS, -1.25, 0.04]]) for (const X of [1.997, 2.103]) por(t, cil(R, 0.008), m.pvc, X, Y, Z, 0, 0, Math.PI / 2);
     const e = g('expansao'), y = yL, z = zE; PECAS.expansao.foco = [ev.D + 0.2, yL - 0.05, zE]; e.position.x = ev.D - 0.09;
-    const dist = temDistribuidor(usa.evaporador, usa.distribuidor), calc = modo === 'carga' && auto, grande = calc ? conta.valvula.grande : usa.evaporador[0] === 'g', ext = dist || grande;
-    PECAS.expansao.texto = (modo === 'carga' && auto ? `Orifício ${conta.valvula.orificio}, ` : 'Com ') + (ext ? 'equalização externa: o tubo fino leva a pressão da sucção, depois do bulbo, até a válvula.' : 'equalização interna: sem distribuidor, não precisa do tubo de equalização.') + (dist ? ' O distribuidor divide o líquido por igual entre os circuitos.' : '') + ' A válvula derruba a pressão do líquido e controla quanto entra na evaporadora. Antes dela, no mesmo tubo, está a solenoide, que abre e fecha a passagem.';
+    const dist = temDistribuidor(usa.evaporador, usa.distribuidor), calc = modo === 'carga' && auto && conta.valvula && conta.r.evaporadora !== null, grande = calc ? conta.valvula.grande : usa.evaporador[0] === 'g', ext = dist || grande;
+    PECAS.expansao.texto = (calc ? `Orifício ${conta.valvula.orificio}, ` : 'Com ') + (ext ? 'equalização externa: o tubo fino leva a pressão da sucção, depois do bulbo, até a válvula.' : 'equalização interna: sem distribuidor, não precisa do tubo de equalização.') + (dist ? ' O distribuidor divide o líquido por igual entre os circuitos.' : '') + ' A válvula derruba a pressão do líquido e controla quanto entra na evaporadora. Antes dela, no mesmo tubo, está a solenoide, que abre e fecha a passagem.';
     const val = { y, z, yS, zS: z - 0.05, rS: 0.018, ext, dist, circuitos: circuitosEvap(usa.evaporador, ev), grande, linhas: [['R-404A', 392, 56], [calc ? 'ORIFÍCIO ' + conta.valvula.orificio : '−40 / +10 °C', 446, 38]] };
     desenharValvula(e, { ...val, xP: 0.09 }, { por, tubo, m });
     for (let i = 1; i < (usa.qtd || 1); i++) { const o = g('expansao'); o.position.x = ev.D - 0.12 - i * (ev.W + 0.35); desenharValvula(o, { ...val, xP: 0.12, solenoide: false }, { por, tubo, m }); } // cada evaporadora com a sua
@@ -548,7 +549,7 @@ try { if (localStorage.getItem('camara3d-modo') === 'livre') modo = 'livre'; } c
 function fazerConta() {
   const v = valores(), [, tbs, tbu, alt] = CIDADES[cidade], r = calcular({ dim: med, itens: v.itens, dt: v.dt, ti: v.ti, urDentro: v.ur, fora: { tbs, tbu, alt }, painelMm: v.painel, horas: v.horas });
   conta = { v, r }; if (!r.ok) return false;
-  const e = conta.evap = escolherEvaporadora(r.evaporadora, r.evap, v.dt, med.c - 1), antes = JSON.stringify(auto);
+  const e = conta.evap = escolherEvaporadora(r.evaporadoraDesenho, r.evap, v.dt, med.c - 1), antes = JSON.stringify(auto);
   conta.valvula = escolherValvula(e.cap, r.evap, r.cond);
   auto = { evaporador: e.tipo, qtd: e.qtd, condensadora: r.motor.semi ? 'semi' : 'hermetica', hp: String(r.motor.hp), qtdMotor: r.motor.qtd }; return JSON.stringify(auto) !== antes;
 }
@@ -615,17 +616,21 @@ function calcularCarga() {
   $('total').textContent = `${dez(r.qW)} W`; $('total2').textContent = `${kcal(r.qW)} kcal/h · ${dez(r.qW * 3.6 / 1.055056)} BTU/h`;
   $('base').textContent = `${nomes(l)} a ${grau(v.ti)}, ${br(r.V, 1)} m³, ${inteiro(tot)} kg por dia.`;
   $('motor').innerHTML = `<b>${hp}</b><span>${kw(r.motorMin)} a ${kw(r.motorMax)} kW · ${kcal(r.motorMin)} a ${kcal(r.motorMax)} kcal/h</span><span>Evaporando a ${grau(r.evap)} e condensando a ${grau(r.cond)}. Motor de ${faixa} temperatura (${r.aplicacao}). Na tabela, ${r.motor.qtd > 1 ? 'cada um dá' : 'este HP dá'} ${kw(r.motor.cap)} kW.</span>`;
-  $('unidade').innerHTML = `<b>${hp}, ${auto.condensadora === 'semi' ? 'semi-hermética' : 'hermética'}</b><span>${kw(r.motorMin)} a ${kw(r.motorMax)} kW</span><span>Com ar de ${grau(tbs)} e evaporação a ${grau(r.evap)}. O condensador precisa jogar fora uns ${kw(r.rejeicao)} kW.</span>`;
-  $('evap').innerHTML = `<b>${ev}</b><span>A partir de ${kw(r.evaporadora)} kW · ${kcal(r.evaporadora)} kcal/h</span><span>${evap.falta ? 'O desenho mostra a maior que cabe' : 'No tamanho de catálogo, ' + (auto.qtd > 1 ? 'cada uma dá ' : 'dá ') + kw(evap.cap) + ' kW'}, com DT de ${v.dt} K (câmara menos evaporação).</span>`;
+  // Fora da tabela de altitude não há capacidade de trocador: o desenho fica só como ilustração.
+  const cap = textosDeCapacidade(r), semEvap = r.evaporadora === null;
+  $('unidade').innerHTML = `<b>${hp}, ${auto.condensadora === 'semi' ? 'semi-hermética' : 'hermética'}</b><span>${kw(r.motorMin)} a ${kw(r.motorMax)} kW</span><span>Com ar de ${grau(tbs)} e evaporação a ${grau(r.evap)}. ${r.rejeicao === null ? `Calor a rejeitar no condensador: ${cap.rejeicao} (altitude fora da tabela)` : `O condensador precisa jogar fora uns ${cap.rejeicao}`}.</span>`;
+  $('evap').innerHTML = semEvap ? `<b>Consultar o fabricante</b><span>Acima de 2.134 m o app não tem a correção de altitude. No desenho, ${ev} é só ilustração.</span>` : `<b>${ev}</b><span>${cap.evaporadora}</span><span>${evap.falta ? 'O desenho mostra a maior que cabe' : 'No tamanho de catálogo, ' + (auto.qtd > 1 ? 'cada uma dá ' : 'dá ') + kw(evap.cap) + ' kW'}, com DT de ${v.dt} K (câmara menos evaporação).</span>`;
   const val = conta.valvula, dist = temDistribuidor(auto.evaporador, monta.distribuidor), ext = dist || val.grande, uso = Math.round((100 * evap.cap) / val.cap);
-  $('valvula').innerHTML = `<b>${auto.qtd > 1 ? auto.qtd + ' × ' : ''}Orifício ${val.orificio}, equalização ${ext ? 'externa' : 'interna'}</b><span>${val.grande ? 'Válvula de corpo maior, de' : 'De'} ${kw(val.cap)} kW nesta condição, para ${auto.qtd > 1 ? 'cada evaporadora' : 'a evaporadora'} de ${kw(evap.cap)} kW (trabalha a ${uso}%).</span><span>${dist ? 'Com distribuidor de líquido, a equalização tem que ser externa.' : val.grande ? 'Neste tamanho, a válvula só existe com equalização externa.' : 'Sem distribuidor e com pouca perda de pressão na serpentina, a interna atende.'} ${monta.distribuidor === 'auto' ? 'O catálogo da evaporadora não diz se ela tem distribuidor: confira na peça e mude em Tipos.' : ''}</span>`;
-  $('pelacarga').textContent = `A carga térmica escolheu: evaporadora de ${ev} e condensadora de ${hp}. Para trocar, use o modo livre.`;
+  $('valvula').innerHTML = semEvap ? '<b>Consultar o fabricante</b><span>A válvula é escolhida pela capacidade da evaporadora, que aqui o app não tem.</span>' : `<b>${auto.qtd > 1 ? auto.qtd + ' × ' : ''}Orifício ${val.orificio}, equalização ${ext ? 'externa' : 'interna'}</b><span>${val.grande ? 'Válvula de corpo maior, de' : 'De'} ${kw(val.cap)} kW nesta condição, para ${auto.qtd > 1 ? 'cada evaporadora' : 'a evaporadora'} de ${kw(evap.cap)} kW (trabalha a ${uso}%).</span><span>${dist ? 'Com distribuidor de líquido, a equalização tem que ser externa.' : val.grande ? 'Neste tamanho, a válvula só existe com equalização externa.' : 'Sem distribuidor e com pouca perda de pressão na serpentina, a interna atende.'} ${monta.distribuidor === 'auto' ? 'O catálogo da evaporadora não diz se ela tem distribuidor: confira na peça e mude em Tipos.' : ''}</span>`;
+  $('pelacarga').textContent = semEvap ? `A carga térmica escolheu a condensadora de ${hp}. A evaporadora do desenho é só ilustração: consulte o fabricante. Para trocar, use o modo livre.`
+    : `A carga térmica escolheu: evaporadora de ${ev} e condensadora de ${hp}. Para trocar, use o modo livre.`;
   const barras = r.parcelas.map((x) => [x.id === 'produto' ? x.nome.replace('Produto: ', 'Esfriar: ').replace(/: (.)/, (_, c) => ': ' + c.toLowerCase()) : x.id === 'respiracao' ? 'Respiração da fruta' : PARTES[x.id] || x.nome, (100 * x.kJ) / r.totalKJ]).sort((a, b) => b[1] - a[1]);
   $('partes').innerHTML = barras.map(([n, q]) => `<li><span>${n}</span><span>${q < 1 ? 'menos de 1' : Math.round(q)}%</span><i style="width:${Math.max(1, (100 * q) / barras[0][1])}%"></i></li>`).join('');
   const notas = [], tem = (k) => l.includes(k);
-  if (evap.falta) notas.push(`A evaporadora para esta carga não cabe na parede do fundo. Confira a quantidade por dia ou aumente o comprimento da câmara.`);
-  if (val.falta) notas.push('A evaporadora passa da maior válvula da tabela. Divida a carga em mais evaporadoras.');
-  if (!val.falta && uso < 50) notas.push('A válvula trabalha abaixo da metade da capacidade e pode oscilar. Confira o orifício com o fabricante.');
+  if (semEvap) notas.push('Altitude acima de 2.134 m: evaporadora, válvula e condensador precisam ser confirmados com o fabricante. A carga e o HP seguem calculados.');
+  if (!semEvap && evap.falta) notas.push(`A evaporadora para esta carga não cabe na parede do fundo. Confira a quantidade por dia ou aumente o comprimento da câmara.`);
+  if (!semEvap && val.falta) notas.push('A evaporadora passa da maior válvula da tabela. Divida a carga em mais evaporadoras.');
+  if (!semEvap && !val.falta && uso < 50) notas.push('A válvula trabalha abaixo da metade da capacidade e pode oscilar. Confira o orifício com o fabricante.');
   if (r.motor.falta) notas.push(`A carga passa de 4 motores de ${hpTexto(r.motor.hp)}, o maior da tabela. O desenho mostra 4; confira a quantidade por dia.`);
   else if (r.motor.qtd > 1) notas.push(`A carga passa do maior motor da tabela, então a conta dividiu em ${r.motor.qtd} condensadoras iguais. No desenho, a tubulação aparece só na primeira.`);
   for (const i of v.itens) { if (i.kg > i.est) notas.push(`${i.nome}: entram ${inteiro(i.kg)} kg por dia, mais que os ${dez(i.est)} kg que cabem no espaço dele.`); if (i.te < v.ti) notas.push(`${i.nome} chega mais frio que a câmara. A conta usou carga zero para ele.`); }
@@ -642,7 +647,7 @@ function calcularCarga() {
     v.itens.some((i) => i.k === 'refri' || i.k === 'suco') ? 'Refrigerante e suco entram na conta como água, que dá um pouco mais de carga.' : '',
     'Uso normal da porta, 1 pessoa por 2 h e luz LED por 8 h ao dia.', 'Folga de 10% na carga. No motor e na condensadora, mais 5% a 30%.', 'A embalagem não entrou na conta.',
     'HP: o menor motor de catálogo, com R-404A, que atende nesta evaporação e condensação. O HP muda de fabricante para fabricante: na compra vale a capacidade em kW.',
-    auto.evaporador[0] === 'g' ? 'Evaporadora: tabela de catálogo com ventilador de 450 mm. A correção para este DT é aproximada.' : 'Evaporadora: tabela de catálogo de baixo perfil (DT 6 K, corrigida para R-404A).', 'A evaporadora já tem o desconto do degelo e da altitude.',
+    auto.evaporador[0] === 'g' ? 'Evaporadora: tabela de catálogo com ventilador de 450 mm. A correção para este DT é aproximada.' : 'Evaporadora: tabela de catálogo de baixo perfil (DT 6 K, corrigida para R-404A).', semEvap ? '' : 'A evaporadora já tem o desconto do degelo e da altitude.',
     'Válvula: o menor orifício, com R-404A, que atende a capacidade da evaporadora nesta evaporação e condensação, com 4 K de sub-resfriamento.', conta.valvula.grande ? 'Na válvula de corpo maior, a correção por temperatura é aproximada.' : '',
     'As temperaturas de partida, os 10% por dia, a pessoa e a luz são valores para começar. Confira com o uso real.',
   ].filter(Boolean).map((t) => `<li>${t}</li>`).join('');
