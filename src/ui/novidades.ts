@@ -16,9 +16,10 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2027-01-01 20:00',
-    versao: '0.1.227',
-    titulo: 'Adega 3D: dez modelos para casa e apartamento',
+    versao: '0.1.228',
+    titulo: 'Câmara fria 3D e Adega 3D',
     itens: [
+      'A Câmara fria 3D, que só estava nas versões de teste, agora é de todos: Consulta › Câmara fria 3D.',
       'Em Consulta › Adega 3D, escolha entre dez modelos: clássica, de vidro, divisória, embaixo da escada, embutida, porão, industrial, canto da sala, despensa e espaço gourmet.',
       'Mude comprimento, largura e altura e o desenho acompanha na hora.',
       'No modo Carga térmica, a conta sugere e monta a evaporadora preta de teto (Serraff FD 250), a condensadora, o motor e a válvula de expansão.',
