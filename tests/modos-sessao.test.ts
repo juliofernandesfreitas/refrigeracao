@@ -122,10 +122,10 @@ describe('Modos: escolhas e letra', () => {
   it('guardado estragado ou antigo volta ao padrão, sem perder o que vale', () => {
     expect(lerEscolhas(null)).toEqual(ESCOLHAS_PADRAO);
     expect(lerEscolhas('x{')).toEqual(ESCOLHAS_PADRAO);
-    expect(lerEscolhas('{"modo":"foco","versao":{"inst":"a2","sup":"h"},"identidade":"propria"}')).toEqual({ ...ESCOLHAS_PADRAO, versao: { inst: 'a2' }, identidade: 'propria' });
+    expect(lerEscolhas('{"modo":"outro","versao":{"inst":"a2","sup":"zz"},"identidade":"propria"}')).toEqual({ ...ESCOLHAS_PADRAO, versao: { inst: 'a2' }, identidade: 'propria' });
   });
-  it('os quatro modos e as seis versões confirmados pelo Júlio', () => {
-    expect(MODOS.map((m) => [m.nome, m.versoes.map((v) => v.id).sort().join()])).toEqual([['Instrumentação', 'a1,a2'], ['Supervisório', 'c1,c2'], ['Atendimento', 'd'], ['Engenharia', 'e']]);
+  it('os cinco modos e as nove versões confirmados pelo Júlio', () => {
+    expect(MODOS.map((m) => [m.nome, m.versoes.map((v) => v.id).sort().join()])).toEqual([['Instrumentação', 'a1,a2'], ['Supervisório', 'c1,c2,h'], ['Atendimento', 'd'], ['Engenharia', 'e'], ['Foco', 'i1,i2']]);
     expect(versaoAtual(ESCOLHAS_PADRAO)).toBe('a1');
   });
   it('a letra nunca sai menor que a pedida, até 130%', () => { expect([1, 1.1, 1.15, 1.2, 1.5].map(faixaLetra)).toEqual([100, 115, 115, 130, 130]); });

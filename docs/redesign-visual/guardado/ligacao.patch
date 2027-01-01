@@ -1,0 +1,356 @@
+diff --git a/src/estilo/modos/casca.css b/src/estilo/modos/casca.css
+index 2e6e09d..ad831de 100644
+--- a/src/estilo/modos/casca.css
++++ b/src/estilo/modos/casca.css
+@@ -6,6 +6,9 @@
+ .qt[data-modo=aten], .qt [data-modo=aten] { --q1: #C2480F; --q2: #8C2B08; }
+ .qt[data-modo=eng], .qt [data-modo=eng] { --q1: #5B2FE0; --q2: #33189C; }
+ .qt [data-modo=inst] { --q1: #00805A; --q2: #00573F; }
++.qt[data-modo=foco], .qt [data-modo=foco] { --q1: #C0106A; --q2: #7A0A45; }
++.qt[data-modo=cient], .qt [data-modo=cient] { --q1: #8A1FB8; --q2: #4B0E75; }
++.qt[data-modo=meu], .qt [data-modo=meu] { --q1: #4A7600; --q2: #2C4A00; }
+ .qt .mo-barra { height: 52px; background: linear-gradient(100deg,var(--q1),var(--q2)); color: var(--qt); box-shadow: inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.25); padding: 0 6px; }
+ .qt .mo-m { font-size: calc(19px * var(--lz, 1)); font-weight: 750; min-height: 52px; }
+ .qt .mo-v { background: rgba(0,0,0,.24); padding: 2px; border-radius: 11px; }
+@@ -51,6 +54,12 @@
+ .qt-propria[data-modo=aten] .mo-barra { font-family: 'Mona Sans',sans-serif; font-stretch: 100%; background: linear-gradient(180deg,#AE5823,#7E360F); }
+ .qt-propria[data-modo=eng], .qt-propria [data-modo=eng] { --q1: #1E6BE8; --q2: #081C4A; }
+ .qt-propria[data-modo=eng] .mo-barra { background: linear-gradient(100deg,#0F56C8,#081C4A); font-family: 'Encode Sans',sans-serif; }
++.qt-propria[data-modo=foco], .qt-propria [data-modo=foco] { --q1: #2A3236; --q2: #0D1214; }
++.qt-propria[data-modo=foco] .mo-barra { font-family: 'Geist',sans-serif; background: #0D1214; }
++.qt-propria[data-modo=cient], .qt-propria [data-modo=cient] { --q1: #00839F; --q2: #06222E; }
++.qt-propria[data-modo=cient] .mo-barra { font-family: 'Encode Sans',sans-serif; background: linear-gradient(100deg,#005A72,#06222E); }
++.qt-propria[data-modo=meu], .qt-propria [data-modo=meu] { --q1: #0B6148; --q2: #10231C; }
++.qt-propria[data-modo=meu] .mo-barra { font-family: 'Instrument Sans',sans-serif; background: #10231C; box-shadow: inset 0 -3px 0 #FFC62E; }
+ /* Com a barra de modos sobram 681 px no S25 Ultra: as telas cabem inteiras, com os comandos sempre à vista, até a letra de 115%. */
+ .lz .qt .pa, .lz .qt .pc2 { --hm: 680; }
+ .lz130 .qt .pa { --hm: 760; }
+diff --git a/src/estilo/modos/fontes.css b/src/estilo/modos/fontes.css
+index 8b65153..8fc8ee8 100644
+--- a/src/estilo/modos/fontes.css
++++ b/src/estilo/modos/fontes.css
+@@ -3,3 +3,9 @@
+ @font-face { font-family: 'Saira'; src: url(../fontes/saira-latin-wdth-normal.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 125%; font-display: swap; }
+ @font-face { font-family: 'Mona Sans'; src: url(../fontes/mona-sans-latin-wdth-normal.woff2) format('woff2'); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
+ @font-face { font-family: 'Encode Sans'; src: url(../fontes/encode-sans-latin-wdth-normal.woff2) format('woff2'); font-weight: 100 900; font-stretch: 75% 125%; font-display: swap; }
++@font-face { font-family: 'Geist'; src: url(../fontes/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
++@font-face { font-family: 'Anek Latin'; src: url(../fontes/anek-latin-latin-wdth-normal.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
++@font-face { font-family: 'Anybody'; src: url(../fontes/anybody-latin-wdth-normal.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
++@font-face { font-family: 'Red Hat Display'; src: url(../fontes/red-hat-display-latin-wght-normal.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
++@font-face { font-family: 'Instrument Sans'; src: url(../fontes/instrument-sans-latin-wdth-normal.woff2) format('woff2'); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
++@font-face { font-family: 'STIX Two Text'; src: url(../fontes/stix-two-text-latin-500-italic.woff2) format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
+diff --git a/src/ui/modos/TelaModos.tsx b/src/ui/modos/TelaModos.tsx
+index e98da9d..efb9504 100644
+--- a/src/ui/modos/TelaModos.tsx
++++ b/src/ui/modos/TelaModos.tsx
+@@ -6,6 +6,7 @@ import '../../estilo/modos/fontes.css';
+ import '../../estilo/modos/cores.css';
+ import '../../estilo/modos/telas.css';
+ import '../../estilo/modos/proprias.css';
++import '../../estilo/modos/novas.css';
+ export { AjustesModos } from './telas/Ajustes';
+ export { ConclusaoModos } from './telas/Conclusao';
+ export { FerramentasModos } from './telas/Ferramentas';
+@@ -32,13 +33,14 @@ import { Ic, Janelas, Rolagem, Sessao, useJanela, type Contexto, type NomeIc } f
+ import { IDENTIDADES, MODOS, MOVIMENTOS, modoAtual, useEscolhas, versaoAtual, type IdModo, type Versao } from './escolhas';
+ import type { Lugar, Tela } from '../manifold/telas';
+ import { funcaoAberta, lugarDa, type AcoesModos, type Letra } from './funcoes';
+-import { regrasDaIdentidade } from './identidade';
++import { coresDasTelas, regrasDaIdentidade } from './identidade';
+ import { faixaLetra, useEscalaDaLetra } from './letra';
+-import { VERSOES, carregar, pronto, type Navegacao, type Pacote } from './modulos';
++import { SO_QUANDO_PEDIDA, VERSOES, carregar, pronto, type Navegacao, type Pacote } from './modulos';
++import { paletaDaMontagem, regrasDaMontagem, useMontagem } from './montagem';
+ import { Mov } from './movimento';
+ import { Historico, montarSessao, type EntradaSessao } from './sessao';
+ 
+-const ICONES: Record<IdModo, NomeIc> = { inst: 'mostrador', sup: 'planta', aten: 'chegar', eng: 'livro' };
++const ICONES: Record<IdModo, NomeIc> = { inst: 'mostrador', sup: 'planta', aten: 'chegar', eng: 'livro', foco: 'olho', cient: 'curva', meu: 'ajuste' };
+ const historico = new Historico();
+ /** Lembretes do tipo de sistema, que valem sempre: ficam no Resultado, como na gravação, e não ocupam a tela do modo. */
+ const LEMBRETE = /^(Inverter|Sistema com reservatório|SA alvo)/;
+@@ -106,10 +108,10 @@ function Menu({ fechar, acoes, avisoAtualizacao }: { fechar: () => void; acoes:
+ /** Mostra a versão pedida; enquanto ela carrega na primeira vez, fica o fundo da barra. */
+ function usePacote(v: Versao): Pacote | undefined {
+   const [, r] = useState(0), p = pronto(v);
+-  useEffect(() => { if (!pronto(v)) void carregar(v).then(() => r((x) => x + 1)); }, [v]);
++  useEffect(() => { if (!pronto(v)) void carregar(v).then(() => r((x) => x + 1), (e: unknown) => console.error('Tema Modos:', e)); }, [v]);
+   // Com a tela já no ar, busca as outras versões: a troca de modo não espera arquivo.
+   useEffect(() => {
+-    const resto = () => { for (const x of VERSOES) if (!pronto(x)) void carregar(x).catch(() => {}); };
++    const resto = () => { for (const x of VERSOES) if (!pronto(x) && !SO_QUANDO_PEDIDA.includes(x)) void carregar(x).catch(() => {}); };
+     const w = window as Window & { requestIdleCallback?: (f: () => void, o: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+     const id = w.requestIdleCallback ? w.requestIdleCallback(resto, { timeout: 4000 }) : window.setTimeout(resto, 1500);
+     return () => { if (w.cancelIdleCallback) w.cancelIdleCallback(id); else clearTimeout(id); };
+@@ -133,7 +135,13 @@ function useModos(p: PropsModos) {
+     fluido: () => ref.current.fluido(), salvar: () => ref.current.salvar(), relatar: () => ref.current.relatar(), ficha: (id) => ref.current.ficha(id), pausar: () => ref.current.pausar(),
+   }), []);
+   const ctx = useMemo<Contexto>(() => ({ L, hist, luz, hold: desde !== null, desde, teste, local: p.local, equipamentos: p.equipamentos, acoes: fixas }), [L, hist, luz, desde, teste, p.local, p.equipamentos]);
+-  const css = useMemo(() => (x.identidade === 'uni' ? regrasDaIdentidade(M.id, luz) : ''), [x.identidade, M.id, luz]);
++  // Na Montar quem manda nas cores é a montagem, aqui e nas outras telas; nas demais versões, a identidade.
++  const [mt] = useMontagem(), css = useMemo(() => (v === 'm' ? regrasDaMontagem(mt, luz) : x.identidade === 'uni' ? regrasDaIdentidade(M.id, luz) : ''), [v, mt, x.identidade, M.id, luz]);
++  useLayoutEffect(() => {
++    if (v !== 'm') return;
++    const s = document.createElement('style'); s.textContent = `:root[data-modos][data-identidade][data-versao="m"] { ${coresDasTelas(paletaDaMontagem(mt, luz), luz)} }`;
++    document.head.append(s); return () => s.remove();
++  }, [v, mt, luz]);
+   return { L, ctx, x, poe, M, v, pacote, luz, escala, css, acoes: fixas, avisoAtualizacao: p.avisoAtualizacao };
+ }
+ type Comum = ReturnType<typeof useModos>;
+@@ -182,7 +190,7 @@ export interface PropsMoldura extends PropsModos {
+   ajuda?: { aberta: boolean; alternar: () => void };
+   children: ComponentChildren;
+ }
+-const RAIZ: Record<Versao, string> = { a1: 'p pa', a2: 'p pa pdig', c1: 'p pc', c2: 'p pc2', d: 'p pd', e: 'p pe' }, LETRA: Record<Versao, Letra> = { a1: 'a', a2: 'a', c1: 'c', c2: 'c', d: 'd', e: 'e' };
++const RAIZ: Record<Versao, string> = { a1: 'p pa', a2: 'p pa pdig', c1: 'p pc', c2: 'p pc2', d: 'p pd', e: 'p pe', h: 'p ph', i1: 'p pi', i2: 'p pi pi2', b: 'p pb1', j: 'p pj', f: 'p pf f-i-viva f-q-redondos', m: 'p mm' }, LETRA: Record<Versao, Letra> = { a1: 'a', a2: 'a', c1: 'c', c2: 'c', d: 'd', e: 'e', h: 'h', i1: 'i', i2: 'i', b: 'b', j: 'j', f: 'f', m: 'i' };
+ /** Mede uma ponta da moldura e avisa o CSS: avisos, títulos de tabela e a faixa da gravação se encaixam nela. */
+ function useMedida(nome: string, lado: 'offsetHeight' | 'offsetWidth' = 'offsetHeight') {
+   const ref = useRef<HTMLDivElement>(null);
+diff --git a/src/ui/modos/a.tsx b/src/ui/modos/a.tsx
+index cb31059..8bf712d 100644
+--- a/src/ui/modos/a.tsx
++++ b/src/ui/modos/a.tsx
+@@ -68,7 +68,7 @@ export function Janelinha({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => voi
+   );
+ }
+ 
+-function Medir({ L, abrir }: { L: Lida; abrir: (j: Janela) => void }) {
++export function Medir({ L, abrir }: { L: Lida; abrir: (j: Janela) => void }) {
+   const e = useEstado(), { g, l } = L;
+   const segura = useSegurar(), chave = (f: [number, number] | null) => f?.map((x) => x.toFixed(1)).join() ?? '';
+   // Riscos, números e faixa só mudam com o fluido, a unidade, a altitude ou o alvo: refazê-los a cada leitura custava quadros.
+diff --git a/src/ui/modos/a2.tsx b/src/ui/modos/a2.tsx
+index 5fb68ff..57870d3 100644
+--- a/src/ui/modos/a2.tsx
++++ b/src/ui/modos/a2.tsx
+@@ -65,7 +65,7 @@ function Fita({ lado, L, h, abrir }: { lado: 'baixa' | 'alta'; L: Lida; h: Ponto
+ }
+ 
+ const N = 30;
+-function Regua({ g, h, abrir }: { g: Grandeza; h: Ponto[]; abrir: (j: Janela) => void }) {
++export function Regua({ g, h, abrir }: { g: Grandeza; h: Ponto[]; abrir: (j: Janela) => void }) {
+   const f = g.faixa, v = g.valor, max = Math.max((f?.[1] ?? 10) * 1.6, Math.abs(v ?? 0) * 1.12), s = max / N;
+   const ys = h.map((x) => x[g.id as 'saEvap']), ok = ys.filter((x): x is number => x != null), lo = Math.min(...ok), hi = Math.max(...ok), a = Math.max(hi - lo, 2), md = (hi + lo) / 2;
+   const tr = ok.length > 1 && ok.length === ys.length ? ys.map((x, i) => `${((i / (ys.length - 1)) * 78).toFixed(1)} ${(15 - ((x! - md) / a) * 20).toFixed(1)}`).join('L') : null;
+diff --git a/src/ui/modos/c.tsx b/src/ui/modos/c.tsx
+index f39c102..8e0d50b 100644
+--- a/src/ui/modos/c.tsx
++++ b/src/ui/modos/c.tsx
+@@ -7,7 +7,7 @@ import css from '../../estilo/modos/c.css?inline';
+ 
+ const ZIG = (x: number, y: number, n: number, p: number, h: number) => `M${x} ${y}` + Array.from({ length: n }, (_, i) => `l${p / 2} ${i % 2 ? -h : h}l${p / 2} 0`).join('');
+ 
+-function Planta({ L, ir }: { L: Lida; ir: (p: Peca) => void }) {
++export function Planta({ L, ir }: { L: Lida; ir: (p: Peca) => void }) {
+   const e = useEstado(), { g, l } = L;
+   const marca = (k: string, x: number, y: number) => { const s = g[k].sit; return (s === 'acima' || s === 'abaixo') && <g class="c-marca" transform={`translate(${x} ${y})`}><rect x="-13" y="-13" width="26" height="26" rx="3" /><path d={s === 'acima' ? 'M0 -7l8 13h-16z' : 'M0 7l-8 -13h16z'} /></g>; };
+   const alvo = (p: Peca, x: number, y: number, w: number, h: number) => <rect class="c-alvo" x={x} y={y} width={w} height={h} rx="6" role="button" tabIndex={0} aria-label={`Abrir ${p}`} onClick={() => ir(p)} onKeyDown={(ev) => { if (ev.key === 'Enter') ir(p); }} />;
+@@ -37,7 +37,7 @@ function Planta({ L, ir }: { L: Lida; ir: (p: Peca) => void }) {
+ }
+ 
+ /** Indicador analógico em movimento: a posição diz mais rápido que o número se está fora. */
+-function Barra({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
++export function Barra({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
+   if (!g.faixa) return null;
+   const f = g.faixa, v = g.valor ?? 0, m = (f[1] - f[0]) || 1, lo = f[0] - m * 0.9, hi = f[1] + m * 0.9, pc = (x: number) => Math.max(1.5, Math.min(98.5, ((x - lo) / (hi - lo)) * 100));
+   const saiu = v > hi || v < lo;
+diff --git a/src/ui/modos/c2.tsx b/src/ui/modos/c2.tsx
+index 7040c0b..545f8a6 100644
+--- a/src/ui/modos/c2.tsx
++++ b/src/ui/modos/c2.tsx
+@@ -54,7 +54,7 @@ function Helice({ gira, desperto, style, children }: { gira: boolean; desperto:
+   return <span ref={ref} class={`fan2${gira ? ' gira' : ''}`} style={style}>{children}</span>;
+ }
+ 
+-function Planta({ L, ir, abrir, foco }: { L: Lida; ir: (p: Peca) => void; abrir: (j: Janela) => void; foco: Peca | null }) {
++export function Planta({ L, ir, abrir, foco }: { L: Lida; ir: (p: Peca) => void; abrir: (j: Janela) => void; foco: Peca | null }) {
+   const e = useEstado(), { g, l } = L, anda = !e.hold && L.origem === 'aoVivo';
+   const desperto = useDesperto(L.fora.map((x) => x.id + x.sit).join(), anda);
+   /** Local da medição: ponto no tubo e linha até o valor, sem juízo. */
+@@ -96,7 +96,7 @@ function Planta({ L, ir, abrir, foco }: { L: Lida; ir: (p: Peca) => void; abrir:
+ }
+ 
+ /** Uma avaliação: número, régua com a faixa do perfil e a palavra. */
+-function Medida({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
++export function Medida({ g, abrir }: { g: Grandeza; abrir: (j: Janela) => void }) {
+   if (!g.faixa) return null;
+   const f = g.faixa, v = g.valor, m = f[1] - f[0], lo = f[0] - m, hi = f[1] + m, pc = (x: number) => Math.max(3, Math.min(97, ((x - lo) / (hi - lo)) * 100)), n = { saEvap: 'SA do evaporador', saTotal: 'SA total na sucção', sr: 'Sub-resfriamento', dtd: 'DTD', ctoa: 'CTOA' }[g.id];
+   return <button class={`md2 s-${g.sit}`} onClick={() => abrir({ t: 'valor', id: g.id })} aria-label={`${g.nome} ${fmt(v)} K, ${sitTxt(g)}`}><span class="md2-n">{n}</span><strong><Num v={v} />{v !== null && <small>K</small>}</strong>
+diff --git a/src/ui/modos/d.tsx b/src/ui/modos/d.tsx
+index dc9a1e6..7e50330 100644
+--- a/src/ui/modos/d.tsx
++++ b/src/ui/modos/d.tsx
+@@ -96,7 +96,7 @@ const ls = lados(l, esc), c = ls.map((x) => (x.ys === null ? '' : Math.round(x.y
+   return <canvas ref={ref} class="d-cv" style={{ width: `${W}px`, height: `${H}px` }} aria-hidden="true" />;
+ }
+ 
+-function Medir({ L, abrir }: { L: Lida; abrir: (j: Janela, ev?: Event) => void }) {
++export function Medir({ L, abrir }: { L: Lida; abrir: (j: Janela, ev?: Event) => void }) {
+   const e = useEstado(), { g, l, c } = L, X = 14;
+   const y = (t: number) => yT(t), xb = X + TUBO.baixa + LT, em = (t: number | null) => (t === null ? null : yT(t)), ye = em(c.tEvap), ys = em(l.tSaidaEvap), yt = em(l.tSuccao), yq = em(l.tLiquido), semSat = (l.pBaixa !== null && c.tEvap === null) || (l.pAlta !== null && c.tCondBolha === null);
+   // Com capilar não há faixa de SA no evaporador: o destaque é o SA total, e o DTD fica no meio.
+diff --git a/src/ui/modos/e.tsx b/src/ui/modos/e.tsx
+index 87e7a53..a994235 100644
+--- a/src/ui/modos/e.tsx
++++ b/src/ui/modos/e.tsx
+@@ -23,7 +23,7 @@ function Balanco({ grande = false }: { grande?: boolean }) {
+     <text x={x0} y={lh * 5 + 13} text-anchor="middle">faixa</text></svg>;
+ }
+ 
+-function Tabela({ abrir }: { abrir: (j: Janela) => void }) {
++export function Tabela({ abrir }: { abrir: (j: Janela) => void }) {
+   const e = useEstado(), { g } = e.L;
+   return <div class="e-tab">{Object.values(g).map((x) => <button onClick={() => abrir({ t: 'valor', id: x.id })}><span>{x.nome}<small>{x.tipo}{x.faixa ? `, faixa ${faixaTxt(x.faixa)}` : ''}</small></span><strong><Num v={x.valor} casas={x.id === 'pBaixa' || x.id === 'pAlta' ? CASAS[e.unidade] : 1} /> {x.valor !== null && x.un}</strong></button>)}</div>;
+ }
+diff --git a/src/ui/modos/escolhas.ts b/src/ui/modos/escolhas.ts
+index c9e55da..549dc75 100644
+--- a/src/ui/modos/escolhas.ts
++++ b/src/ui/modos/escolhas.ts
+@@ -4,8 +4,8 @@
+  */
+ import { useEffect, useState } from 'preact/hooks';
+ 
+-export type IdModo = 'inst' | 'sup' | 'aten' | 'eng';
+-export type Versao = 'a1' | 'a2' | 'c1' | 'c2' | 'd' | 'e';
++export type IdModo = 'inst' | 'sup' | 'aten' | 'eng' | 'foco' | 'cient' | 'meu';
++export type Versao = 'a1' | 'a2' | 'c1' | 'c2' | 'h' | 'd' | 'e' | 'i1' | 'i2' | 'b' | 'j' | 'f' | 'm';
+ export type Identidade = 'uni' | 'propria';
+ export type Movimento = 'economico' | 'continuo';
+ 
+@@ -13,9 +13,12 @@ export interface InfoModo { id: IdModo; nome: string; para: string; versoes: rea
+ /** Os modos do aplicativo. Outra versão do estudo (docs/redesign-visual) entra com uma linha aqui e uma em `modulos.ts`. */
+ export const MODOS: readonly InfoModo[] = [
+   { id: 'inst', nome: 'Instrumentação', para: 'Ler pressões e saturação como num manifold', versoes: [{ id: 'a1', nome: 'Analógico' }, { id: 'a2', nome: 'Digital' }] },
+-  { id: 'sup', nome: 'Supervisório', para: 'Achar cada medida no lugar da instalação', versoes: [{ id: 'c2', nome: 'Avançado' }, { id: 'c1', nome: 'Clássico' }] },
++  { id: 'sup', nome: 'Supervisório', para: 'Achar cada medida no lugar da instalação', versoes: [{ id: 'c2', nome: 'Avançado' }, { id: 'c1', nome: 'Clássico' }, { id: 'h', nome: '3D' }] },
+   { id: 'aten', nome: 'Atendimento', para: 'Seguir a visita, da chegada ao registro', versoes: [{ id: 'd', nome: 'Visita' }] },
+   { id: 'eng', nome: 'Engenharia', para: 'Todos os indicadores na mesma mesa', versoes: [{ id: 'e', nome: 'Central' }] },
++  { id: 'foco', nome: 'Foco', para: 'Uma medida por vez, para ler de longe', versoes: [{ id: 'i2', nome: 'Grande' }, { id: 'i1', nome: 'Mínimo' }] },
++  { id: 'cient', nome: 'Científico', para: 'Ver o ciclo em pressão e temperatura', versoes: [{ id: 'b', nome: 'Isoterma' }, { id: 'j', nome: 'Órbita' }] },
++  { id: 'meu', nome: 'Personalizado', para: 'Montar a tela do seu jeito', versoes: [{ id: 'f', nome: 'Blocos' }, { id: 'm', nome: 'Montar' }] },
+ ];
+ export const IDENTIDADES: readonly { id: Identidade; nome: string }[] = [{ id: 'uni', nome: 'Unificada' }, { id: 'propria', nome: 'De cada modo' }];
+ export const MOVIMENTOS: readonly { id: Movimento; nome: string }[] = [{ id: 'economico', nome: 'Econômica' }, { id: 'continuo', nome: 'Contínua' }];
+diff --git a/src/ui/modos/funcoes.ts b/src/ui/modos/funcoes.ts
+index f29509f..7cc5d5b 100644
+--- a/src/ui/modos/funcoes.ts
++++ b/src/ui/modos/funcoes.ts
+@@ -17,8 +17,8 @@ export interface AcoesModos {
+   pausar: () => void;
+ }
+ type Ir = (a: AcoesModos) => void;
+-/** Módulos que têm lugar próprio para cada função: Bancada (a), Supervisório (c), Visita (d) e Central (e). */
+-export type Letra = 'a' | 'c' | 'd' | 'e';
++/** Módulos que têm lugar próprio para cada função: Bancada (a), Isoterma (b), Supervisório (c), Visita (d), Central (e), Blocos (f), câmara 3D (h), Foco (i) e Órbita (j). */
++export type Letra = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'h' | 'i' | 'j';
+ export interface Funcao { nome: string; tb: string; a: string; c: string; d: string; ir: Ir }
+ const F = (nome: string, tb: string, a: string, c: string, d: string, ir: Ir): Funcao => ({ nome, tb, a, c, d, ir });
+ const tela = (t: Tela | Ferramenta): Ir => (a) => a.abrir(t);
+@@ -69,7 +69,24 @@ export const FUNCOES: readonly Funcao[] = [
+   F('Todos os ajustes', 'configuração modo de teste gravar sozinho', 'Ajustes', 'Equipamentos', 'Registrar', tela('ajustes')),
+ ];
+ const MESA: Record<string, string> = { Pressões: 'Medição', Vácuo: 'Medição', Elétrica: 'Medição', Consulta: 'Biblioteca', Serviço: 'Operação', Ajustes: 'Configuração' };
+-export const lugarDa = (f: Funcao, p: Letra): string => (p === 'e' ? MESA[f.a] : f[p]);
++/** Quatro assuntos simples (Foco, Blocos, Órbita e Montar), a partir do assunto da Bancada. */
++const SIMPLES: Record<string, string> = { Pressões: 'Medir', Vácuo: 'Medir', Elétrica: 'Medir', Consulta: 'Consultar', Serviço: 'Atender', Ajustes: 'Ajustar' };
++const ORBITA: Record<string, string> = { Medir: 'Órbita das medidas', Consultar: 'Órbita do conhecimento', Atender: 'Órbita dos serviços', Ajustar: 'Órbita dos ajustes' };
++/** Isoterma: as quatro perguntas. O que não está aqui segue o assunto: consulta em Consultar e serviço em Registrar. */
++const PERGUNTA: Record<string, string> = { 'Leituras digitadas': 'Agora', 'Leitura por foto (IA)': 'Agora', 'Vacuômetro': 'Agora', 'Alicate amperímetro': 'Agora', 'Relógio': 'Agora', 'Transmitir leituras': 'Agora', 'Captura Bluetooth': 'Agora', 'Instrumentos': 'Agora', 'Resultado do diagnóstico': 'Agora', 'Mais leituras': 'Agora', 'Sistema, unidade e altitude': 'Agora', 'Gravações': 'Comparar', 'Gráfico': 'Comparar', 'Contestar e debater com a IA': 'Comparar', 'Sintomas do cliente': 'Comparar', 'Pressão estática': 'Comparar', 'Equalizar': 'Comparar', 'Comparar visitas': 'Comparar', 'Ajuda': 'Consultar', 'Aparência': 'Registrar', 'Dados e exportação': 'Registrar', 'Relatar problema': 'Registrar', 'Atualizações e novidades': 'Registrar', 'Sobre o app': 'Registrar', 'Todos os ajustes': 'Registrar' };
++/** Câmara 3D: a peça, a unidade externa ou o local inteiro. */
++const NO_3D: Record<string, string> = { Equipamentos: 'Local', Sistema: 'Unidade' };
++export function lugarDa(f: Funcao, p: Letra): string {
++  switch (p) {
++    case 'e': return MESA[f.a];
++    case 'i': return SIMPLES[f.a];
++    case 'f': return `Gaveta, ${SIMPLES[f.a].toLowerCase()}`;
++    case 'j': return ORBITA[SIMPLES[f.a]];
++    case 'h': return NO_3D[f.c] ?? f.c;
++    case 'b': return PERGUNTA[f.nome] ?? (f.a === 'Consulta' ? 'Consultar' : 'Registrar');
++    default: return f[p];
++  }
++}
+ export const noLugar = (p: Letra, onde: string) => FUNCOES.filter((f) => lugarDa(f, p) === onde);
+ export const limpo = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+ 
+diff --git a/src/ui/modos/graficos.tsx b/src/ui/modos/graficos.tsx
+index 0c6dd89..b5d0ef6 100644
+--- a/src/ui/modos/graficos.tsx
++++ b/src/ui/modos/graficos.tsx
+@@ -3,7 +3,7 @@ import { useMemo } from 'preact/hooks';
+ import { fmt, pressaoSaturacao, type Estado, type Grandeza, type Lida, type Ponto } from './base';
+ 
+ /** psi manométrico → kPa absoluto, com a atmosfera local. */
+-const absDe = (p: number, patm: number) => p * 6.894757 + patm;
++
+ 
+ /** Quanto a grandeza está longe da faixa, em larguras da própria faixa. Zero é dentro. */
+ export const afastamento = (g: Grandeza) => { const f = g.faixa, v = g.valor; if (!f || v == null) return null; const w = f[1] - f[0] || 1; return v > f[1] ? (v - f[1]) / w : v < f[0] ? (v - f[0]) / w : 0; };
+diff --git a/src/ui/modos/identidade.ts b/src/ui/modos/identidade.ts
+index 6932b86..3690ab3 100644
+--- a/src/ui/modos/identidade.ts
++++ b/src/ui/modos/identidade.ts
+@@ -14,6 +14,7 @@ const BASE: Record<Luz, Record<string, string>> = {
+ const viva = (claro: string, escuro: string) => ({ claro: { ...BASE.claro, acento: claro }, escuro: { ...BASE.escuro, acento: escuro } });
+ export const VIVA: Record<IdModo, Record<Luz, Record<string, string>>> = {
+   inst: viva('#00805A', '#2EE6A0'), sup: viva('#007A9C', '#32D3FF'), aten: viva('#B8420C', '#FF9A5C'), eng: viva('#5B2FE0', '#A995FF'),
++  foco: viva('#C0106A', '#FF86BC'), cient: viva('#8A1FB8', '#E39BFF'), meu: viva('#4A7600', '#B6EE45'),
+ };
+ /** Texto sobre um fundo: escolhe preto ou branco pelo contraste. */
+ const lum = (h: string) => { const x = h.length === 4 ? '#' + [...h.slice(1)].map((c) => c + c).join('') : h, c = [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+@@ -21,9 +22,24 @@ export const contraste = (a: string, b: string) => { const [x, y] = [lum(a), lum
+ const sobre = (h: string) => (contraste(h, '#FFFFFF') >= contraste(h, '#0B1418') ? '#FFFFFF' : '#0B1418');
+ 
+ /** Variáveis dos módulos que recebem cada cor comum. O que não está aqui é material do instrumento (latão, esmalte, cobre) e fica. */
+-export function regrasDaIdentidade(modo: IdModo, luz: Luz): string {
+-  const p = VIVA[modo][luz], a = sobre(p.acento), alvo = '.qt-uni';
++export function regrasDasCores(alvo: string, p: Record<string, string>): string {
++  const a = sobre(p.acento);
+   const v: Record<string, string> = { ...p, 'acento-t': a, aviso: p.suave, 'ceu1': p.sup, 'ceu2': p.fundo, face: p.sup, grade: `color-mix(in srgb,${p.tinta} 9%,transparent)`, curva: p.tinta, eq: p.linha, tubo: p.suave, cam: p.sup2, par1: p.sup, par2: p.fundo, piso1: p.linha, rot: p.tinta, halo: p.sup, vidro1: p.sup, vidro2: p.sup2, apag: p.linha, risco: p.tinta, nuc: p.sup, alvo: p.verde, cart: p.sup, borda: p.linha, fio: 'transparent', aco1: `color-mix(in srgb,${p.acento} 62%,#04151B)`, aco2: `color-mix(in srgb,${p.acento} 40%,#04151B)`, painel: p.acento, 'painel-t': a, acao: p.acento, acao1: p.acento, acao2: p.acento, 'acao-t': a, lav: p.sup2, luzf: p.sup, cobre: p.acento, et: p.sup, c6: p.sup, c6t: p.tinta, c3: p.baixa, c3t: sobre(p.baixa), c4: p.alta, c4t: sobre(p.alta), c5: p.verde, c5t: sobre(p.verde), c1: p.acento, c1t: a, c2: p.suave, c2t: sobre(p.suave) };
+-  return `${alvo} .p.p[data-luz]{${Object.entries(v).map(([k, x]) => `--${k}:${x}`).join(';')}}${alvo} .p.p{background:var(--fundo)}${alvo} .p.p .e-estr{background:linear-gradient(115deg,#0B2C37,color-mix(in srgb,${p.acento} 55%,#08222B))}${alvo} .p.p .e-parar{background:var(--acento);color:var(--acento-t)}`
+-    + `${alvo} .p.p,${alvo} .p.p :is(h2,strong,b,button,svg text){font-family:'Archivo',sans-serif}`;
++  return `${alvo} .p.p[data-luz]{${Object.entries(v).map(([k, x]) => `--${k}:${x}`).join(';')}}${alvo} .p.p{background:var(--fundo)}${alvo} .p.p .e-estr{background:linear-gradient(115deg,#0B2C37,color-mix(in srgb,${p.acento} 55%,#08222B))}${alvo} .p.p .e-parar{background:var(--acento);color:var(--acento-t)}`;
++}
++export const regrasDaLetra = (alvo: string, letra: string): string => `${alvo} .p.p,${alvo} .p.p :is(h2,strong,b,button,svg text){font-family:${letra},sans-serif}`;
++export const regrasDaIdentidade = (modo: IdModo, luz: Luz): string => regrasDasCores('.qt-uni', VIVA[modo][luz]) + regrasDaLetra('.qt-uni', "'Archivo'") + ".qt-uni .p.p :is(.stix,.sim i,.sim sub){font-family:'STIX Two Text',serif}";
++
++/** Mistura de duas cores, para os fundos suaves das telas comuns. */
++const mistura = (a: string, b: string, k: number) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * k + parseInt(b.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('').toUpperCase();
++/** As cores de um módulo nas variáveis das telas comuns (Medir, Ferramentas, Ajustes…). É daqui que saem as linhas das versões novas em cores.css. */
++export function coresDasTelas(p: Record<string, string>, luz: Luz): string {
++  const claro = luz === 'claro', critico = claro ? '#B3140C' : '#FF8072';
++  const v: Record<string, string> = {
++    'cor-fundo': p.fundo, 'cor-superficie': p.sup, 'cor-superficie-2': p.sup2, 'cor-campo': claro ? p.sup : mistura(p.fundo, '#000000', 0.7), 'cor-tinta': p.tinta, 'cor-tinta-suave': p.suave,
++    'cor-borda-campo': mistura(p.tinta, p.sup, 0.5), 'cor-divisoria': p.linha, 'cor-selecao': mistura(p.acento, p.sup, 0.13), 'cor-nav-ativa': mistura(p.acento, p.sup, 0.13), 'cor-baixa': p.baixa, 'cor-alta': p.alta,
++    'cor-ok': p.verde, 'cor-ok-fundo': mistura(p.verde, p.sup, 0.14), 'cor-ok-forte': p.verde, 'cor-atencao': claro ? '#A33E00' : '#FFB93B', 'cor-atencao-fundo': mistura(claro ? '#A33E00' : '#FFB93B', p.sup, 0.13),
++    'cor-critico': critico, 'cor-critico-fundo': mistura(critico, p.sup, 0.13), 'cor-sobre-tinta': p.sup, acento: p.acento, 'acento-t': sobre(p.acento), material: p.acento, 'graf-sa': claro ? '#A33E00' : '#FFB93B', 'graf-sr': p.verde,
++  };
++  return `${Object.entries(v).map(([k, x]) => `--${k}: ${x}`).join('; ')}; color-scheme: ${claro ? 'light' : 'dark'};`;
+ }
+diff --git a/src/ui/modos/modulos.ts b/src/ui/modos/modulos.ts
+index 627db2e..a6d330a 100644
+--- a/src/ui/modos/modulos.ts
++++ b/src/ui/modos/modulos.ts
+@@ -9,8 +9,11 @@ export interface Navegacao { /** Fica embaixo do título (as mesas da Engenharia
+ export interface Pacote { estilo: string; modulo: Partial<Record<Versao, () => VNode>>; navegacao: Partial<Record<Versao, Navegacao>> }
+ const PACOTES: Record<Versao, () => Promise<Pacote>> = {
+   a1: () => import('./a'), a2: () => import('./a'), c1: () => import('./c'), c2: () => import('./c2'), d: () => import('./d'), e: () => import('./e'),
++  i1: () => import('./i'), i2: () => import('./i'), b: () => import('./b'), j: () => import('./j'), h: () => import('./h'), f: () => import('./f'), m: () => import('./m'),
+ };
+ const prontos = new Map<Versao, Pacote>();
+ export const pronto = (v: Versao): Pacote | undefined => prontos.get(v);
+ export async function carregar(v: Versao): Promise<Pacote> { const p = await PACOTES[v](); prontos.set(v, p); return p; }
+ export const VERSOES = Object.keys(PACOTES) as Versao[];
++/** As que só vêm quando a pessoa abre: a câmara 3D e a Montar, que traz peças de todas as outras (a 3D também). */
++export const SO_QUANDO_PEDIDA: readonly Versao[] = ['h', 'm'];
+diff --git a/src/ui/modos/sessao.ts b/src/ui/modos/sessao.ts
+index 799eb19..5a77d2d 100644
+--- a/src/ui/modos/sessao.ts
++++ b/src/ui/modos/sessao.ts
+@@ -59,6 +59,7 @@ export const fmtP = (p: number | null | undefined, u: UnidadePressao) => (p == n
+ export const rotUn = (u: UnidadePressao) => UNIDADES.find((x) => x.id === u)!.rotulo;
+ /** kPa absoluto → psi manométrico contra a atmosfera local. */
+ export const psigDe = (kPaAbs: number, patm: number) => (kPaAbs - patm) / KPA_PSI;
++export const absDe = (psi: number, patm: number) => psi * KPA_PSI + patm;
+ const casaFaixa = (x: number) => fmt(x, Math.abs(x % 1) > 1e-9 ? 1 : 0);
+ export const faixaTxt = (f: Faixa) => `${casaFaixa(f[0])} a ${casaFaixa(f[1])}\u00a0K`;
+ export function sitTxt(g: Pick<Grandeza, 'sit' | 'faixa' | 'valor' | 'duvidosa' | 'foraDaTabela'>): string {

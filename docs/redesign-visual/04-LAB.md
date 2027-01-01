@@ -276,3 +276,9 @@ Pedido pelo Júlio em 01/01/2027. Instala por cima do 0.7, com a mesma chave, se
 **Verificado no Chromium, com celular e servidor imitados:** 51 contas; 30 verificações novas (painel, comparação, apagar, bateria, monitor) e 49 dos ensaios anteriores, sem falha. **Não verificado no celular:** quais métricas respondem, o apagar no Android, a transmissão real e o gasto de bateria.
 
 **Próximo passo:** o Júlio instalar e usar. Não é preciso repetir a bateria de desempenho já feita.
+
+## Lab 0.9: Foco e câmara fria 3D
+
+Instala por cima do 0.8, com a mesma chave. Leva dentro o aplicativo com o modo Foco (Grande e Mínimo) e a versão 3D do Supervisório (`05-INTEGRACAO.md`). As três entram em Aplicativo real, no Conferir layout e nos testes de desempenho, com as mesmas contas de antes.
+
+**Próximo passo:** o Júlio girar a câmara no celular e dizer se fica fluida. Não é preciso repetir a bateria já feita.

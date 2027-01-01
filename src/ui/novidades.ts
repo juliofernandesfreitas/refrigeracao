@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-01 03:30',
+    versao: '0.1.220',
+    titulo: 'Modo Foco e câmara fria em 3D',
+    itens: [
+      'Tema Modos: o modo Foco mostra uma medida por vez, bem grande, para ler de longe. Tem duas versões: Grande e Mínimo.',
+      'Supervisório: a versão 3D mostra a câmara fria e a unidade externa com as leituras no lugar de cada peça. Arraste para girar e toque na peça para ver os valores. O modelo é ilustrativo.',
+      'As duas têm o próprio visual em todas as telas, com tema claro e escuro.',
+      'Se o 3D não abrir no celular, a tela avisa e oferece a versão Avançado.',
+    ],
+  },
+  {
     id: '2026-12-31 21:00',
     versao: '0.1.219',
     titulo: 'Cada modo com o visual próprio no aplicativo inteiro',

@@ -10,7 +10,7 @@
 [class*="tema-mini-modo-"] { position: relative; background: #EAF1F6; }
 [class*="tema-mini-modo-"] .tema-mini-topo { height: 10px; background: var(--mini); }
 [class*="tema-mini-modo-"] :is(.tema-mini-cartao, .tema-mini-cartao.curto) { position: absolute; margin: 0; }
-.tema-mini-modo-inst { --mini: #00805A; } .tema-mini-modo-sup { --mini: #007A9C; } .tema-mini-modo-aten { --mini: #B8420C; } .tema-mini-modo-eng { --mini: #5B2FE0; }
+.tema-mini-modo-inst { --mini: #00805A; } .tema-mini-modo-sup { --mini: #007A9C; } .tema-mini-modo-aten { --mini: #B8420C; } .tema-mini-modo-eng { --mini: #5B2FE0; } .tema-mini-modo-foco { --mini: #C0106A; }
 .tema-mini-modo-inst .tema-mini-cartao { left: calc(50% - 17px); top: 17px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #B98A2E; background: radial-gradient(circle, #FFFFFF 8px, transparent 8.5px), conic-gradient(from 225deg, #0A5CE0 0 30%, #2CC79B 0 45%, #CF2118 0 75%, #FFFFFF 0); }
 .tema-mini-modo-inst .tema-mini-cartao.curto { left: calc(50% - 1.5px); top: 21px; width: 3px; height: 14px; border: 0; border-radius: 2px; background: #14201C; transform: rotate(40deg); transform-origin: 50% 100%; }
 .tema-mini-modo-sup .tema-mini-cartao { left: 18%; right: 18%; top: 21px; width: auto; height: 26px; border: 3px solid #B4612F; border-radius: 6px; background: none; }
@@ -23,3 +23,5 @@
 :root[data-modos] .mf-nav button { font-size: 13.5px; }
 :root[data-modos] .mf-nav .mf-ponto { position: absolute; top: 8px; right: 22%; }
 @media (max-width: 380px) { :root[data-modos] .mf-nav button { font-size: 12px; } }
+.tema-mini-modo-foco .tema-mini-cartao { left: 14%; top: 19px; width: 34%; height: 24px; border-radius: 0; background: linear-gradient(#0D1214, #0D1214) 20% 0 / 7px 100% no-repeat, linear-gradient(#0D1214, #0D1214) 100% 0 / 15px 5px no-repeat, linear-gradient(#0D1214, #0D1214) 100% 50% / 15px 5px no-repeat, linear-gradient(#0D1214, #0D1214) 100% 100% / 15px 5px no-repeat, linear-gradient(#0D1214, #0D1214) 100% 0 / 5px 100% no-repeat; }
+.tema-mini-modo-foco .tema-mini-cartao.curto { left: 0; top: auto; bottom: 0; width: 100%; height: 9px; border-radius: 0; background: linear-gradient(90deg, #C0106A 62%, #F3C4DB 62%); }

@@ -57,9 +57,26 @@ Medido no Chromium do servidor, **não no celular**. Sem freio da CPU, a maior t
 - Bluetooth com instrumentos de verdade, 120 FPS, consumo, temperatura e leitura ao sol: só no celular.
 - Instalação por cima de uma versão anterior e atualização a partir da `main`: o APK de homologação não se atualiza sozinho, de propósito.
 
+## Foco e câmara fria 3D (01/01/2027)
+
+Pedido do Júlio. Ligados ao tema Modos, **sem publicar**: a publicação depende da autorização dele, depois de ver a fluidez do 3D no celular pelo Lab 0.9.
+
+- **Foco:** modo novo, versões Grande (I2) e Mínimo (I1), em `src/ui/modos/i.tsx`. Uma medida por vez; "De longe" gira e amplia o número.
+- **Supervisório, 3D (H):** terceira versão, em `h.tsx` e `tela3d.ts`. WebGL puro, sem dependência nova. Só redesenha quando a câmera se move; leitura nova só atualiza as etiquetas. Não é buscada antes de ser escolhida. Se o 3D não abrir ou cair, a tela avisa e oferece o Avançado.
+- Medir, Ferramentas, Ajustes, Resultado, Vácuo, Histórico e as demais telas têm desenho próprio em `src/estilo/modos/novas.css`; cores em `cores.css`.
+- As versões que já existiam e os 11 temas mantêm o desenho. A única mudança nelas é a barra do Supervisório, que ganhou o terceiro nome.
+
+**Verificado no Chromium:** `npm test`, 1.521 aprovados, e `npm run build`; 1.296 combinações das nove versões na tela principal, sem defeito (`conferir.cjs`); as 69 telas em cada versão nova, com letra de 100% a 130%, claro e escuro e nas duas identidades (`todas.cjs`, não em todas as combinações); navegação, 139 verificações, 0 falhas; abertura sem internet; os 11 temas, 194 telas, com diferença só de rasterização (até 3 níveis de cor em 255, que a versão anterior também tem contra ela mesma); girar, aproximar da peça e perda do 3D com o aviso.
+
+Com letra de 130%, um alerta comprido da barra pode ser cortado na segunda linha; o toque abre o resultado inteiro. É assim em todos os modos.
+
+**Não verificado:** fluidez e gasto do 3D no celular.
+
+**Próximo passo:** o Júlio avaliar no Lab 0.9 e decidir a publicação.
+
 ## Ficou para depois
 
-- As outras propostas (B, F, H, I1, I2 e J) e **Montar a minha** continuam em `prototipo/` e entram no Lab ampliado.
+- Científico (B e J), Personalizado (F) e **Montar a minha**: parados até o Júlio mandar. O que já foi adaptado está em `guardado/`, fora do aplicativo.
 - A ampliação do Refrigeração Lab com o aplicativo real foi feita no Lab 0.5 (`04-LAB.md`).
 - Problemas de lentidão, toque e leitura relatados nos temas atuais.
 - Aplicativo separado para o Galaxy S24 FE, descrito abaixo.
