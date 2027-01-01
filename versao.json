@@ -1,8 +1,8 @@
 {
-  "versao": 1798841030,
-  "data": "2027-01-01T22:03:50.000Z",
-  "pacote": "atualizacao/app-1798841030.zip",
-  "checksum": "24322bb2ffcdef96a23d458f9415e724e640562282719b57198123c21acce5a5",
+  "versao": 1798844491,
+  "data": "2027-01-01T23:01:31.000Z",
+  "pacote": "atualizacao/app-1798844491.zip",
+  "checksum": "1c679e4ad53eb297ec1a75db9028fe5b8e1be71ebb8a8845306009a4ec916e41",
   "apkMinimo": 25,
   "nativo": "f033a7f0bddf89be"
 }
