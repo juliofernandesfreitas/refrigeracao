@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-02 10:00',
+    versao: '0.1.233',
+    titulo: 'Umidade da adega por dia e Câmara fria fora da tabela',
+    itens: [
+      'O balanço de umidade da adega agora é por dia: quanta água entra, quanta o equipamento tira e se há excesso ou déficit de remoção.',
+      'Você pode informar o SHR do seu equipamento, ou as capacidades sensível e latente. Sem isso, os valores de climatizador e de split aparecem como estimativa típica.',
+      'O balanço vai também para a conta copiada e para o relatório em PDF. O app não calcula a umidade final.',
+      'Na Câmara fria 3D, fora da tabela de altitude (acima de 2.134 m), evaporadora, válvula e condensador mandam consultar o fabricante.',
+    ],
+  },
+  {
     id: '2027-01-02 09:00',
     versao: '0.1.232',
     titulo: 'Adegas: números, umidade e relatório mais claros',

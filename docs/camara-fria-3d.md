@@ -90,3 +90,8 @@ Pedida pelo Júlio em 2027-01-01: sete controles além do dedo, e a caneta do S2
 - **Texto cortado no celular:** dentro do app, a página passa a altura do próprio conteúdo para a moldura (`camaraFriaAltura`), e quem rola é a tela do app. Antes a barra de baixo cobria os botões.
 
 Verificado: movimento de cada controle medido no navegador, nas duas telas, com dedo e caneta simulados. Não verificado: caneta de verdade. Falta confirmar no S25 Ultra se o Android entrega ao app o botão da caneta e o nome da peça com a caneta no ar.
+
+## Fora da tabela de altitude (PET-AD-004)
+
+Acima de 2.134 m não há fator de altitude. A conta devolve evaporadora e calor a rejeitar sem valor (nunca `NaN`), a tela manda consultar o fabricante para evaporadora, válvula e condensador, e a evaporadora desenhada é só ilustração (escolhida sem a correção de altitude). A carga térmica e o HP seguem calculados. As oito cidades da tela ficam abaixo de 1.100 m, então o caso só ocorre se entrar uma cidade mais alta ou a altitude livre. Acima de 3.000 m (fora da psicrometria) a conta diz o motivo.
+
