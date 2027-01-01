@@ -26,11 +26,48 @@ const inox = new T.MeshStandardMaterial({ color: 0xd3d8dc, metalness: 1, roughne
 const latao = new T.MeshStandardMaterial({ color: 0xe0a92e, metalness: 0.92, roughness: 0.27 });
 const fosco = new T.MeshStandardMaterial({ color: 0xc08a2a, metalness: 0.85, roughness: 0.5 }); // latão forjado
 
+/** Curva suave que sai e chega reta, no rumo dos pontos vizinhos às pontas. */
+class Dobra extends T.Curve {
+  constructor(p) { super(); this.p = p; }
+  getPoint(t, r = new T.Vector3()) { const n = this.p.length - 1; r.set(0, 0, 0); let c = 1; this.p.forEach((q, i) => { r.addScaledVector(q, c * t ** i * (1 - t) ** (n - i)); c = (c * (n - i)) / (i + 1); }); return r; }
+}
+/** Tubo fino de `a` até `b`, sem dobra viva, com a folga que falta para dar o comprimento `L`. Todos saem com a mesma medida, como manda a montagem. */
+function capilar(a, b, folga, L) {
+  const P = (x, p, s) => new T.Vector3(p.x + x, p.y, p.z).addScaledVector(folga, s), faz = (s) => new Dobra([a, P(-0.05, a, 0), P(-0.04, a, s), P(0.06, b, s), P(0.05, b, 0), b]);
+  let lo = 0, hi = 0.8; if (L) for (let i = 0; i < 18; i++) { const s = (lo + hi) / 2; if (faz(s).getLength() < L) lo = s; else hi = s; }
+  return faz(lo);
+}
 /**
- * `y` e `z`: linha de líquido, no meio da saída da válvula. `yS`: meio da sucção, que passa em `zS`. A evaporadora termina em x = 0,15.
+ * Distribuidor de latão: um tubo fino de mesmo comprimento para cada circuito. Do outro lado, os circuitos se juntam no coletor de sucção.
+ * `entradas`: [y, z] de cada circuito na lateral da evaporadora, que fica em x = `xP`. Sem `coletor`, os circuitos se juntam dentro do gabinete.
+ */
+function desenharDistribuidor(e, x, y, z, { xP, yS, zS, rS, entradas, coletor }, { por, tubo, m }) {
+  const n = entradas.length, face = x - 0.052;
+  // bocal, sino e face furada
+  por(e, lathe([[0, 0], [0.0098, 0], [0.0098, 0.009], [0.0125, 0.0105], [0.0125, 0.0145], [0.0105, 0.016], [0.0108, 0.02], [0.0135, 0.027], [0.0185, 0.036], [0.0215, 0.041], [0.0222, 0.044], [0.0222, 0.05], [0.021, 0.052], [0, 0.052]], 48), latao, x, y, z, 0, 0, Math.PI / 2);
+  // cada tubo sai do furo virado para o circuito dele, para não cruzar com os vizinhos
+  const ordem = entradas.map(([b, c]) => ({ b, c, a: Math.atan2(b - y, (c - z) * 0.45) })).sort((p, q) => p.a - q.a), rf = 0.0148;
+  const pontos = ordem.map(({ b, c }, i) => { const a = ordem[0].a * 0.35 + (i / n) * 2 * Math.PI - Math.PI * 0.75; return { a: new T.Vector3(face, y + Math.sin(a) * rf, z + Math.cos(a) * rf), b: new T.Vector3(xP + 0.03, b, c), f: new T.Vector3(0, Math.sign(b - y || 1) * 0.35, Math.sign(c - z) || 1).normalize() }; });
+  const L = Math.max(...pontos.map((p) => capilar(p.a, p.b, p.f).getLength())) * 1.04;
+  for (const p of pontos) {
+    por(e, new T.TubeGeometry(capilar(p.a, p.b, p.f, L), 64, 0.0031, 10), m.cobre);
+    por(e, lathe([[0, 0], [0.0052, 0], [0.0046, 0.0025], [0.0033, 0.0045], [0, 0.0045]], 16), m.latao, p.a.x + 0.0005, p.a.y, p.a.z, 0, 0, Math.PI / 2); // solda no furo
+    // ponta do circuito: tubo maior, redução e anel de solda
+    por(e, lathe([[0, 0], [0.0072, 0], [0.0072, 0.036], [0.0068, 0.04], [0.0042, 0.046], [0.0042, 0.053], [0, 0.053]], 20), m.cobre, xP - 0.018, p.b.y, p.b.z, 0, 0, -Math.PI / 2);
+    por(e, lathe([[0, 0], [0.0054, 0], [0.005, 0.003], [0.0034, 0.005], [0, 0.005]], 16), m.aco, xP + 0.034, p.b.y, p.b.z, 0, 0, -Math.PI / 2);
+  }
+  if (!coletor) { por(e, lathe([[0, 0], [rS + 0.007, 0], [rS + 0.007, 0.003], [rS + 0.002, 0.007], [0, 0.007]], 28), m.aco, xP + 0.01, yS, zS, 0, 0, -Math.PI / 2); return; }
+  const ys = entradas.map((p) => p[0]), baixo = Math.min(...ys, yS) - 0.018, alto = Math.max(...ys) + 0.018, xc = xP + 0.034, rc = rS * 0.92;
+  por(e, lathe([[0, 0], [rc * 0.6, 0.002], [rc * 0.93, 0.008], [rc, 0.016], [rc, alto - baixo - 0.016], [rc * 0.93, alto - baixo - 0.008], [rc * 0.6, alto - baixo - 0.002], [0, alto - baixo]], 32), m.cobre, xc, baixo, zS);
+  for (const b of ys) { tubo(e, [[xP - 0.02, b, zS], [xc, b, zS]], 0.0072, m.cobre); por(e, lathe([[0, 0], [0.0095, 0], [0.0075, 0.004], [0, 0.004]], 16), m.aco, xc - rc * 0.94, b, zS, 0, 0, Math.PI / 2); }
+  por(e, new T.TorusGeometry(rS, 0.0022, 8, 28), m.aco, xc + rc, yS, zS, 0, Math.PI / 2);
+}
+
+/**
+ * `y` e `z`: linha de líquido, no meio da saída da válvula. `yS`: meio da sucção, que passa em `zS`. A lateral da evaporadora fica em x = `xP`.
  * A válvula é angular: o líquido entra por baixo e sai de lado, para a evaporadora.
  */
-export function desenharValvula(e, { y, z, yS, zS, rS, ext, dist, grande, linhas }, { por, tubo, m }) {
+export function desenharValvula(e, { y, z, yS, zS, rS, xP, ext, dist, circuitos, grande, linhas, solenoide = true }, { por, tubo, m }) {
   const X = 0.36, k = grande ? 1.22 : 1, v = new T.Group(); v.position.set(X, y, z); v.scale.setScalar(k); e.add(v);
   const na = (dir, pos, geos, mat) => { const g = new T.Group(); g.position.set(...pos); g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(...dir).normalize()); v.add(g); for (const a of [geos].flat()) por(g, a, mat); return g; };
   // corpo forjado: miolo, ombro e pescoço que sobe até a cabeça
@@ -54,7 +91,7 @@ export function desenharValvula(e, { y, z, yS, zS, rS, ext, dist, grande, linhas
   const pts = [], voltas = 6, R = 0.049, y0 = 0.084, passo = 0.0036, P = (a, r, h) => pts.push(new T.Vector3(X + Math.cos(a) * r * k, y + h * k, z + Math.sin(a) * r * k));
   pts.push(new T.Vector3(X, y + 0.066 * k, z), new T.Vector3(X, y + 0.074 * k, z)); P(0.2, 0.012, 0.08); P(0.7, 0.032, 0.0825);
   const fim = 2 * Math.PI * voltas + Math.PI * 1.22; for (let a = 1.3; a <= fim; a += Math.PI / 12) P(a, R + Math.sin(a * 1.7) * 0.0006, y0 + (a / (2 * Math.PI)) * passo + Math.sin(a) * 0.002);
-  const rb = 0.0115, cB = [0.235, yS + (rS + rb) * 0.72, zS + (rS + rb) * 0.69], L = 0.088, xc = Math.min(0.3, X - 0.052 * k);
+  const rb = 0.0115, cB = [0.25, yS + (rS + rb) * 0.72, zS + (rS + rb) * 0.69], L = 0.082, xc = Math.min(0.3, X - 0.052 * k);
   pts.push(new T.Vector3(xc - 0.012, y + 0.07 * k, z - 0.05), new T.Vector3(xc - 0.008, y + 0.02, z - 0.046), new T.Vector3(xc + 0.006, cB[1] + 0.03, z - 0.04), new T.Vector3(cB[0] + L / 2 + 0.024, cB[1] + 0.006, cB[2]), new T.Vector3(cB[0] + L / 2 - 0.002, cB[1], cB[2]));
   por(e, new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'centripetal'), 900, 0.00165, 8), inox);
   // bulbo de inox deitado na sucção, preso com duas abraçadeiras
@@ -70,15 +107,14 @@ export function desenharValvula(e, { y, z, yS, zS, rS, ext, dist, grande, linhas
 
   if (ext) { // equalização externa: porca de 1/4" na frente do corpo, tubo fino até a sucção, depois do bulbo
     na([0, 0, 1], [-0.004, 0.006, 0.014], [lathe([[0, 0], [0.0105, 0], [0.0095, 0.008], [0, 0.008]]), rosca(0.0078, 0.024, 6)], latao); na([0, 0, 1], [-0.004, 0.006, 0.041], porca(0.0118, 0.013), latao);
-    const x0 = X - 0.004 * k, yp = y + 0.006 * k, zp = z + 0.05 * k, xs = 0.6;
-    tubo(e, [[x0, yp, zp - 0.004], [x0, yp, zp + 0.034], [xs, yp, zp + 0.034], [xs, y - 0.045, zp + 0.034], [xs, y - 0.045, zS], [xs, yS + rS - 0.002, zS]], 0.0036, m.cobre, 0.026);
+    const x0 = X - 0.004 * k, yp = y + 0.006 * k, zp = z + 0.05 * k, xs = solenoide ? 0.6 : 0.327, yv = solenoide ? y - 0.045 : y - 0.096;
+    tubo(e, [[x0, yp, zp - 0.004], [x0, yp, zp + 0.034], [xs, yp, zp + 0.034], [xs, yv, zp + 0.034], [xs, yv, zS], [xs, yS + rS - 0.002, zS]], 0.0036, m.cobre, 0.02);
     por(e, lathe([[0, 0], [0.0062, 0], [0.0062, 0.003], [0.0045, 0.009], [0, 0.009]], 20), m.latao, xs, yS + rS - 0.001, zS);
   }
   const xSaida = X - 0.056 * k;
-  if (dist) { // distribuidor: um cone de latão e um tubo fino, de mesmo comprimento, para cada circuito
-    por(e, lathe([[0, 0], [0.0095, 0], [0.0095, 0.012], [0.012, 0.014], [0.0205, 0.036], [0.0205, 0.047], [0.018, 0.0495], [0, 0.0495]], 40), latao, xSaida + 0.004, y, z, 0, 0, Math.PI / 2);
-    const x1 = xSaida - 0.043, n = 5; for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI + 0.3, c = Math.cos(a), s = Math.sin(a); por(e, new T.TorusGeometry(0.0038, 0.0012, 8, 16), m.latao, x1 - 0.0025, y + s * 0.0125, z + c * 0.0125, 0, Math.PI / 2); tubo(e, [[x1 + 0.006, y + s * 0.0125, z + c * 0.0125], [x1 - 0.014, y + s * 0.0125, z + c * 0.0125], [x1 - 0.04, y + s * 0.058, z + c * 0.046], [0.11, y + s * 0.058, z + c * 0.046]], 0.0032, m.cobre, 0.02); }
-  } else tubo(e, [[xSaida + 0.004, y, z], [0.1, y, z]], 0.0095, m.cobre, 0.02);
+  if (dist) desenharDistribuidor(e, xSaida + 0.004, y, z, { xP, yS, zS, rS, ...circuitos }, { por, tubo, m });
+  else tubo(e, [[xSaida + 0.004, y, z], [xP - 0.05, y, z]], 0.0095, m.cobre, 0.02);
+  if (!solenoide) return;
 
   // solenoide: corpo de latão com as porcas, bobina com armadura de aço, conector e cabo
   const s = new T.Group(); s.position.set(0.72, y, z); e.add(s);

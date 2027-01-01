@@ -48,6 +48,8 @@ Transcritas dos catálogos enviados pelo Júlio em 2027-01-01. Não são regra d
 
 Desenho: a forma segue as fotos do catálogo (p. 4 e 6), sem marca. A válvula é angular: o líquido entra por baixo e sai de lado. A de corpo maior tem duas partes presas por parafusos. Está um pouco maior que a real para aparecer bem no celular, e as posições dos tubos são ilustrativas.
 
+Distribuidor: fica logo na saída da válvula, com um tubo para cada circuito, todos do mesmo comprimento e sem dobra viva ([recomendação de montagem](https://www.achrnews.com/articles/143801-why-is-a-refrigerant-distributor-needed)). Os circuitos se juntam no coletor de sucção; na de dupla saída, dentro do gabinete. **A quantidade de circuitos (3 a 8) é ilustrativa, a confirmar:** os catálogos das evaporadoras não informam. Com várias evaporadoras, cada uma tem válvula e distribuidor; a solenoide aparece só na primeira.
+
 Aproximações:
 
 - Válvula de corpo maior: usa a correção por temperatura do orifício 06. A confirmar no programa de seleção do fabricante.

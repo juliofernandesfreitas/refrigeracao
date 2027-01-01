@@ -21,7 +21,7 @@ const PECAS = {
   porta: { nome: 'Porta frigorífica', texto: 'Porta isolada, com borracha em volta para vedar. Borracha rasgada ou porta mal fechada deixa entrar ar quente e úmido, que vira gelo no evaporador.', foco: [1.3, 1.1, 1.6], de: [-0.3, 0.2, 1], d: 4.1 },
   cortina: { nome: 'Cortina de tiras', texto: 'Tiras de PVC transparentes atrás da porta. Diminuem a troca de ar enquanto alguém entra e sai.', foco: [1.3, 1.1, 1.4], de: [-0.9, 0.3, -0.75], d: 2.5 },
   evaporador: { nome: 'Evaporadora', texto: 'O refrigerante ferve dentro dos tubos e tira calor do ar. Os ventiladores puxam o ar da câmara pela serpentina e devolvem o ar frio.', de: [-0.25, 0.05, 1], d: 2.5 },
-  expansao: { nome: 'Válvula de expansão', texto: 'Derruba a pressão do líquido e controla quanto refrigerante entra na evaporadora. Antes dela, no mesmo tubo, está a válvula solenoide, que abre e fecha a passagem do líquido.', foco: [0.52, 2.08, -1.2], de: [0.12, 0.42, 1], d: 0.74 },
+  expansao: { nome: 'Válvula de expansão', texto: 'Derruba a pressão do líquido e controla quanto refrigerante entra na evaporadora. Antes dela, no mesmo tubo, está a válvula solenoide, que abre e fecha a passagem do líquido.', foco: [0.52, 2.08, -1.2], de: [0.5, 0.36, 1], d: 0.78 },
   prateleiras: { nome: 'Produto', texto: '', foco: [-1.1, 0.9, -0.7], de: [0.45, 0.4, 1], d: 3.2 },
   condensadora: { nome: 'Unidade condensadora', texto: 'Fica fora da câmara. Joga no ambiente o calor retirado lá de dentro, mais o calor do compressor. Precisa de ar livre em volta e serpentina limpa.', foco: [2.85, 0.5, 0], de: [0.75, 0.5, 1], d: 2.9 },
   compressor: { nome: 'Compressor', texto: 'Puxa o vapor frio que volta do evaporador e comprime, para ele poder soltar o calor no condensador.', foco: [2.72, 0.5, 0.25], de: [0.6, 0.35, 1], d: 1.5 },
@@ -418,15 +418,21 @@ function fazerPorta(g, tipo) {
 }
 
 /** Evaporadora centrada no comprimento, sem passar de x = 1,1 para caber válvula e solenoide. Devolve onde a tubulação chega. */
+/** Onde o líquido entra em cada circuito, na lateral: [y, z]. A quantidade de circuitos é ilustrativa; os catálogos não informam. */
+function circuitosEvap(tipo, ev) {
+  if (tipo === 'dupla') return { coletor: false, entradas: [-1, 1].flatMap((s) => [-0.1, -0.02, 0.06].map((d) => [ev.yL + d, ev.z + s * 0.31])) };
+  const k = +tipo[1], [n, meio, alt] = tipo === 'slim' ? [4, -0.02, 0.095] : tipo[0] === 'g' ? [5 + k, -0.035, 0.17] : [k < 2 ? 3 : k < 4 ? 4 : k < 6 ? 5 : 6, -0.01, 0.145];
+  return { coletor: true, entradas: Array.from({ length: n }, (_, i) => [ev.yL + meio - alt + (2 * alt * i) / (n - 1), ev.z + 0.1]) };
+}
 const larguraEvap = (tipo) => Math.min(med.c - 1, comprimentoEvap(tipo));
 function fazerEvaporador(g, tipo) {
-  const teto = H - 2.5, n = +tipo[1] || 2, larguraDe = tipo === 'dupla' || tipo === 'slim' ? 1.5 : larguraEvap(tipo), D = Math.max(Math.min(1.1, xm + larguraDe / 2), xe + 0.15 + larguraDe);
+  const dist = temDistribuidor(usa.evaporador, usa.distribuidor), teto = H - 2.5, n = +tipo[1] || 2, larguraDe = tipo === 'dupla' || tipo === 'slim' ? 1.5 : larguraEvap(tipo), D = Math.max(Math.min(1.1, xm + larguraDe / 2), xe + 0.15 + larguraDe);
   if (tipo === 'dupla') {
     const W = 1.5, X = D - W / 2, Y = 2.13 + teto, Z = zm, A = 0.32, P = 0.9;
     por(g, red(W, 0.03, P, 0.012), m.alu, X, Y + A / 2, Z); for (const s of [-1, 1]) por(g, red(0.02, A, P), m.alu, X + (s * W) / 2, Y, Z);
     for (const s of [-1, 1]) { por(g, cx(W - 0.05, A - 0.09, 0.13), m.serp, X, Y + 0.02, Z + s * (P / 2 - 0.085)); for (let i = 0; i < 4; i++) por(g, cx(W - 0.04, 0.008, 0.05), m.alu, X, Y - 0.07 + i * 0.065, Z + s * (P / 2 + 0.005), s * 0.5); por(g, red(W, 0.03, 0.2, 0.01), m.alu, X, Y - A / 2, Z + s * (P / 2 - 0.1)); }
     por(g, cx(W - 0.04, 0.012, P - 0.38), m.alu, X, Y - A / 2, Z); for (const x of [-0.36, 0.36]) ventilador(g, X + x, Y - A / 2 - 0.03, Z, 0.2, Math.PI / 2);
-    curvas(g, D + 0.01, [0, 1, 2].map((i) => Y - 0.07 + i * 0.09), [Z + 0.3, Z + 0.39]);
+    curvas(g, D + 0.01, [0, 1, 2].map((i) => Y - 0.07 + i * 0.09), dist ? [Z + 0.4, Z - 0.4] : [Z + 0.3, Z + 0.39]);
     for (const s of [-1, 1]) for (const z of [-0.3, 0.3]) por(g, cil(0.008, 0.2, 0.008, 10), m.galv, X + s * 0.68, Y + A / 2 + 0.11, Z + z);
     return { D, W, z: Z, yL: 2.17 + teto, yS: 2.03 + teto, pia: Y - A / 2 - 0.015, piaZ: Z - P / 2 + 0.1 };
   }
@@ -436,7 +442,7 @@ function fazerEvaporador(g, tipo) {
     corpo(1, W, m.alu, D); corpo(1.05, 0.02, m.cinza, D + 0.02); corpo(1.05, 0.02, m.cinza, D - W);
     for (const x of [-0.5, 0, 0.5]) ventilador(g, X + x, Y - 0.06, Z + 0.185, 0.125, 0.944);
     por(g, cx(W - 0.06, 0.2, 0.012), m.serp, X, Y, Z - 0.302); por(g, red(0.3, 0.035, 0.006, 0.002), m.azul, X, Y + 0.105, Z + 0.302);
-    curvas(g, D + 0.03, [0, 1, 2].map((i) => Y - 0.08 + i * 0.08), [Z - 0.22, Z - 0.13]);
+    curvas(g, D + 0.03, [0, 1, 2].map((i) => Y - 0.08 + i * 0.08), dist ? [-1.165] : [Z - 0.22, Z - 0.13]);
     for (const s of [-1, 1]) for (const z of [-0.2, 0.2]) por(g, cil(0.008, 0.16, 0.008, 10), m.galv, X + s * 0.68, Y + 0.22, Z + z);
     return { D, W, z: -1.2, yL: 2.22 + teto, yS: 2.1 + teto, pia: Y - 0.14, piaZ: -1.25 };
   }
@@ -447,7 +453,7 @@ function fazerEvaporador(g, tipo) {
   for (let i = 0; i < n; i++) ventilador(g, X + (i - (n - 1) / 2) * passo, Y + 0.01, Z + P / 2 + 0.035, raio);
   por(g, red(W + 0.02, 0.05, P + 0.08, 0.015), m.alu, X, Y - A / 2 - 0.03, Z + 0.02);
   por(g, red(0.24, 0.05, 0.006, 0.002), m.azul, D - 0.17, Y - A / 2 + 0.025, Z + P / 2 + 0.012);
-  curvas(g, D + 0.01, [0, 1, 2, 3].map((i) => Y - 0.14 + i * 0.09), [Z - 0.13, Z - 0.03]);
+  curvas(g, D + 0.01, [0, 1, 2, 3].map((i) => Y - 0.14 + i * 0.09), dist ? [-1.165] : [Z - 0.13, Z - 0.03]);
   for (const s of [-1, 1]) { const x = X + s * (W / 2 - 0.13); por(g, red(0.04, 0.04, P + 0.24), m.galv, x, Y + A / 2 + 0.03, Z - 0.1); por(g, cil(0.008, 0.2, 0.008, 10), m.galv, x, Y + A / 2 + 0.13, Z + 0.1); }
   return { D, W, z: -1.2, yL: 2.08 + teto, yS: 1.94 + teto, pia: 2.24 - A + teto, piaZ: -1.0 };
 }
@@ -528,8 +534,9 @@ function montar() {
   }
   const ge = g('evaporador'), ev = fazerEvaporador(ge, usa.evaporador);
   for (let i = 1; i < (usa.qtd || 1); i++) { // mais de uma evaporadora lado a lado, ligadas por trás
-    const q = new T.Group(); q.position.x = -i * (ev.W + 0.35); ge.add(q); fazerEvaporador(q, usa.evaporador);
-    tubo(q, [[ev.D, ev.yL, -1.2], [ev.D + 0.1, ev.yL, -1.2], [ev.D + 0.1, ev.yL + 0.08, -1.42], [ev.D + ev.W * 0.8, ev.yL + 0.08, -1.42]], 0.0095, m.cobre, 0.05); tubo(q, [[ev.D, ev.yS, -1.25], [ev.D + 0.17, ev.yS, -1.25], [ev.D + 0.17, ev.yS, -1.42], [ev.D + ev.W * 0.8, ev.yS, -1.42]], 0.02, m.borracha, 0.05);
+    const q = new T.Group(), { D, W, yL, yS } = ev; q.position.x = -i * (W + 0.35); ge.add(q); fazerEvaporador(q, usa.evaporador);
+    tubo(q, [[D + 0.24, yL - 0.06, -1.2], [D + 0.24, yL - 0.2, -1.2], [D + 0.24, yL - 0.2, -1.42], [D + W * 0.8, yL - 0.2, -1.42]], 0.0095, m.cobre, 0.04);
+    tubo(q, [[D - 0.05, yS, -1.25], [D + 0.26, yS, -1.25]], 0.018, m.cobre); tubo(q, [[D + 0.245, yS, -1.25], [D + 0.3, yS, -1.25], [D + 0.3, yS, -1.42], [D + W * 0.8, yS, -1.42]], 0.026, m.borracha, 0.05);
   }
   Object.assign(PECAS.evaporador, { foco: [ev.D - ev.W / 2, ev.yL - 0.03, ev.z + 0.1] });
   PECAS.paineis.foco = [0.2, 1.3, zf]; PECAS.cortina.foco = [1.3, 1.1, zf - 0.1]; PECAS.tubulacao.foco = [2.2, H - 0.8, -0.9];
@@ -550,16 +557,18 @@ function montar() {
     const t = g('tubulacao'), cob = 0.0095, { yL, yS, z: zE } = ev, yD = usa.condensadora === 'carenada' ? 0.94 : 0.98, desvio = zE !== -1.2;
     tubo(t, [[CX, co.topo, co.zt], [CX, yD, co.zt], [CX, yD, -0.44], [UX + 0.34, yD, -0.44], [UX + 0.34, 0.88, -0.44]].map(lugarK), cob, m.cobre, 0.05); // descarga
     tubo(t, [[UX + 0.34, 0.24, -0.38], [UX + 0.34, 0.24, TZ], [TX + 0.08, 0.3, TZ]].map(lugarK), cob, m.cobre, 0.05); // condensador ao tanque
-    tubo(t, [...[[TX, 0.69, TZ], [TX, 0.74, TZ], [UX - 0.44, 0.74, TZ]].map(lugarK), [2.19, 0.74 * K, TZ * K], [2.19, 0.74 * K, -1.2], [2.19, yL, -1.2], ...(desvio ? [[ev.D + 0.78, yL, -1.2], [ev.D + 0.78, yL, zE]] : []), [ev.D + 0.57, yL, zE]], cob, m.cobre, 0.05); tubo(t, [[ev.D + 0.57, yL, zE], [ev.D + 0.37, yL, zE], [ev.D + 0.37, yL - 0.15, zE], [ev.D + 0.21, yL - 0.15, zE], [ev.D + 0.21, yL - 0.06, zE]], cob, m.cobre, 0.045); // líquido
-    tubo(t, [[ev.D - 0.05, yS, zE - 0.05], [ev.D + 0.56, yS, zE - 0.05]], 0.018, m.cobre); por(t, cil(0.027, 0.01), m.borracha, ev.D + 0.51, yS, zE - 0.05, 0, 0, Math.PI / 2); // sucção sem isolamento, onde vai o bulbo
-    tubo(t, [[ev.D + 0.51, yS, zE - 0.05], ...(desvio ? [[ev.D + 0.85, yS, zE - 0.05], [ev.D + 0.85, yS, -1.25]] : []), [2.27, yS, -1.25], [2.27, co.ys * K, -1.25], [2.27, co.ys * K, CZ * K], lugarK([co.xs - 0.03, co.ys, CZ])], 0.026, m.borracha, 0.1); // sucção isolada
+    tubo(t, [...[[TX, 0.69, TZ], [TX, 0.74, TZ], [UX - 0.44, 0.74, TZ]].map(lugarK), [2.19, 0.74 * K, TZ * K], [2.19, 0.74 * K, -1.2], [2.19, yL, -1.2], ...(desvio ? [[ev.D + 0.78, yL, -1.2], [ev.D + 0.78, yL, zE]] : []), [ev.D + 0.63, yL, zE]], cob, m.cobre, 0.05); tubo(t, [[ev.D + 0.63, yL, zE], [ev.D + 0.43, yL, zE], [ev.D + 0.43, yL - 0.15, zE], [ev.D + 0.27, yL - 0.15, zE], [ev.D + 0.27, yL - 0.06, zE]], cob, m.cobre, 0.045); // líquido
+    tubo(t, [[ev.D - 0.05, yS, zE - 0.05], [ev.D + 0.62, yS, zE - 0.05]], 0.018, m.cobre); por(t, cil(0.027, 0.01), m.borracha, ev.D + 0.57, yS, zE - 0.05, 0, 0, Math.PI / 2); // sucção sem isolamento, onde vai o bulbo
+    tubo(t, [[ev.D + 0.57, yS, zE - 0.05], ...(desvio ? [[ev.D + 0.85, yS, zE - 0.05], [ev.D + 0.85, yS, -1.25]] : []), [2.27, yS, -1.25], [2.27, co.ys * K, -1.25], [2.27, co.ys * K, CZ * K], lugarK([co.xs - 0.03, co.ys, CZ])], 0.026, m.borracha, 0.1); // sucção isolada
     por(t, cil(0.013, 0.07), m.cobre, ...lugarK([co.xs - 0.015, co.ys, CZ]), 0, 0, Math.PI / 2);
     for (const Y of [0.95, 1.5]) por(t, red(0.02, 0.03, 0.16), m.galv, 2.115, Y, -1.22);
     for (const [Y, Z, R] of [[yL, -1.2, 0.022], [yS, -1.25, 0.04]]) for (const X of [1.997, 2.103]) por(t, cil(R, 0.008), m.pvc, X, Y, Z, 0, 0, Math.PI / 2);
-    const e = g('expansao'), y = yL, z = zE; PECAS.expansao.foco = [ev.D + 0.24, yL - 0.05, zE]; e.position.x = ev.D - 0.15;
+    const e = g('expansao'), y = yL, z = zE; PECAS.expansao.foco = [ev.D + 0.2, yL - 0.05, zE]; e.position.x = ev.D - 0.09;
     const dist = temDistribuidor(usa.evaporador, usa.distribuidor), calc = modo === 'carga' && auto, grande = calc ? conta.valvula.grande : usa.evaporador[0] === 'g', ext = dist || grande;
     PECAS.expansao.texto = (modo === 'carga' && auto ? `Orifício ${conta.valvula.orificio}, ` : 'Com ') + (ext ? 'equalização externa: o tubo fino leva a pressão da sucção, depois do bulbo, até a válvula.' : 'equalização interna: sem distribuidor, não precisa do tubo de equalização.') + (dist ? ' O distribuidor divide o líquido por igual entre os circuitos.' : '') + ' A válvula derruba a pressão do líquido e controla quanto entra na evaporadora. Antes dela, no mesmo tubo, está a solenoide, que abre e fecha a passagem.';
-    desenharValvula(e, { y, z, yS, zS: z - 0.05, rS: 0.018, ext, dist, grande, linhas: [['R-404A', 392, 56], [calc ? 'ORIFÍCIO ' + conta.valvula.orificio : '−40 / +10 °C', 446, 38]] }, { por, tubo, m });
+    const val = { y, z, yS, zS: z - 0.05, rS: 0.018, ext, dist, circuitos: circuitosEvap(usa.evaporador, ev), grande, linhas: [['R-404A', 392, 56], [calc ? 'ORIFÍCIO ' + conta.valvula.orificio : '−40 / +10 °C', 446, 38]] };
+    desenharValvula(e, { ...val, xP: 0.09 }, { por, tubo, m });
+    for (let i = 1; i < (usa.qtd || 1); i++) { const o = g('expansao'); o.position.x = ev.D - 0.12 - i * (ev.W + 0.35); desenharValvula(o, { ...val, xP: 0.12, solenoide: false }, { por, tubo, m }); } // cada evaporadora com a sua
   }
   tubo(g('dreno'), [[ev.D - 0.1, ev.pia, ev.piaZ], [ev.D - 0.1, ev.pia - 0.06, ev.piaZ], [ev.D - 0.1, ev.pia - 0.08, -1.42], [2.17, ev.pia - 0.16, -1.42], [2.17, 0.42, -1.42], [2.17, 0.24, -1.42], [2.17, 0.24, -1.3], [2.17, 0.4, -1.3], [2.17, 0.4, -1.12], [2.17, 0.02, -1.12]], 0.02, m.pvc, 0.06);
 
@@ -774,7 +783,7 @@ $('ajustes').addEventListener('change', (e) => {
 });
 $('zerar').onclick = () => { ajustes[guarda.frio ? 'c' : 'r'] = { itens: {} }; if (calcularCarga()) remontar(); };
 function mostrarModo() {
-  const l = modo === 'livre'; document.body.dataset.modo = modo; $('modo-carga').setAttribute('aria-pressed', !l); $('modo-livre').setAttribute('aria-pressed', l); document.querySelector('[data-aba=carga]').textContent = l ? 'Produto' : 'Carga';
+  const l = modo === 'livre'; document.body.dataset.modo = modo; $('modo-carga').setAttribute('aria-pressed', !l); $('modo-livre').setAttribute('aria-pressed', l); document.querySelector('#abas [data-aba=carga]').textContent = l ? 'Produto' : 'Carga';
 }
 for (const q of ['carga', 'livre']) $('modo-' + q).onclick = () => { if (modo === q) return; modo = q; try { localStorage.setItem('camara3d-modo', q); } catch { /* sem memória no navegador */ } mostrarModo(); calcularCarga(); remontar(); voar(GERAL); abrirAba(q === 'carga' ? 'carga' : 'tipos'); };
 mostrarProdutos(); mostrarModo(); calcularCarga(); abrirAba('carga');

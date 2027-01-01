@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2027-01-01 05:00',
-    versao: '0.1.224',
+    versao: '0.1.225',
     titulo: 'Simulador de câmara fria em 3D',
     itens: [
       'Consulta (ou Ferramentas): a tela Câmara fria 3D mostra a câmara por dentro, com porta, evaporadora, condensadora, motor e tubulação. Gire, aproxime e toque na peça para ver o que ela faz.',
@@ -24,6 +24,7 @@ export const NOVIDADES: readonly Novidade[] = [
       'Modo Carga térmica: o app calcula a carga, sugere o motor em HP, a condensadora e a evaporadora pelo número de ventiladores, e já monta tudo no desenho.',
       'Válvula de expansão: o app indica o orifício para a evaporadora e se a equalização é interna ou externa. O desenho mostra o tubo de equalização e o distribuidor.',
       'Válvula de expansão redesenhada com detalhes de perto: corpo de latão, cabeça, capilar enrolado, bulbo preso na sucção, porcas, ajuste e solenoide.',
+      'Distribuidor de líquido redesenhado: um tubo fino do mesmo comprimento para cada circuito e o coletor de sucção. Com várias evaporadoras, cada uma mostra a sua válvula.',
       'Tela cheia: o 3D ocupa a tela toda, para girar e aproximar com espaço. Toque na peça para ver o que ela faz.',
       'Modo Livre: você escolhe a porta, a evaporadora, a condensadora e o HP que quiser.',
       'É uma estimativa para orçamento. Confira a escolha final pela capacidade em kW no catálogo do fabricante.',
