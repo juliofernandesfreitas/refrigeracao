@@ -79,7 +79,7 @@ Começa marcado tudo o que tem dado, menos a **observação**, que costuma ser a
 - Nenhuma fórmula, faixa ou limite da BCCT muda.
 - Formato antigo dos atendimentos e gravações continua abrindo; os campos novos são opcionais.
 - As gravações ficam só no celular e não entram na cópia de dados. Apagada a gravação, o relatório sai sem aquele gráfico. O PDF gerado é o registro.
-- O gerador de PDF atual (`src/core/diagramas/exportar.ts`) faz uma página só: precisa passar a fazer várias.
+- O PDF usa o gerador de várias folhas que já existe (`src/core/diagramas/exportar.ts`).
 - Entra em `src/ui/novidades.ts`; `npm test` e `npm run build` antes de dizer que está pronto.
 - Uma publicação só, no fim, e apenas com autorização do Júlio.
 
