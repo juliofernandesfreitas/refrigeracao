@@ -11,7 +11,8 @@ import {
   aviso, erro, fmt, estadoAr, calcularTransmissao, infiltracaoTrocas, infiltracaoPortas, calcularFechamento, DELTA_SOLAR,
 } from '../cargaTermica';
 import { type FormatoGarrafa, GARRAFAS, calcularReposicao, conferirDensidade, inercia } from './garrafas';
-import { type UsoAdega, conferirMicroclima, aguaRemovida, H_FG, SHR_CLIMATIZADOR_ADEGA, SHR_SPLIT_CONFORTO } from './microclima';
+import { type UsoAdega, conferirMicroclima, H_FG } from './microclima';
+import type { AguaDaAdega } from './umidade';
 import { type ResultadoVidro, verificarCondensacao } from './vidros';
 import { type ResultadoSelecao, selecionar } from '../selecao';
 import { type SolVidro, solNoVidro } from './solVidro';
@@ -82,7 +83,7 @@ export interface ResultadoAdega {
   wPorM3: number;
   paredesDeVidro: boolean;
   shr: number;
-  umidade: { cargaKg_h: number; climatizadorKg_h: number; splitKg_h: number } | null;
+  umidade: AguaDaAdega | null;
   vidros: VidroConferido[];
   inercia: { tau_h: number; subida6: number; subida12: number; subida24: number; horasAte: number; tLimite: number } | null;
   selecao: ResultadoSelecao | null;
@@ -211,14 +212,17 @@ export function calcularAdega(p: ProjetoAdega): ResultadoAdega {
   if (wm3 < a || wm3 > b)
     avisos.push(aviso('wm3', `${fmt(wm3, 0)} W/m³: o esperado para adega ${paredesDeVidro ? 'com paredes de vidro' : 'bem isolada'} é de ${a} a ${b} W/m³. ${sol ? 'O sol pelo vidro explica parte da diferença. ' : ''}Confira as entradas (só conferência, o cálculo vale).`));
 
-  // Umidade: SHR da carga e água que cada equipamento tira.
+  // SHR da carga; água e calor sensível do dia para o balanço de umidade.
   const sl = fech.divisaoSensivelLatente;
   const S_W = (sl?.S_kW ?? qReq) * 1000;
   const L_W = (sl?.L_kW ?? 0) * 1000;
   const shr = S_W / (S_W + L_W);
-  const climatizador = aguaRemovida(S_W, SHR_CLIMATIZADOR_ADEGA);
-  const split = aguaRemovida(S_W, SHR_SPLIT_CONFORTO);
-  const umidade = { cargaKg_h: (L_W * 3.6) / H_FG, climatizadorKg_h: climatizador.kg_h, splitKg_h: split.kg_h };
+  const latente = (x: ResultadoParcela) => x.latente_kJ_dia ?? 0;
+  const umidade: AguaDaAdega = {
+    ar_kg_dia: inf.arSeco_kg_dia * (sala.wKgKg - dentro.wKgKg),
+    pessoas_kg_dia: fech.parcelas.filter((x) => x.id !== 'infiltracao').reduce((s, x) => s + latente(x), 0) / H_FG,
+    sensivel_kJ_dia: fech.Q24h_kJ_dia - fech.parcelas.reduce((s, x) => s + latente(x), 0),
+  };
 
   // Vidros.
   const vidros: VidroConferido[] = [];

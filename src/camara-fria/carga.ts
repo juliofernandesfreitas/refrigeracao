@@ -1,5 +1,5 @@
 /** Carga térmica do simulador da câmara fria. Só monta a entrada: todas as contas são de src/core, sem mudança. */
-import { estadoAr } from '../core/cargaTermica/psicrometria';
+import { estadoAr, type EstadoAr } from '../core/cargaTermica/psicrometria';
 import { calcularTransmissao, type Superficie, type ResistenciaSuperficial } from '../core/cargaTermica/transmissao';
 import { infiltracaoTrocas } from '../core/cargaTermica/infiltracao';
 import { calcularFechamento } from '../core/cargaTermica/fechamento';
@@ -22,8 +22,13 @@ export const estoqueMaximo = (id: string, volume: number) => (volume / CATALOGO.
 export const LED_W_M2 = 6, LED_H = 8, PESSOAS = 1, PESSOAS_H = 2, FS = 0.1, CTOA = (ti: number) => (ti > 0 ? 11 : 8);
 export function calcular(e: Entrada) {
   const { c, l, a } = e.dim, V = c * l * a;
-  const dentro = estadoAr({ tbsC: e.ti, umidade: { tipo: 'UR', urPct: e.urDentro }, altitudeM: e.fora.alt });
-  const fora = estadoAr({ tbsC: e.fora.tbs, umidade: { tipo: 'TBU', tbuC: e.fora.tbu }, altitudeM: e.fora.alt });
+  let dentro: EstadoAr, fora: EstadoAr;
+  try {
+    dentro = estadoAr({ tbsC: e.ti, umidade: { tipo: 'UR', urPct: e.urDentro }, altitudeM: e.fora.alt });
+    fora = estadoAr({ tbsC: e.fora.tbs, umidade: { tipo: 'TBU', tbuC: e.fora.tbu }, altitudeM: e.fora.alt });
+  } catch (x) {
+    return { ok: false as const, erros: [(x as Error).message], avisos: [] as string[], V };
+  }
   const sup = (id: string, nome: string, areaM2: number, resistencia: ResistenciaSuperficial, teC: number): Superficie =>
     ({ id, nome, areaM2, teC, deltaSolarK: 0, construcao: { tipo: 'camadas', camadas: [{ materialId: 'PUR', espessuraM: e.painelMm / 1000 }], resistencia, pontesTermicas: true } });
   const tr = calcularTransmissao([
@@ -42,12 +47,18 @@ export function calcular(e: Entrada) {
   const erros = [...avisos, ...f.avisos].filter((x) => x.nivel === 'erro').map((x) => x.texto);
   if (!f.ok || f.qReq_kW === null || erros.length) return { ok: false as const, erros: erros.length ? erros : ['Confira os números.'], avisos: [] as string[], V };
   const s = selecionar({ qReq_kW: f.qReq_kW, perfil, ti_C: e.ti, dtProjetoK: e.dt, dtCatalogoK: e.dt, altitudeM: e.fora.alt, tAmbCondC: e.fora.tbs, ctoaK: CTOA(e.ti), fluido: 'R-404A' }, []);
+  // Acima de 2.134 m não há fator de altitude (NaN): sem capacidade de evaporadora. O calor a rejeitar não depende dele.
+  const semAltitude = capacidadeMinimaEvaporador(f.qReq_kW, perfil === 'congelado' ? 'eletrico' : 'off_cycle') * 1000;
+  const existe = (w: number) => (Number.isFinite(w) ? w : null);
   return {
     motor: escolherMotor(s.compressor.min_kW * 1000, s.tEvap_C, s.tCond_C, perfil === 'congelado'),
     ok: true as const, erros: [] as string[], V, perfil, tOp: PERFIS_CAMARA[perfil].tOp, qW: f.qReq_kW * 1000, totalKJ: f.Q24h_kJ_dia,
     parcelas: f.parcelas.map((x) => ({ id: x.id, nome: x.nome, kJ: x.kJ_dia })), evap: s.tEvap_C, cond: s.tCond_C, aplicacao: s.compressor.aplicacao,
-    motorMin: s.compressor.min_kW * 1000, motorMax: s.compressor.max_kW * 1000, rejeicao: s.condensador.thr_kW * 1000,
-    evaporadora: capacidadeMinimaEvaporador(f.qReq_kW, perfil === 'congelado' ? 'eletrico' : 'off_cycle') * s.fAlt * 1000,
+    motorMin: s.compressor.min_kW * 1000, motorMax: s.compressor.max_kW * 1000,
+    rejeicao: existe(s.condensador.thr_kW * 1000),
+    evaporadora: existe(semAltitude * s.fAlt),
+    // Só para ter o que desenhar quando não há capacidade: sem a correção de altitude, é menor que a necessária.
+    evaporadoraDesenho: existe(semAltitude * s.fAlt) ?? semAltitude,
     selOk: s.ok, avisos: [...f.avisos, ...s.avisos].map((x) => x.codigo + ': ' + x.texto),
   };
 }

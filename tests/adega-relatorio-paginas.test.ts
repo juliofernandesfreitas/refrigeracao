@@ -69,6 +69,17 @@ describe('relatório: avisos e premissas dos equipamentos (M9)', () => {
     expect(anexo(montar(aplicarCidade(base, CIDADES[0])).paginas)).toContain('Condensação do local');
   });
 
+  it('leva o balanço de umidade, com a origem do SHR (PET-AD-004)', () => {
+    const t = anexo(montar(base).paginas);
+    expect(t).toMatch(/Balanço de umidade \(por dia\) assumido Entram \d+,\d\d kg de água por dia/);
+    expect(t).toContain('Climatizador de adega (SHR 0,92, estimativa típica)');
+    const meu = anexo(montar(informar(base, { climQs: '900', climQl: '300' })).paginas);
+    expect(meu).toContain('Balanço de umidade (por dia) informado');
+    expect(meu).toContain('Seu equipamento (SHR 0,75, pelas capacidades informadas)');
+    expect(anexo(montar(informar(base, { climShr: '85' })).paginas)).toContain('O SHR vai de 0 a 1');
+    dentroDaFolha(montar(informar(base, { climShr: '0,9', climQs: '900', climQl: '300' })).paginas);
+  });
+
   it('muitos avisos continuam em outra página, sem perder nenhum nem passar do rodapé', () => {
     const extra = Array.from({ length: 45 }, (_, i) => `Aviso de teste número ${i + 1}: ${'confira a entrada do equipamento antes de comprar '.repeat(3).trim()}.`);
     const { paginas } = montar(base, extra);

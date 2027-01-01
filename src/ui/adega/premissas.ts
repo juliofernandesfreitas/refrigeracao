@@ -1,4 +1,5 @@
 /** O que foi informado e o que o app assumiu, e as variações que formam a faixa do resultado. */
+import { balancoUmidade, lerEquipamento } from './umidade';
 import { VIDROS, vidro, MATERIAIS, F_USO } from '../../core/cargaTermica';
 import { FATOR_SOLAR } from '../../core/adega/solVidro';
 import { MICROCLIMA_ADEGA } from '../../core/adega/microclima';
@@ -90,6 +91,11 @@ export function premissasDosEquipamentos(f: FormAdega, altitudeM: number, r: Res
       valor: [fator('altitude', '×', s.fAlt, 'Heatcraft'), fator('ar na condensadora', '÷', s.fAmb, 'referência R-404A'),
         fator('rejeição de calor', '×', Math.round(s.condensador.fator * 100) / 100, 'tabela a 43 °C'), `compressor de ${fmt(mMin, 2)} a ${fmt(mMax, 2)} × a carga (adega, a confirmar)`].join('; '),
     });
+  }
+  if (r.umidade) {
+    const eq = lerEquipamento({ shr: f.climShr, qS: f.climQs, qL: f.climQl });
+    const nota = eq.tipo === 'erro' ? eq.motivo : eq.tipo === 'ok' ? eq.aviso : undefined;
+    lista.push({ nome: 'Balanço de umidade (por dia)', origem: eq.tipo === 'ok' ? 'informado' : 'assumido', valor: [...balancoUmidade(r.umidade, eq), ...(nota ? [nota] : [])].join('\n') });
   }
   return lista;
 }

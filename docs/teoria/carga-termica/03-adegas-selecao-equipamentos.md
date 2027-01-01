@@ -89,7 +89,20 @@ Os três números batem com h_fg = 2.450 kJ/kg (com 2.500 daria 0,162 e 0,042).
 | SHR < 0,85 em adega de guarda | aviso | "Este equipamento tira cerca de N vezes mais água que um climatizador de adega (SHR 0,92): a UR vai cair abaixo de 50%." |
 | SHR desconhecido e equipamento de conforto (split comum) | aviso | Mesmo texto, com SHR = 0,75 |
 
-**No app, desde o pacote A4/A5/M9 (pedido da Coordenação Geral, 01/01/2027):** a tela não afirma mais que a umidade cai abaixo de 50%. Ela compara a água que a carga traz (parte latente) com a que o climatizador (SHR 0,92) e o split (SHR 0,75) tiram, diz se cada um tira mais ou menos do que entra e não prevê a umidade final. A sugestão de umidificador (P6) continua pendente.
+**No app, desde o PET-AD-004 (pedido da Coordenação Geral, 01/01/2027):** balanço de massa de vapor d'água por dia, sem folga de segurança e sem prever a umidade final (a frase "abaixo de 50%" da tabela acima saiu no pacote anterior, A5).
+
+```
+ar seco trocado (kg/dia)   trocas: V × N × F_uso / v_adega      portas: 86.400 × V̇_Gosney-Olama × D_t × D_f × (1 − E_f) / v_adega
+água do ar (kg/dia)        = ar seco × (W_sala − W_adega)        negativa quando o ar de fora é mais seco
+água das pessoas (kg/dia)  = latente do dia / h_fg
+água tirada (kg/dia)       = sensível do dia × (1 − SHR)/SHR / h_fg      sensível do dia = Q_24h − latente (sem FS)
+saldo                      = tirada − (ar + pessoas)             positivo: excesso de remoção; negativo: déficit
+```
+
+- O SHR é o informado (ou Q_s / (Q_s + Q_l) das capacidades). Sem ele, valem 0,92 (climatizador) e 0,75 (split), escritos na tela como **estimativa típica**.
+- Com a capacidade sensível, as horas ligado são sensível do dia ÷ (Q_s × 3,6). Acima de 24 h, o app não dá o saldo desse equipamento.
+- A água do ar sai direto das razões de mistura. Antes vinha do latente da carga ÷ 2.450, que usa a densidade do ar úmido e outro h_fg (cerca de 4 a 5% a mais), e a frase dava "g por hora" já com a folga e por hora de compressor ligado. A carga térmica não mudou.
+- Fora do balanço: paredes e piso, barricas, drenos e umidificador. A sugestão de umidificador (P6) continua pendente. A verificação com PsychroLib e CoolProp está em `docs/auditorias/pet-ad-004/`.
 
 **Sugestão (sem fonte no bloco, precisa do Júlio):** fazer o balanço de umidade. Se a água removida (ṁ_água × horas de funcionamento) passar da água que entra (infiltração do Bloco 4 + parte latente das pessoas, `PESSOA_ADEGA[].L_W` em `cargaTermica/internas.ts`), a UR cai e o app sugere umidificador. Ver P6.
 

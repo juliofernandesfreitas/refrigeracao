@@ -66,6 +66,8 @@ export interface FormAdega {
   fs: string; tOp: string;
   ventModo: 'estimado' | 'catalogo'; ventW: string; ventH: string;
   dtProj: string; dtCat: string; tAmbCond: string; ctoa: string; fluido: string; wElet: string;
+  /** Equipamento que o técnico tem ou vai usar, só para o balanço de umidade: SHR e capacidades (W). '' = não informado. */
+  climShr: string; climQs: string; climQl: string;
 }
 
 export const NOMES_SUPERFICIE: Record<IdSuperficie, string> = {
@@ -94,6 +96,7 @@ export const FORM_PADRAO: FormAdega = {
   fs: '10', tOp: '20',
   ventModo: 'estimado', ventW: '', ventH: '24',
   dtProj: '8', dtCat: '8', tAmbCond: '', ctoa: '11', fluido: 'R-134a', wElet: '',
+  climShr: '', climQs: '', climQl: '',
 };
 
 export function lerFormAdega(txt: string | null): FormAdega {

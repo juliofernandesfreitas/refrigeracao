@@ -61,6 +61,8 @@ export interface ResultadoInfiltracao {
   qMediaW: number;
   /** Parte sensível média (W), para a inércia e o SHR. */
   qSensivelW: number;
+  /** Ar seco trocado por dia (kg), para o balanço de água. Vale também quando a carga de calor dá 0. */
+  arSeco_kg_dia: number;
 }
 
 const G = 9.81;
@@ -94,7 +96,7 @@ export function infiltracaoTrocas(e: { volumeM3: number; uso: UsoCamara; nManual
       if (t.acimaTabela) avisos.push(aviso('VOLUME_ACIMA_TABELA', 'Volume acima de 8.495 m³: usado o último N da tabela.'));
     }
   }
-  if (temErro(avisos)) return { parcela: { id: 'infiltracao', nome: 'Infiltração de ar', kJ_dia: NaN, memoria, avisos }, qMediaW: NaN, qSensivelW: NaN };
+  if (temErro(avisos)) return { parcela: { id: 'infiltracao', nome: 'Infiltração de ar', kJ_dia: NaN, memoria, avisos }, qMediaW: NaN, qSensivelW: NaN, arSeco_kg_dia: NaN };
   const f = F_USO[e.uso].f;
   let dh = e.fora.hKJkg - e.dentro.hKJkg;
   if (abaixo) dh += 334 * (e.fora.wKgKg - e.dentro.wKgKg);
@@ -110,12 +112,19 @@ export function infiltracaoTrocas(e: { volumeM3: number; uso: UsoCamara; nManual
   memoria.push(`Parte latente (umidade): ${fmt(fl * 100, 0)}%`);
   return {
     parcela: { id: 'infiltracao', nome: 'Infiltração de ar', kJ_dia: kJ, latente_kJ_dia: kJ * fl, memoria, avisos },
-    qMediaW: qW, qSensivelW: qW * (1 - fl),
+    qMediaW: qW, qSensivelW: qW * (1 - fl), arSeco_kg_dia: (e.volumeM3 * n * f) / e.dentro.vM3kg,
   };
 }
 
 /** F_m de Gosney & Olama. */
 export const fatorDensidade = (rhoR: number, rhoI: number) => (2 / (1 + (rhoR / rhoI) ** (1 / 3))) ** 1.5;
+
+/** Vazão de ar pela porta aberta (m³/s), da fórmula de Gosney & Olama. 0 se o ar de fora não é mais leve. */
+export function vazaoPortaAberta(e: { larguraM: number; alturaM: number; rhoI: number; rhoR: number }): number {
+  const razao = 1 - e.rhoI / e.rhoR;
+  if (razao <= 0) return 0;
+  return 0.221 * e.larguraM * e.alturaM * Math.sqrt(razao) * Math.sqrt(G * e.alturaM) * fatorDensidade(e.rhoR, e.rhoI);
+}
 
 /** Potência com a porta aberta (kW). */
 export function qPortaAberta(e: { larguraM: number; alturaM: number; hI: number; hR: number; rhoI: number; rhoR: number }): number {
@@ -130,7 +139,7 @@ export function qPortaAberta(e: { larguraM: number; alturaM: number; hI: number;
 export function infiltracaoPortas(e: { portas: Porta[]; fora: EstadoAr; dentro: EstadoAr }): ResultadoInfiltracao {
   const avisos: Aviso[] = [];
   const memoria: string[] = [];
-  let soma = 0;
+  let soma = 0, vazao = 0;
   for (const p of e.portas) {
     const nums = [p.larguraM, p.alturaM, p.passagensDia, p.tempoPassagemS, p.minutosAbertaDia];
     if (!nums.every((x) => finito(x) && x >= 0)) { avisos.push(erro('porta_dados', `${p.nome}: medidas e tempos devem ser ≥ 0.`)); continue; }
@@ -141,6 +150,7 @@ export function infiltracaoPortas(e: { portas: Porta[]; fora: EstadoAr; dentro: 
     const fr = PROTECAO_PORTA[p.protecao].fator;
     const q = Math.max(0, qa * dt * df * fr);
     soma += q;
+    vazao += vazaoPortaAberta({ larguraM: p.larguraM, alturaM: p.alturaM, rhoI: e.fora.rhoKgM3, rhoR: e.dentro.rhoKgM3 }) * dt * df * fr;
     memoria.push(`${p.nome}: F_m ${fmt(fm, 4)}; aberta ${fmt(qa, 3)} kW × D_t ${fmt(dt, 5)} × D_f ${fmt(df, 1)} × ${fmt(fr, 2)} (proteção) = ${fmt(q * 1000, 1)} W`);
   }
   if (e.portas.length === 0) avisos.push(erro('portas_vazio', 'Inclua ao menos uma porta.'));
@@ -152,6 +162,6 @@ export function infiltracaoPortas(e: { portas: Porta[]; fora: EstadoAr; dentro: 
   const ok = !temErro(avisos);
   return {
     parcela: { id: 'infiltracao', nome: 'Infiltração de ar (portas)', kJ_dia: ok ? kJ : NaN, latente_kJ_dia: ok ? kJ * fl : undefined, memoria, avisos },
-    qMediaW: ok ? qW : NaN, qSensivelW: ok ? qW * (1 - fl) : NaN,
+    qMediaW: ok ? qW : NaN, qSensivelW: ok ? qW * (1 - fl) : NaN, arSeco_kg_dia: ok ? (vazao * 86400) / e.dentro.vM3kg : NaN,
   };
 }
