@@ -15,6 +15,16 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-01 20:30',
+    versao: '0.1.229',
+    titulo: 'Adega: compressor sugerido com a capacidade da faixa certa',
+    itens: [
+      'Em Consulta › Carga térmica, um compressor que trabalha em duas faixas não aparece mais com a capacidade de uma faixa como se fosse da outra.',
+      'Quando o app só tem a capacidade dele em outra faixa, ele aparece numa lista à parte, sem comparação com a carga: confira na curva do fabricante.',
+      'A lista diz que o número é o de catálogo e em que condição ele foi medido, ao lado da evaporação e da condensação do seu caso.',
+    ],
+  },
+  {
     id: '2027-01-01 20:00',
     versao: '0.1.228',
     titulo: 'Câmara fria 3D e Adega 3D',
