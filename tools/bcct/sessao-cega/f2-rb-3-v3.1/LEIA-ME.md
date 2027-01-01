@@ -16,6 +16,12 @@ A sessão do Claude Code só enxerga a pasta `sessao/`. O trabalho tem duas fase
 claude --version
 ```
 
+Precisa ser 2.1.316 ou mais; o pacote foi testado na 2.1.358. Se for menor:
+
+```powershell
+claude update
+```
+
 Se der erro, instale e abra outro PowerShell:
 
 ```powershell
