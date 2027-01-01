@@ -121,5 +121,7 @@ export default defineConfig({
     }),
     pacoteAtualizacao(),
   ],
+  // Duas páginas: o app e o simulador da câmara fria, que só carrega quando a tela dele abre.
+  build: { rollupOptions: { input: ['index.html', 'camara-fria.html'] } },
   test: { include: ['tests/**/*.test.ts', 'netlify/**/*.test.ts'] },
 });

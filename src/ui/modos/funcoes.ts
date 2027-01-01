@@ -51,6 +51,7 @@ export const FUNCOES: readonly Funcao[] = [
   F('Compressores', 'embraco tecumseh danfoss modelo', 'Consulta', 'Compressor', 'Agir', tela('compressores')),
   F('Controladores', 'full gauge parâmetros degelo diagrama', 'Consulta', 'Câmara', 'Agir', tela('controladores')),
   F('Carga térmica', 'watts btu câmara adega', 'Consulta', 'Câmara', 'Agir', tela('carga')),
+  F('Câmara fria 3D', 'simulador carga térmica evaporadora condensadora motor hp', 'Consulta', 'Câmara', 'Agir', tela('camara')),
   F('Vinhos da adega', 'temperatura serviço', 'Consulta', 'Câmara', 'Chegar', tela('vinhos')),
   F('Projetos e 3D', 'planta pdf modelo', 'Consulta', 'Câmara', 'Chegar', tela('projetos')),
   F('Simulador do ciclo', 'vulkan canvas animação', 'Consulta', 'Sistema', 'Entender', tela('simulador')),
