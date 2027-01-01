@@ -1,12 +1,14 @@
 /** Ponte com a parte nativa do Lab. Fora do APK, usa a imitação posta pelos testes (window.__labFalso) ou avisa que não há aparelho. */
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import type { LeituraBat } from './bateria';
 
 export interface Bruto { ok: boolean; valor?: unknown; un?: string; n?: number; intervaloMs?: number | null; motivo?: string; [k: string]: unknown }
 export type Info = Record<string, unknown> & { escalaLetra?: number; taxaHz?: number; navegacao?: string; telaDividida?: boolean; temaEscuro?: boolean };
+export interface NaPasta { uri: string; nome: string; bytes: number; quando: number }
 export interface Arquivo { uri: string; onde: string; mime: string }
 interface Aparelho { info(): Promise<Info>; barras(o: { fundoEscuro: boolean }): Promise<void>; letraDaPagina(o: { porcento: number }): Promise<void>; orientar(o: { modo: 'retrato' | 'paisagem' | 'livre' }): Promise<void>; telaAcesa(o: { ligar: boolean }): Promise<void> }
-interface Metricas { sondar(o: { segundos: number }): Promise<Record<string, Bruto>>; rastro(o: { segundos: number }): Promise<Bruto> }
-interface Relatorio { salvar(o: { nome: string; mime: string; texto: string }): Promise<Arquivo>; foto(o: { nome: string }): Promise<Arquivo>; compartilhar(o: { uris: string[]; mime?: string }): Promise<void> }
+interface Metricas { sondar(o: { segundos: number }): Promise<Record<string, Bruto>>; rastro(o: { segundos: number }): Promise<Bruto>; /** Leitura leve, para o teste longo. */ bateria(): Promise<LeituraBat> }
+interface Relatorio { salvar(o: { nome: string; mime: string; texto: string }): Promise<Arquivo>; foto(o: { nome: string }): Promise<Arquivo>; compartilhar(o: { uris: string[]; mime?: string }): Promise<void>; /** Arquivos que o próprio Lab criou na pasta dele. */ listar(): Promise<{ arquivos: NaPasta[] }>; apagar(o: { uris: string[] }): Promise<{ apagados: string[]; falhas: { uri: string; motivo: string }[] }> }
 
 export interface SerieBruta { id: string; un: string; conf: string; t: number[]; v: (number | null)[]; perdidas?: number; dentro?: number }
 export interface Entrega { de: string; ate: string; falhas: Record<string, string>; pedidos: number; respostas: number; fontes: SerieBruta[] }

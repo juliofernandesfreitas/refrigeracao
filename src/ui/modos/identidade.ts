@@ -5,7 +5,7 @@
 import type { IdModo } from './escolhas';
 
 export type Luz = 'claro' | 'escuro';
-/** Base comum do app com quatro modos: neutros frios, baixa azul, alta vermelha, dentro verde e fora da faixa sempre igual. */
+/** Base comum do app com modos: neutros frios, baixa azul, alta vermelha, dentro verde e fora da faixa sempre igual. */
 const BASE: Record<Luz, Record<string, string>> = {
   claro: { fundo: '#EAF1F6', sup: '#FFFFFF', sup2: '#F3F8FB', tinta: '#0A1B2A', suave: '#3E5466', linha: '#BFD0DC', verde: '#00705A', faixa: '#2CC79B', baixa: '#0A5CE0', alta: '#CF2118', alarme: '#A3123F' },
   escuro: { fundo: '#03080E', sup: '#0C1722', sup2: '#142331', tinta: '#EAF4FB', suave: '#A3B8C7', linha: '#243746', verde: '#35E0B8', faixa: '#12936F', baixa: '#5CB0FF', alta: '#FF6F5E', alarme: '#FFB93B' },
@@ -14,6 +14,7 @@ const BASE: Record<Luz, Record<string, string>> = {
 const viva = (claro: string, escuro: string) => ({ claro: { ...BASE.claro, acento: claro }, escuro: { ...BASE.escuro, acento: escuro } });
 export const VIVA: Record<IdModo, Record<Luz, Record<string, string>>> = {
   inst: viva('#00805A', '#2EE6A0'), sup: viva('#007A9C', '#32D3FF'), aten: viva('#B8420C', '#FF9A5C'), eng: viva('#5B2FE0', '#A995FF'),
+  foco: viva('#C0106A', '#FF86BC'),
 };
 /** Texto sobre um fundo: escolhe preto ou branco pelo contraste. */
 const lum = (h: string) => { const x = h.length === 4 ? '#' + [...h.slice(1)].map((c) => c + c).join('') : h, c = [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };

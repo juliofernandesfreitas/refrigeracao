@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2027-01-01 09:00',
-    versao: '0.1.220',
+    versao: '0.1.223',
     titulo: 'Carga térmica de adega: modo rápido e conferência',
     itens: [
       'Em Consulta › Carga térmica, o Modo rápido pede só as medidas, o uso, os vidros e o sol. O resto aparece marcado como assumido.',
@@ -26,6 +26,17 @@ export const NOVIDADES: readonly Novidade[] = [
       'Nova Conferência: com o alicate e o manifold, o app mede o tempo ligado do compressor e compara a carga medida com a calculada. As conferências ficam guardadas.',
       'Relatório em PDF para o cliente, com o logo da JF Refrigera, o que foi informado e o que foi assumido.',
       'O sol que atravessa o vidro agora entra na carga, quando você escolhe a cidade ou usa o GPS.',
+    ],
+  },
+  {
+    id: '2027-01-01 03:30',
+    versao: '0.1.220',
+    titulo: 'Modo Foco e câmara fria em 3D',
+    itens: [
+      'Tema Modos: o modo Foco mostra uma medida por vez, bem grande, para ler de longe. Tem duas versões: Grande e Mínimo.',
+      'Supervisório: a versão 3D mostra a câmara fria e a unidade externa com as leituras no lugar de cada peça. Arraste para girar e toque na peça para ver os valores. O modelo é ilustrativo.',
+      'As duas têm o próprio visual em todas as telas, com tema claro e escuro.',
+      'Se o 3D não abrir no celular, a tela avisa e oferece a versão Avançado.',
     ],
   },
   {

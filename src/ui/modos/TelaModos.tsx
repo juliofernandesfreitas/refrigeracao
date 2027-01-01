@@ -6,6 +6,7 @@ import '../../estilo/modos/fontes.css';
 import '../../estilo/modos/cores.css';
 import '../../estilo/modos/telas.css';
 import '../../estilo/modos/proprias.css';
+import '../../estilo/modos/novas.css';
 export { AjustesModos } from './telas/Ajustes';
 export { ConclusaoModos } from './telas/Conclusao';
 export { FerramentasModos } from './telas/Ferramentas';
@@ -34,11 +35,11 @@ import type { Lugar, Tela } from '../manifold/telas';
 import { funcaoAberta, lugarDa, type AcoesModos, type Letra } from './funcoes';
 import { regrasDaIdentidade } from './identidade';
 import { faixaLetra, useEscalaDaLetra } from './letra';
-import { VERSOES, carregar, pronto, type Navegacao, type Pacote } from './modulos';
+import { SO_QUANDO_PEDIDA, VERSOES, carregar, pronto, type Navegacao, type Pacote } from './modulos';
 import { Mov } from './movimento';
 import { Historico, montarSessao, type EntradaSessao } from './sessao';
 
-const ICONES: Record<IdModo, NomeIc> = { inst: 'mostrador', sup: 'planta', aten: 'chegar', eng: 'livro' };
+const ICONES: Record<IdModo, NomeIc> = { inst: 'mostrador', sup: 'planta', aten: 'chegar', eng: 'livro', foco: 'olho' };
 const historico = new Historico();
 /** Lembretes do tipo de sistema, que valem sempre: ficam no Resultado, como na gravação, e não ocupam a tela do modo. */
 const LEMBRETE = /^(Inverter|Sistema com reservatório|SA alvo)/;
@@ -106,10 +107,10 @@ function Menu({ fechar, acoes, avisoAtualizacao }: { fechar: () => void; acoes: 
 /** Mostra a versão pedida; enquanto ela carrega na primeira vez, fica o fundo da barra. */
 function usePacote(v: Versao): Pacote | undefined {
   const [, r] = useState(0), p = pronto(v);
-  useEffect(() => { if (!pronto(v)) void carregar(v).then(() => r((x) => x + 1)); }, [v]);
+  useEffect(() => { if (!pronto(v)) void carregar(v).then(() => r((x) => x + 1), (e: unknown) => console.error('Tema Modos:', e)); }, [v]);
   // Com a tela já no ar, busca as outras versões: a troca de modo não espera arquivo.
   useEffect(() => {
-    const resto = () => { for (const x of VERSOES) if (!pronto(x)) void carregar(x).catch(() => {}); };
+    const resto = () => { for (const x of VERSOES) if (!pronto(x) && !SO_QUANDO_PEDIDA.includes(x)) void carregar(x).catch(() => {}); };
     const w = window as Window & { requestIdleCallback?: (f: () => void, o: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     const id = w.requestIdleCallback ? w.requestIdleCallback(resto, { timeout: 4000 }) : window.setTimeout(resto, 1500);
     return () => { if (w.cancelIdleCallback) w.cancelIdleCallback(id); else clearTimeout(id); };
@@ -182,7 +183,7 @@ export interface PropsMoldura extends PropsModos {
   ajuda?: { aberta: boolean; alternar: () => void };
   children: ComponentChildren;
 }
-const RAIZ: Record<Versao, string> = { a1: 'p pa', a2: 'p pa pdig', c1: 'p pc', c2: 'p pc2', d: 'p pd', e: 'p pe' }, LETRA: Record<Versao, Letra> = { a1: 'a', a2: 'a', c1: 'c', c2: 'c', d: 'd', e: 'e' };
+const RAIZ: Record<Versao, string> = { a1: 'p pa', a2: 'p pa pdig', c1: 'p pc', c2: 'p pc2', d: 'p pd', e: 'p pe', h: 'p ph', i1: 'p pi', i2: 'p pi pi2' }, LETRA: Record<Versao, Letra> = { a1: 'a', a2: 'a', c1: 'c', c2: 'c', d: 'd', e: 'e', h: 'h', i1: 'i', i2: 'i' };
 /** Mede uma ponta da moldura e avisa o CSS: avisos, títulos de tabela e a faixa da gravação se encaixam nela. */
 function useMedida(nome: string, lado: 'offsetHeight' | 'offsetWidth' = 'offsetHeight') {
   const ref = useRef<HTMLDivElement>(null);

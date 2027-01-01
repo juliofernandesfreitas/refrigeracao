@@ -23,7 +23,7 @@ function Balanco({ grande = false }: { grande?: boolean }) {
     <text x={x0} y={lh * 5 + 13} text-anchor="middle">faixa</text></svg>;
 }
 
-function Tabela({ abrir }: { abrir: (j: Janela) => void }) {
+export function Tabela({ abrir }: { abrir: (j: Janela) => void }) {
   const e = useEstado(), { g } = e.L;
   return <div class="e-tab">{Object.values(g).map((x) => <button onClick={() => abrir({ t: 'valor', id: x.id })}><span>{x.nome}<small>{x.tipo}{x.faixa ? `, faixa ${faixaTxt(x.faixa)}` : ''}</small></span><strong><Num v={x.valor} casas={x.id === 'pBaixa' || x.id === 'pAlta' ? CASAS[e.unidade] : 1} /> {x.valor !== null && x.un}</strong></button>)}</div>;
 }

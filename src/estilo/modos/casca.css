@@ -1,11 +1,12 @@
 /* Barra e menu dos modos, e as duas identidades.
    Fica dentro do Shadow DOM do tema Modos: não alcança os outros temas nem é alcançado por eles. */
-/* App com quatro modos. Cada modo tem um par de cores próprio, usado na barra, no menu e nas ações. */
+/* App com modos. Cada modo tem um par de cores próprio, usado na barra, no menu e nas ações. */
 .qt { --q1: #00805A; --q2: #00573F; --qt: #FFF; }
 .qt[data-modo=sup], .qt [data-modo=sup] { --q1: #007A9C; --q2: #004F75; }
 .qt[data-modo=aten], .qt [data-modo=aten] { --q1: #C2480F; --q2: #8C2B08; }
 .qt[data-modo=eng], .qt [data-modo=eng] { --q1: #5B2FE0; --q2: #33189C; }
 .qt [data-modo=inst] { --q1: #00805A; --q2: #00573F; }
+.qt[data-modo=foco], .qt [data-modo=foco] { --q1: #C0106A; --q2: #7A0A45; }
 .qt .mo-barra { height: 52px; background: linear-gradient(100deg,var(--q1),var(--q2)); color: var(--qt); box-shadow: inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.25); padding: 0 6px; }
 .qt .mo-m { font-size: calc(19px * var(--lz, 1)); font-weight: 750; min-height: 52px; }
 .qt .mo-v { background: rgba(0,0,0,.24); padding: 2px; border-radius: 11px; }
@@ -51,6 +52,8 @@
 .qt-propria[data-modo=aten] .mo-barra { font-family: 'Mona Sans',sans-serif; font-stretch: 100%; background: linear-gradient(180deg,#AE5823,#7E360F); }
 .qt-propria[data-modo=eng], .qt-propria [data-modo=eng] { --q1: #1E6BE8; --q2: #081C4A; }
 .qt-propria[data-modo=eng] .mo-barra { background: linear-gradient(100deg,#0F56C8,#081C4A); font-family: 'Encode Sans',sans-serif; }
+.qt-propria[data-modo=foco], .qt-propria [data-modo=foco] { --q1: #2A3236; --q2: #0D1214; }
+.qt-propria[data-modo=foco] .mo-barra { font-family: 'Geist',sans-serif; background: #0D1214; }
 /* Com a barra de modos sobram 681 px no S25 Ultra: as telas cabem inteiras, com os comandos sempre à vista, até a letra de 115%. */
 .lz .qt .pa, .lz .qt .pc2 { --hm: 680; }
 .lz130 .qt .pa { --hm: 760; }
@@ -163,3 +166,11 @@
   :host(.pe) .d-etapas { container-type: inline-size; } :host(.pe) .d-etapas i { transform: translateX(calc(var(--i) * 20cqw)); }
   :host(.pe) .e-cmd { padding-block: 4px; }
 }
+/* Foco: o nome da tela sozinho, sobre um risco de tinta. */
+:host(.topo) .pi { background: var(--fundo); } .cb-i1, .cb-i2 { padding: 8px 12px 10px 8px; border-bottom: 2px solid var(--tinta); } :is(.cb-i1, .cb-i2) .cb-t h1 { font-size: calc(29px * var(--ln, 1)); font-weight: 550; letter-spacing: -.03em; } .cb-i2 { border-bottom: 0; } .cb-i2 .cb-t h1 { font-size: calc(34px * var(--ln, 1)); font-weight: 650; } .cb-i2 .cb-b:not(.cb-q) { border-radius: 14px; background: color-mix(in srgb, var(--acento) 10%, var(--sup)); } .cb-i1 .cb-b:not(.cb-q) { box-shadow: inset 0 -2px 0 var(--tinta); }
+:host(.pe) .p.pi.p .i-pe { background: var(--fundo); border-top: 2px solid var(--tinta); padding-bottom: 6px; } :host(.pe) .p.pi.p .i2-pe { background: var(--fundo); padding-top: 4px; box-shadow: 0 -1.5px 0 var(--linha); }
+/* Câmara 3D: folha branca arredondada embaixo, como a do modelo. */
+:host(.topo) .ph { background: var(--sup); } .cb-h { padding: 8px 12px 10px; gap: 10px; box-shadow: 0 1px 0 var(--linha); } .cb-h .cb-volta { border-radius: 50%; background: var(--acento); color: var(--acento-t); } .cb-h .cb-t h1 { font-weight: 800; letter-spacing: -.018em; } .cb-h .cb-b:not(.cb-q) { border-radius: 24px; box-shadow: inset 0 0 0 1.5px var(--linha); }
+.mo .pi .aviso.o-teste { flex: none; width: auto; max-width: none; padding-inline: 12px; border-radius: 12px; } .mo .pi:not(.pi2) .aviso.o-teste.o-teste { border-radius: 0; padding-right: 12px; } .qt-uni .pi2[data-luz=claro] .g-faixa { fill: #8EDCC4; }
+/* Três versões na barra: os nomes se apertam antes de cortar o do modo. */
+@media (max-width: 480px) { .qt .mo-barra:has(.mo-v button:nth-child(3)) { gap: 3px; } .qt .mo-barra:has(.mo-v button:nth-child(3)) .mo-m { padding-inline: 2px; gap: 1px; font-stretch: 70%; flex-shrink: 0; } .qt .mo-barra:has(.mo-v button:nth-child(3)) .mo-v button { min-width: 48px; padding-inline: 3px; font-stretch: 66%; } .qt .mo-barra:has(.mo-v button:nth-child(3)) .qt-grav { padding-inline: 2px; } }

@@ -51,10 +51,10 @@ public class MetricasPlugin extends Plugin {
     interface Sonda { void parar(JSObject saida); }
     interface Abre { Sonda em() throws Exception; }
 
-    private static JSObject ok(Object valor, String un, int n, double intervaloMs) {
+    static JSObject ok(Object valor, String un, int n, double intervaloMs) {
         JSObject r = new JSObject(); r.put("ok", true); r.put("valor", num(valor)); r.put("un", un); r.put("n", n); r.put("intervaloMs", num(intervaloMs)); return r;
     }
-    private static JSObject nao(String motivo) { JSObject r = new JSObject(); r.put("ok", false); r.put("motivo", motivo); return r; }
+    static JSObject nao(String motivo) { JSObject r = new JSObject(); r.put("ok", false); r.put("motivo", motivo); return r; }
     private static Object num(Object v) { return v == null || v instanceof Double && !Double.isFinite((Double) v) || v instanceof Float && !Float.isFinite((Float) v) ? JSObject.NULL : v; }
     private static String erro(Throwable e) {
         String m = e.getMessage();
@@ -68,6 +68,10 @@ public class MetricasPlugin extends Plugin {
         try { Sonda x = a.em(); l.add((o) -> { try { x.parar(o); } catch (Throwable e) { for (String i : ids) if (!o.has(i)) o.put(i, nao(erro(e))); } }); }
         catch (Throwable e) { for (String i : ids) s.put(i, nao(erro(e))); }
     }
+
+    /** Leitura leve da bateria, para o teste longo: sem quadros, sem fio próprio. */
+    @PluginMethod
+    public void bateria(PluginCall call) { try { call.resolve(Extras.leitura(getContext())); } catch (RuntimeException e) { call.reject(erro(e)); } }
 
     /** Roda por alguns segundos enquanto a página anima. Os tempos vão para memória já reservada; tudo é somado só depois. */
     // O lint não enxerga a proteção: exige(versão) impede a sonda de abrir em Android mais antigo.
@@ -84,15 +88,20 @@ public class MetricasPlugin extends Plugin {
         Executor ex = h::post;
         getActivity().runOnUiThread(() -> {
             Window w = getActivity().getWindow();
-            abre(l, saida, new String[]{"janelaTotal", "janelaGpu", "janelaPrazo"}, exige(24, "7"), () -> janela(w, h));
+            abre(l, saida, new String[]{"janelaTotal", "janelaGpu", "janelaPrazo", "faseEspera", "faseLayout", "faseDesenho", "faseSincronia", "faseComandos", "faseTroca"}, exige(24, "7"), () -> janela(w, h));
             abre(l, saida, new String[]{"vsync", "vsyncPrazo"}, exige(33, "13"), this::vsync);
             abre(l, saida, new String[]{"apresentado"}, exige(35, "15"), () -> apresentado(w, ex));
             abre(l, saida, new String[]{"engasgoSistema"}, exige(36, "16"), () -> engasgo(w, ex));
             abre(l, saida, new String[]{"cpuLab"}, null, MetricasPlugin::cpu);
             abre(l, saida, new String[]{"memLab", "memPagina"}, null, this::memoria);
-            abre(l, saida, new String[]{"corrente", "carga", "energiaBateria", "tensao", "tempBateria"}, null, () -> bateria(h, ms));
+            abre(l, saida, new String[]{"cpuPrincipal", "cpuDesenho", "cpuWebGpu", "cpuMaior", "linhas"}, null, Extras::porLinha);
+            abre(l, saida, new String[]{"cpuGHz", "cpuGHzMedia"}, null, () -> Extras.velocidade(h));
+            abre(l, saida, new String[]{"coletas", "memRss", "memPico", "ramLivre", "ramUso", "espaco"}, null, () -> Extras.memoria(getContext()));
+            abre(l, saida, new String[]{"nivel", "carregador", "saude", "ciclos", "economia", "previsao"}, null, () -> Extras.bateria(getContext()));
+            abre(l, saida, new String[]{"resolucao", "taxaMaxima", "brilho", "hdr", "aberto"}, null, () -> Extras.tela(getContext(), w.getDecorView().getDisplay()));
+            abre(l, saida, new String[]{"corrente", "correnteMedia", "correntePico", "carga", "energiaBateria", "tensao", "tempBateria"}, null, () -> bateria(h, ms));
             abre(l, saida, new String[]{"termicoEstado"}, exige(29, "10"), () -> (o) -> o.put("termicoEstado", ok(getContext().getSystemService(PowerManager.class).getCurrentThermalStatus(), "nível de 0 a 6", 1, Double.NaN)));
-            abre(l, saida, new String[]{"termicoFolga"}, exige(30, "11"), () -> folgaTermica(h, ms));
+            abre(l, saida, new String[]{"termicoFolga", "termicoPrevisao"}, exige(30, "11"), () -> folgaTermica(h, ms));
             abre(l, saida, new String[]{"energiaPartes"}, exige(35, "15"), () -> energiaPartes(ex));
             abre(l, saida, new String[]{"folgaCpu", "folgaGpu"}, exige(36, "16"), () -> folgas(h));
             new Handler(getActivity().getMainLooper()).postDelayed(() -> {
@@ -103,14 +112,20 @@ public class MetricasPlugin extends Plugin {
         });
     }
 
+    /** Partes do quadro da janela, na ordem em que acontecem. */
+    private static final String[] FASES = {"faseEspera", "faseLayout", "faseDesenho", "faseSincronia", "faseComandos", "faseTroca"};
+    private static final int[] FASE_ID = {FrameMetrics.UNKNOWN_DELAY_DURATION, FrameMetrics.LAYOUT_MEASURE_DURATION, FrameMetrics.DRAW_DURATION, FrameMetrics.SYNC_DURATION, FrameMetrics.COMMAND_ISSUE_DURATION, FrameMetrics.SWAP_BUFFERS_DURATION};
+
     private Sonda janela(Window w, Handler h) {
         long[] total = new long[MAX], gpu = new long[MAX], folga = new long[MAX];
         int[] n = new int[4]; // quadros, com GPU, com prazo, dentro do prazo
+        long[][] fase = new long[FASES.length][MAX];
         int[] perdidos = new int[1];
         Window.OnFrameMetricsAvailableListener f = (win, m, semAviso) -> {
             perdidos[0] += semAviso;
             if (n[0] >= MAX) return;
             long t = m.getMetric(FrameMetrics.TOTAL_DURATION);
+            for (int i = 0; i < FASES.length; i++) fase[i][n[0]] = Math.max(0, m.getMetric(FASE_ID[i]));
             total[n[0]++] = t;
             if (Build.VERSION.SDK_INT >= 31) {
                 long g = m.getMetric(FrameMetrics.GPU_DURATION); if (g > 0) gpu[n[1]++] = g;
@@ -122,9 +137,10 @@ public class MetricasPlugin extends Plugin {
         return (o) -> {
             w.removeOnFrameMetricsAvailableListener(f);
             double seg = (SystemClock.elapsedRealtime() - ini) / 1000.0;
-            if (n[0] == 0) { for (String i : new String[]{"janelaTotal", "janelaGpu", "janelaPrazo"}) o.put(i, nao("Nenhum quadro da janela foi informado")); return; }
+            if (n[0] == 0) { for (String i : new String[]{"janelaTotal", "janelaGpu", "janelaPrazo"}) o.put(i, nao("Nenhum quadro da janela foi informado")); for (String i : FASES) o.put(i, nao("Nenhum quadro da janela foi informado")); return; }
+            for (int i = 0; i < FASES.length; i++) { JSObject x = ok(Estatistica.media(fase[i], n[0]) / 1e6, "ms por quadro (média)", n[0], Double.NaN); x.put("p95", Estatistica.percentil(fase[i], n[0], .95) / 1e6); o.put(FASES[i], x); }
             JSObject a = ok(Estatistica.percentil(total, n[0], .5) / 1e6, "ms por quadro (mediana)", n[0], seg * 1000 / n[0]);
-            a.put("p95", Estatistica.percentil(total, n[0], .95) / 1e6); a.put("p99", Estatistica.percentil(total, n[0], .99) / 1e6); a.put("media", Estatistica.media(total, n[0]) / 1e6); a.put("semAviso", perdidos[0]);
+            a.put("p95", Estatistica.percentil(total, n[0], .95) / 1e6); a.put("p99", Estatistica.percentil(total, n[0], .99) / 1e6); a.put("media", Estatistica.media(total, n[0]) / 1e6); a.put("pior", Estatistica.percentil(total, n[0], 1) / 1e6); a.put("semAviso", perdidos[0]);
             o.put("janelaTotal", a);
             if (n[1] == 0) o.put("janelaGpu", nao(Build.VERSION.SDK_INT < 31 ? "Exige Android 12 ou mais novo" : "A API existe, mas o tempo de GPU veio vazio"));
             else { JSObject g = ok(Estatistica.percentil(gpu, n[1], .5) / 1e6, "ms de GPU por quadro (mediana)", n[1], Double.NaN); g.put("p95", Estatistica.percentil(gpu, n[1], .95) / 1e6); o.put("janelaGpu", g); }
@@ -190,7 +206,7 @@ public class MetricasPlugin extends Plugin {
                 else if (k == 0) r = nao("Respondeu " + n[2] + " vezes, sem o horário de apresentação");
                 else {
                     r = ok(Estatistica.percentil(iv, k, .5) / 1e6, "ms entre quadros apresentados (mediana)", k + 1, Estatistica.media(iv, k) / 1e6);
-                    r.put("p95", Estatistica.percentil(iv, k, .95) / 1e6); r.put("p99", Estatistica.percentil(iv, k, .99) / 1e6); r.put("media", Estatistica.media(iv, k) / 1e6);
+                    r.put("p95", Estatistica.percentil(iv, k, .95) / 1e6); r.put("p99", Estatistica.percentil(iv, k, .99) / 1e6); r.put("media", Estatistica.media(iv, k) / 1e6); r.put("pior", Estatistica.percentil(iv, k, 1) / 1e6);
                 }
                 r.put("pedidos", n[1]); r.put("respostas", n[2]); r.put("semHorario", n[3]);
                 o.put("apresentado", r);
@@ -231,7 +247,7 @@ public class MetricasPlugin extends Plugin {
         return (o) -> {
             Debug.MemoryInfo m = new Debug.MemoryInfo(); Debug.getMemoryInfo(m);
             JSObject r = ok(m.getTotalPss() / 1024.0, "MB (PSS)", 1, Double.NaN);
-            for (String k : new String[]{"summary.graphics", "summary.native-heap", "summary.java-heap"}) { String v = m.getMemoryStat(k); r.put(k.substring(8), v == null ? JSObject.NULL : Integer.parseInt(v) / 1024.0); }
+            for (String k : new String[]{"summary.graphics", "summary.native-heap", "summary.java-heap", "summary.code", "summary.total-swap"}) { String v = m.getMemoryStat(k); r.put(k.substring(8), v == null ? JSObject.NULL : Integer.parseInt(v) / 1024.0); }
             o.put("memLab", r);
             // O processo que desenha a página é isolado. Só conta se o Android o mostrar entre os processos do Lab.
             List<ActivityManager.RunningAppProcessInfo> l = getContext().getSystemService(ActivityManager.class).getRunningAppProcesses();
@@ -249,7 +265,7 @@ public class MetricasPlugin extends Plugin {
 
     private Sonda bateria(Handler h, long ms) {
         BatteryManager b = getContext().getSystemService(BatteryManager.class);
-        long[] v = new long[256], quando = new long[256]; int[] n = new int[2]; long[] maior = new long[1]; boolean[] vivo = {true};
+        long[] v = new long[256], quando = new long[256]; int[] n = new int[2]; long[] maior = new long[1]; double[] soma = new double[1]; int[] lidas = new int[1]; boolean[] vivo = {true};
         h.post(new Runnable() {
             @Override public void run() {
                 if (!vivo[0] || n[0] >= v.length) return;
@@ -257,7 +273,7 @@ public class MetricasPlugin extends Plugin {
                 if (c != Long.MIN_VALUE) {
                     // Só guarda quando muda: mostra de quanto em quanto tempo o aparelho atualiza a leitura.
                     if (n[1] == 0 || v[n[1] - 1] != c) { v[n[1]] = c; quando[n[1]++] = SystemClock.elapsedRealtimeNanos(); }
-                    maior[0] = Math.max(maior[0], Math.abs(c));
+                    maior[0] = Math.max(maior[0], Math.abs(c)); soma[0] += Math.abs((double) c); lidas[0]++;
                 }
                 n[0]++;
                 h.postDelayed(this, Math.max(100, ms / v.length));
@@ -266,8 +282,8 @@ public class MetricasPlugin extends Plugin {
         return (o) -> {
             vivo[0] = false;
             long[] iv = new long[256]; int k = Estatistica.intervalos(quando, n[1], iv);
-            if (n[1] == 0 || maior[0] == 0) o.put("corrente", nao(n[1] == 0 ? "O aparelho não informa a corrente" : "A corrente veio sempre zero"));
-            else { JSObject r = ok(v[n[1] - 1], Estatistica.unidadeCorrente(maior[0]), n[1], Estatistica.percentil(iv, k, .5) / 1e6); r.put("leituras", n[0]); r.put("primeira", v[0]); o.put("corrente", r); }
+            if (n[1] == 0 || maior[0] == 0) for (String i : new String[]{"corrente", "correnteMedia", "correntePico"}) o.put(i, nao(n[1] == 0 ? "O aparelho não informa a corrente" : "A corrente veio sempre zero"));
+            else { JSObject r = ok(v[n[1] - 1], Estatistica.unidadeCorrente(maior[0]), n[1], Estatistica.percentil(iv, k, .5) / 1e6); r.put("leituras", n[0]); r.put("primeira", v[0]); o.put("corrente", r); String un = Estatistica.unidadeCorrente(maior[0]); o.put("correnteMedia", ok(soma[0] / lidas[0], un, lidas[0], Double.NaN)); o.put("correntePico", ok(maior[0], un, lidas[0], Double.NaN)); }
             long c = b.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER), e = b.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER);
             o.put("carga", c > 0 ? ok(c, "µAh", 1, Double.NaN) : nao("O aparelho não informa a carga"));
             o.put("energiaBateria", e > 0 ? ok(e, "nWh", 1, Double.NaN) : nao("O aparelho não informa a energia"));
@@ -281,11 +297,13 @@ public class MetricasPlugin extends Plugin {
     @RequiresApi(30)
     private Sonda folgaTermica(Handler h, long ms) {
         PowerManager p = getContext().getSystemService(PowerManager.class);
-        float[] v = {Float.NaN, Float.NaN}; int[] n = new int[1];
-        // O Android limita a frequência desta consulta: duas leituras espaçadas bastam.
+        float[] v = {Float.NaN, Float.NaN, Float.NaN}; int[] n = new int[1];
+        // O Android limita a frequência desta consulta: as leituras ficam a mais de um segundo uma da outra.
         h.post(() -> { v[0] = p.getThermalHeadroom(0); if (!Float.isNaN(v[0])) n[0]++; });
         h.postDelayed(() -> { v[1] = p.getThermalHeadroom(0); if (!Float.isNaN(v[1])) n[0]++; }, ms - 700);
+        h.postDelayed(() -> v[2] = p.getThermalHeadroom(30), ms / 2);
         return (o) -> {
+            o.put("termicoPrevisao", Float.isNaN(v[2]) ? nao("A API existe, mas respondeu vazio") : ok((double) v[2], "fração do limite daqui a 30 s, pelo Android", 1, Double.NaN));
             float x = Float.isNaN(v[1]) ? v[0] : v[1];
             JSObject r = Float.isNaN(x) ? nao("A API existe, mas respondeu vazio") : ok((double) x, "fração do limite severo (1,0 = limite)", n[0], Double.NaN);
             if (Build.VERSION.SDK_INT >= 35) try { r.put("limites", p.getThermalHeadroomThresholds().toString()); } catch (RuntimeException e) { r.put("limites", JSObject.NULL); }

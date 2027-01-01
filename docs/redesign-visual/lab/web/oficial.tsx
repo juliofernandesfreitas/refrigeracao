@@ -13,7 +13,7 @@ export const TEMAS = [
   ['auto', 'Automático', false], ['claro', 'Claro', false], ['escuro', 'Escuro AMOLED', false], ['clean', 'Clean', false], ['clean-escuro', 'Clean escuro', false], ['futuro', 'Futuro Neon', false],
   ['new', 'New', false], ['manifold', 'Manifold', true], ['hud-ciclo', 'Circuito', true], ['hud-arco', 'Telemetria', true], ['hud-painel', 'Cabine', true],
 ] as const;
-export const MODOS_REAIS = [['a1', 'inst', 'Instrumentação, analógico'], ['a2', 'inst', 'Instrumentação, digital'], ['c2', 'sup', 'Supervisório, avançado'], ['c1', 'sup', 'Supervisório, clássico'], ['d', 'aten', 'Atendimento'], ['e', 'eng', 'Engenharia']] as const;
+export const MODOS_REAIS = [['a1', 'inst', 'Instrumentação, analógico'], ['a2', 'inst', 'Instrumentação, digital'], ['c2', 'sup', 'Supervisório, avançado'], ['c1', 'sup', 'Supervisório, clássico'], ['d', 'aten', 'Atendimento'], ['e', 'eng', 'Engenharia'], ['i2', 'foco', 'Foco, grande'], ['i1', 'foco', 'Foco, mínimo'], ['h', 'sup', 'Supervisório, 3D']] as const;
 export interface Alvo { tema: string; modo?: string; versao?: string; identidade?: Identidade }
 
 const P = 'refrigeracao.', CHAVES = ['tema.v1', 'manifold-luz.v1', 'hud-luz.v1', 'modos.v1', 'modoTesteInstrumentos', 'manifold.v1', 'config.v1', 'andamento.v1'].map((k) => P + k);
@@ -55,7 +55,7 @@ export const desvio = (palco: Element, e: Element) => { const m = moldura(palco)
 export const FUNCOES = ['Leituras digitadas', 'Resultado do diagnóstico', 'Vacuômetro', 'Alicate amperímetro', 'Gráfico', 'Instrumentos', 'Mais leituras', 'Equalizar', 'Pressão e temperatura', 'Ficha do fluido', 'Compressores', 'Controladores', 'Carga térmica', 'Agenda', 'Atendimentos', 'Equipamentos', 'Salvar atendimento', 'Aparência', 'Dados e exportação', 'Todos os ajustes'];
 /** Abre uma função pela busca do próprio modo, de qualquer tela. Devolve falso quando não a encontra. */
 export async function abrirFuncao(palco: Element, nome: string, pausa: (ms: number) => Promise<void>): Promise<boolean> {
-  const todos = (sel: string) => raizes(palco).flatMap((r) => [...r.querySelectorAll<HTMLElement>(sel)]), busca = () => acha(palco, '.a-bt') ?? acha(palco, '.d-centro1') ?? acha(palco, '.e-busca') ?? todos('.nv2 button,.c-rail button').find((x) => /Funções/.test(x.textContent ?? '')) ?? null;
+  const todos = (sel: string) => raizes(palco).flatMap((r) => [...r.querySelectorAll<HTMLElement>(sel)]), busca = () => acha(palco, '.a-bt') ?? acha(palco, '.d-centro1') ?? acha(palco, '.e-busca') ?? todos('.nv2 button,.c-rail button').find((x) => /Funções/.test(x.textContent ?? '')) ?? todos('.i-pe button,.i2-pe button,.h-pe button,.h-pn button').find((x) => /funções/i.test((x.textContent ?? '') + (x.getAttribute('aria-label') ?? ''))) ?? null;
   for (let k = 0; k < 5 && !busca(); k++) { acha(palco, '.cb-volta')?.click(); await pausa(260); }
   busca()?.click();
   for (let k = 0; k < 30; k++) { await pausa(50); const x = todos('.fo-item').find((e) => e.textContent === nome); if (x) { x.click(); await pausa(480); return true; } }

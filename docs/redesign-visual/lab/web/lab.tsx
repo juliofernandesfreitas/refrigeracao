@@ -13,10 +13,14 @@ import { Escolha, Exportar, K, Pagina, Selo, carimbo, grava, le, type Guardado }
 import { REAIS, VERSOES } from './ensaio';
 import { Medir, pararEnsaio } from './medir';
 import { Servidor, pararServidor } from './servidorTela';
-import { fmtV, novo, textoAvaliacao, textoDisponibilidade, textoLayout, textoNavegacao, type LinhaLayout, type Nota, type Relatorio } from './relatorio';
+import { Monitor, pararMonitor } from './monitorTela';
+import { Bateria, pararBateria } from './bateriaTela';
+import { Comparacao, guardar } from './historico';
+import { ApagarArquivos, ApagarTodos } from './apagar';
+import { fmtV, novo, vista, textoAvaliacao, textoDisponibilidade, textoLayout, textoNavegacao, type LinhaLayout, type Nota, type Relatorio } from './relatorio';
 import './lab.css';
 
-type Tela = 'inicio' | 'cena' | 'guiada' | 'guiada2' | 'layout' | 'navegacao' | 'painel' | 'medir' | 'relatorios' | 'servidor';
+type Tela = 'inicio' | 'cena' | 'guiada' | 'guiada2' | 'layout' | 'navegacao' | 'painel' | 'medir' | 'relatorios' | 'servidor' | 'monitor' | 'bateria';
 const G = globalThis as unknown as { __labPronto?: boolean; __labVoltar?: () => boolean };
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const quadros = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -161,7 +165,7 @@ function Navegacao({ voltar, info, nav, abrir }: { voltar: () => void; info: Inf
 interface Resultado { quando: string; bruto: Record<string, Bruto>; info: Info | null }
 const SEG = 8;
 function Painel({ voltar, lerInfo }: { voltar: () => void; lerInfo: () => Promise<Info | null> }) {
-  const [res, setR] = useState<Resultado | null>(() => le(K.painel, null)), [fase, setF] = useState<'' | 'quadros' | 'rastro'>(''), [erro, setE] = useState('');
+  const [res, setR] = useState<Resultado | null>(() => le(K.painel, null)), [fase, setF] = useState<'' | 'quadros' | 'rastro'>(''), [erro, setE] = useState(''), [gr, setG] = useState('tudo'), [so, setSo] = useState(false);
   const poe = (r: Resultado) => { setR(r); grava(K.painel, r); };
   const testar = async () => {
     setE(''); setF('quadros'); muda({ hold: false, cen: 'desvio' }); await aparelho.telaAcesa({ ligar: true }).catch(() => {}); await espera(900);
@@ -169,11 +173,11 @@ function Painel({ voltar, lerInfo }: { voltar: () => void; lerInfo: () => Promis
     try { bruto = await metricas.sondar({ segundos: SEG }); } catch (x) { setE(`A parte Android não respondeu: ${msg(x)}`); await espera(nativo ? 0 : 2000); }
     const pag = fim(), info = await lerInfo(); await aparelho.telaAcesa({ ligar: false }).catch(() => {});
     const hz = Number(info?.taxaHz);
-    poe({ quando: new Date().toISOString(), info, bruto: { ...bruto, ...pag, taxa: hz > 0 ? { ok: true, valor: hz, un: 'Hz', n: 1, oferecidas: info?.taxasHz } : { ok: false, motivo: 'Sem leitura da tela' }, rastro: res?.bruto.rastro ?? { ok: false, motivo: 'Ainda não testado: toque em Testar o rastro' } } }); setF('');
+    const novoRes: Resultado = ({ quando: new Date().toISOString(), info, bruto: { ...bruto, ...pag, taxa: hz > 0 ? { ok: true, valor: hz, un: 'Hz', n: 1, oferecidas: info?.taxasHz } : { ok: false, motivo: 'Sem leitura da tela' }, rastro: res?.bruto.rastro ?? { ok: false, motivo: 'Ainda não testado: toque em Testar o rastro' } } }); guardar(novoRes.quando, montar(novoRes.bruto)); poe(novoRes); setF('');
   };
   const rastrear = async () => { setE(''); setF('rastro'); let r: Bruto; try { r = await metricas.rastro({ segundos: 5 }); } catch (x) { r = { ok: false, motivo: msg(x) }; } if (res) poe({ ...res, bruto: { ...res.bruto, rastro: r } }); setF(''); };
   if (fase === 'quadros') return <div class="lab-cena"><div class="lab-palco"><CENA_TESTE.El ir={() => {}} /></div><div class="lab-anda" role="status"><b class="lab-tempo" style={{ animationDuration: `${SEG + 1.5}s` }} /><span>Testando as métricas. Não toque na tela.</span></div></div>;
-  const itens = res ? montar(res.bruto) : [], ev = res ? evidencias(res.bruto) : null, faz = (): [Relatorio, string] => { const r = novo('disponibilidade', res!.info, { quando: res!.quando, itens, evidencias: ev, bruto: res!.bruto }); return [r, textoDisponibilidade(r, itens, res!.bruto)]; };
+  const itens = res ? montar(res.bruto) : [], grupos = [...new Set(itens.map((i) => i.grupo))], ev = res ? evidencias(res.bruto) : null, faz = (): [Relatorio, string] => { const r = novo('disponibilidade', res!.info, { quando: res!.quando, itens, evidencias: ev, bruto: res!.bruto }); return [r, textoDisponibilidade(r, itens, res!.bruto)]; };
   return <Pagina titulo="Painel de métricas" voltar={voltar}>
     <p>Pergunta ao seu celular, por {SEG} segundos, quais medições ele responde de verdade. Para medir as versões, use Testes de desempenho.</p>
     <div class="lab-exp"><button class="lab-forte" disabled={!!fase} onClick={testar}>{res ? 'Testar de novo' : 'Testar as métricas'}</button>{res && <button disabled={!!fase} onClick={rastrear}>{fase === 'rastro' ? 'Gravando o rastro, até 90 s' : 'Testar o rastro'}</button>}</div>{erro && <p role="status" class="lab-erro">{erro}</p>}
@@ -181,17 +185,20 @@ function Painel({ voltar, lerInfo }: { voltar: () => void; lerInfo: () => Promis
       <h2>O quadro chega mesmo à tela?</h2><ol class="lab-ev">{ev.linhas.map((x) => <li class={x.porSegundo == null ? 'nao' : ''}><strong>{x.nome}</strong><b>{x.porSegundo == null ? 'sem resposta' : fmtV(Math.round(x.porSegundo * 10) / 10)}</b><span>{x.porSegundo == null ? x.texto : `por segundo, ${x.texto}`}</span></li>)}</ol><p>{ev.conclusao}</p>
       <h2>Resumo</h2><ul class="lab-res">{(Object.keys(ETIQ) as Etiqueta[]).map((k) => <li><b>{itens.filter((i) => i.etiqueta === k).length}</b><Selo e={k} /><span>{ETIQ[k][1]}</span></li>)}</ul>
       <Exportar tipo="disponibilidade" faz={faz} />
-      {[...new Set(itens.map((i) => i.grupo))].map((g) => <section><h2>{g}</h2><ul class="lab-lin">{itens.filter((i) => i.grupo === g).map((i) => <Linha i={i} />)}</ul></section>)}
+      <Comparacao key={res.quando} itens={itens} /><h2>Todas as métricas</h2>
+      <Escolha nome={`Assunto, ${itens.length} métricas`} ops={[['tudo', 'Tudo'], ...grupos.map((g): [string, string] => [g, g])]} v={gr} muda={setG} />
+      <Escolha nome="Mostrar" ops={[['0', 'Todas'], ['1', 'Só as que responderam']]} v={so ? '1' : '0'} muda={(v) => setSo(v === '1')} />
+      {grupos.filter((g) => gr === 'tudo' || g === gr).map((g) => { const l = itens.filter((i) => i.grupo === g && (!so || i.valor != null)); return <section><h2>{g}</h2>{l.length ? <ul class="lab-lin">{l.map((i) => <Linha i={i} />)}</ul> : <p>Nenhuma respondeu.</p>}</section>; })}
       <p class="lab-nota">Testado em {new Date(res.quando).toLocaleString('pt-BR')}. ADB, Perfetto e outras ferramentas são opcionais.</p></>}
   </Pagina>;
 }
-const Linha = ({ i }: { i: Item }) => <li><div class="lab-cab"><strong>{i.nome}</strong><Selo e={i.etiqueta} /></div>{i.valor != null && <span class="lab-val"><b>{fmtV(i.valor)}</b> {i.un}{i.amostras != null && i.amostras > 1 ? `, ${i.amostras} amostras` : ''}</span>}{i.motivo && <span>{i.motivo}</span>}{i.limite && i.valor != null && <span>{i.limite}</span>}<small>{i.origem}</small></li>;
+const Linha = ({ i }: { i: Item }) => <li><div class="lab-cab"><strong>{i.nome}</strong><Selo e={i.etiqueta} /></div>{i.valor != null && <span class="lab-val">{typeof i.valor === 'number' ? <><b>{vista(i.valor, i.un).split(' ')[0]}</b> {vista(i.valor, i.un).split(' ').slice(1).join(' ')}</> : <><b>{String(i.valor)}</b> {i.un}</>}{i.amostras != null && i.amostras > 1 ? `, ${i.amostras} amostras` : ''}</span>}{i.motivo && <span>{i.motivo}</span>}{i.limite && i.valor != null && <span>{i.limite}</span>}<small>{i.origem}</small></li>;
 
 /* ---------- Relatórios guardados ---------- */
 function Relatorios({ voltar, info }: { voltar: () => void; info: Info | null }) {
-  const g = le<Guardado[]>(K.arquivos, []), notas = le<Record<string, Nota>>(K.notas, {}), [s, setS] = useState('');
+  const [g, setG] = useState(() => le<Guardado[]>(K.arquivos, [])), notas = le<Record<string, Nota>>(K.notas, {}), [s, setS] = useState('');
   return <Pagina titulo="Relatórios" voltar={voltar}><h2>Suas avaliações</h2>{Object.keys(notas).length === 0 ? <p>Nenhuma ainda. No início, toque em Avaliar as 12 versões.</p> : <><ul class="lab-lin">{Object.entries(notas).map(([id, n]) => <li><strong>{nomeCena(id)}</strong><span>{n.nota == null ? 'Sem nota' : `Nota ${n.nota} de 5`}{n.problemas.length ? `. ${n.problemas.join(', ')}` : ''}{n.texto ? `. ${n.texto}` : ''}</span></li>)}</ul><Exportar tipo="avaliacao" faz={() => { const r = novo('avaliacao', info, notas); return [r, textoAvaliacao(r, notas, nomeCena, VERSOES)]; }} /></>}
-    <h2>Já salvos</h2>{g.length === 0 ? <p>Os relatórios ficam em Downloads, na pasta Refrigeração Lab, e continuam lá se o Lab for desinstalado.</p> : <ul class="lab-lin">{g.map((x) => <li><strong>{x.arquivos[0].onde}</strong><button onClick={() => relatorio.compartilhar({ uris: x.arquivos.map((a) => a.uri) }).catch((e) => setS(msg(e)))}>Enviar de novo</button></li>)}</ul>}{s && <p role="status" class="lab-erro">{s}</p>}</Pagina>;
+    <h2>Já salvos</h2>{g.length === 0 ? <p>Os relatórios ficam em Downloads, na pasta Refrigeração Lab, e continuam lá se o Lab for desinstalado.</p> : <ul class="lab-lin">{g.map((x) => <li><strong>{x.arquivos[0].onde}</strong><div class="lab-exp"><button onClick={() => relatorio.compartilhar({ uris: x.arquivos.map((a) => a.uri) }).catch((e) => setS(msg(e)))}>Enviar de novo</button><ApagarArquivos nome="Apagar" confirma="Apagar este relatório" uris={async () => x.arquivos.map((a) => a.uri)} depois={() => setG(le(K.arquivos, []))} /></div></li>)}</ul>}<ApagarTodos depois={() => setG(le(K.arquivos, []))} />{s && <p role="status" class="lab-erro">{s}</p>}</Pagina>;
 }
 
 /* ---------- Início ---------- */
@@ -216,7 +223,7 @@ function Lab() {
   useEffect(() => {
     G.__labVoltar = () => {
       const conta = () => setNav((n) => ({ ...n, voltar: n.voltar + 1 }));
-      if (pararEnsaio() || pararServidor()) return true;
+      if (pararEnsaio() || pararServidor() || pararMonitor() || pararBateria()) return true;
       if (fechaMenu) { fechaMenu(); conta(); return true; }
       const mo = document.querySelector<HTMLElement>('.qt .mo-fundo'); if (mo) { mo.click(); conta(); return true; }
       if (document.querySelector('.fo-fundo')) { history.back(); conta(); return true; }
@@ -229,16 +236,16 @@ function Lab() {
   const cond = <Condicoes letra={letra} setLetra={setLetra} sistema={sistema} />, volta = () => setTela('inicio'), feitas = tela === 'inicio' ? comNota(le<Record<string, Nota>>(K.notas, {})) : 0, feitasReais = tela === 'inicio' ? comNota(le<Record<string, Nota>>(K.notas, {}), REAIS) : 0;
   const corpo = tela === 'cena' ? <VerCena id={cena} ir={setCena} sair={sair} cond={cond} info={info} />
     : tela === 'guiada' ? <Guiada key="estudo" sair={volta} info={info} lista={VERSOES} titulo="Avaliação das 12 versões" /> : tela === 'guiada2' ? <Guiada key="real" sair={volta} info={info} lista={REAIS} titulo="Avaliação do aplicativo real" /> : tela === 'layout' ? <Layout voltar={volta} info={info} lerInfo={lerInfo} /> : tela === 'navegacao' ? <Navegacao voltar={volta} info={info} nav={nav} abrir={() => abre('c2', 'navegacao')} />
-      : tela === 'painel' ? <Painel voltar={volta} lerInfo={lerInfo} /> : tela === 'servidor' ? <Servidor voltar={volta} info={info} lerInfo={lerInfo} /> : tela === 'relatorios' ? <Relatorios voltar={volta} info={info} />
+      : tela === 'painel' ? <Painel voltar={volta} lerInfo={lerInfo} /> : tela === 'servidor' ? <Servidor voltar={volta} info={info} lerInfo={lerInfo} /> : tela === 'monitor' ? <Monitor voltar={volta} info={info} lerInfo={lerInfo} /> : tela === 'bateria' ? <Bateria voltar={volta} info={info} lerInfo={lerInfo} /> : tela === 'relatorios' ? <Relatorios voltar={volta} info={info} />
         : tela === 'medir' ? <Medir voltar={volta} info={info} lerInfo={lerInfo} letra={letra || Math.min(1.3, Math.max(1, sistema))} />
           : <Pagina titulo="Refrigeração Lab"><p class="lab-ab">Aplicativo de teste, separado do oficial. Todas as leituras são de teste.</p>
-            <button class="lab-app" onClick={() => abre('real')}><strong>Aplicativo Refrigeração</strong><span>O aplicativo de verdade, com os 11 temas e os quatro modos, usando instrumentos de teste. Troque o tema em Ajustes › Aparência.</span><i aria-hidden="true"><b /><b /><b /><b /></i></button>
+            <button class="lab-app" onClick={() => abre('real')}><strong>Aplicativo Refrigeração</strong><span>O aplicativo de verdade, com os 11 temas e os cinco modos, usando instrumentos de teste. Troque o tema em Ajustes › Aparência.</span><i aria-hidden="true"><b /><b /><b /><b /></i></button>
             <button class="lab-guia" onClick={() => setTela('guiada2')}><strong>Avaliar os temas e modos do aplicativo</strong><span>{feitasReais === 0 ? 'Uma tela por vez: use e dê a nota' : feitasReais < REAIS.length ? `${feitasReais} de ${REAIS.length} com nota. Continue de onde parou` : `As ${REAIS.length} têm nota. Rever ou enviar`}</span></button>
             <h2>Estudos visuais</h2><button class="lab-guia lab-q4" onClick={() => abre('quatro')}><strong>App com quatro modos, estudo</strong><span>Instrumentação, Supervisório, Atendimento e Engenharia. Identidade, tema e animação ficam no menu de modos.</span></button>
             <button class="lab-guia" onClick={() => setTela('guiada')}><strong>Avaliar as 12 versões</strong><span>{feitas === 0 ? 'Uma por vez: use a tela e dê a nota' : feitas < 12 ? `${feitas} de 12 com nota. Continue de onde parou` : 'As 12 têm nota. Rever ou enviar'}</span></button>
             <h2>Conferir o celular</h2><div class="lab-menuini">
               <button class="lab-1" onClick={() => setTela('medir')}><strong>Testes de desempenho</strong><span>Medir, continuar um teste e comparar versões</span></button><button onClick={() => setTela('painel')}><strong>Painel de métricas</strong><span>O que este celular consegue medir</span></button><button onClick={() => setTela('layout')}><strong>Conferir layout</strong><span>Texto sobreposto, cortado e botão pequeno</span></button>
-              <button onClick={() => setTela('servidor')}><strong>Teste do servidor</strong><span>Relógio longe do celular e atualização</span></button><button onClick={() => setTela('navegacao')}><strong>Navegação do Android</strong><span>Voltar, girar, sair, dividir a tela</span></button><button onClick={() => setTela('relatorios')}><strong>Relatórios</strong><span>Avaliações e arquivos salvos</span></button>
+              <button onClick={() => setTela('servidor')}><strong>Teste do servidor</strong><span>Relógio longe do celular e atualização</span></button><button onClick={() => setTela('monitor')}><strong>Monitor da transmissão</strong><span>Quanto tempo leva para o sinal parar</span></button><button onClick={() => setTela('bateria')}><strong>Teste de bateria</strong><span>15, 30 ou 60 min na mesma tela</span></button><button onClick={() => setTela('navegacao')}><strong>Navegação do Android</strong><span>Voltar, girar, sair, dividir a tela</span></button><button onClick={() => setTela('relatorios')}><strong>Relatórios</strong><span>Avaliações e arquivos salvos</span></button>
               </div>
             <h2>Ver uma tela por vez</h2>{cond}<h3>Aplicativo real</h3><div class="lab-vers lab-reais">{[...TEMAS_REAIS, ...MODOS_NO_APP].map((c) => <button onClick={() => abre(c.id)}><span>{c.nome.replace(', no aplicativo', '')}</span></button>)}</div><h3>Estudos e Montar a minha</h3><div class="lab-vers">{CENAS.filter((c) => !c.soConferir && !c.alvo && c.id !== 'quatro' && c.id !== 'real').map((c) => <button class={c.grupo === 'versoes' ? '' : 'larga'} onClick={() => abre(c.id)}>{c.grupo === 'versoes' && <b>{c.id.toUpperCase()}</b>}<span>{c.nome}</span></button>)}</div>
             <p class="lab-nota">Lab {String(info?.labVersao ?? 'fora do APK')}{info?.labCommit ? `, ${info.labCommit}` : ''}. Página {innerWidth} × {innerHeight} px.</p></Pagina>;

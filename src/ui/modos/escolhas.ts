@@ -4,8 +4,8 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 
-export type IdModo = 'inst' | 'sup' | 'aten' | 'eng';
-export type Versao = 'a1' | 'a2' | 'c1' | 'c2' | 'd' | 'e';
+export type IdModo = 'inst' | 'sup' | 'aten' | 'eng' | 'foco';
+export type Versao = 'a1' | 'a2' | 'c1' | 'c2' | 'h' | 'd' | 'e' | 'i1' | 'i2';
 export type Identidade = 'uni' | 'propria';
 export type Movimento = 'economico' | 'continuo';
 
@@ -13,9 +13,10 @@ export interface InfoModo { id: IdModo; nome: string; para: string; versoes: rea
 /** Os modos do aplicativo. Outra versão do estudo (docs/redesign-visual) entra com uma linha aqui e uma em `modulos.ts`. */
 export const MODOS: readonly InfoModo[] = [
   { id: 'inst', nome: 'Instrumentação', para: 'Ler pressões e saturação como num manifold', versoes: [{ id: 'a1', nome: 'Analógico' }, { id: 'a2', nome: 'Digital' }] },
-  { id: 'sup', nome: 'Supervisório', para: 'Achar cada medida no lugar da instalação', versoes: [{ id: 'c2', nome: 'Avançado' }, { id: 'c1', nome: 'Clássico' }] },
+  { id: 'sup', nome: 'Supervisório', para: 'Achar cada medida no lugar da instalação', versoes: [{ id: 'c2', nome: 'Avançado' }, { id: 'c1', nome: 'Clássico' }, { id: 'h', nome: '3D' }] },
   { id: 'aten', nome: 'Atendimento', para: 'Seguir a visita, da chegada ao registro', versoes: [{ id: 'd', nome: 'Visita' }] },
   { id: 'eng', nome: 'Engenharia', para: 'Todos os indicadores na mesma mesa', versoes: [{ id: 'e', nome: 'Central' }] },
+  { id: 'foco', nome: 'Foco', para: 'Uma medida por vez, para ler de longe', versoes: [{ id: 'i2', nome: 'Grande' }, { id: 'i1', nome: 'Mínimo' }] },
 ];
 export const IDENTIDADES: readonly { id: Identidade; nome: string }[] = [{ id: 'uni', nome: 'Unificada' }, { id: 'propria', nome: 'De cada modo' }];
 export const MOVIMENTOS: readonly { id: Movimento; nome: string }[] = [{ id: 'economico', nome: 'Econômica' }, { id: 'continuo', nome: 'Contínua' }];
