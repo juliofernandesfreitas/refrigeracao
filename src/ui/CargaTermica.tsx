@@ -367,11 +367,11 @@ function Resultado({ r, f, set, faixa, altitude }: { r: ResultadoAdega; f: FormA
         </ul>
         <Expansivel titulo="Dados do seu equipamento">
           <div class="lado-campos">
-            <CampoNumero rotulo="SHR" valor={f.climShr} onValor={(climShr) => set({ climShr })} negativo={false} ajuda="Calor sensível ÷ calor total, de 0 a 1. Do catálogo, no ponto de trabalho da adega." />
+            <CampoNumero rotulo="SHR" valor={f.climShr} onValor={(climShr) => set({ climShr })} negativo={false} />
             <CampoNumero rotulo="Capacidade sensível" unidade="W" valor={f.climQs} rodape={avisoDeMilhar(f.climQs, 'W')} onValor={(climQs) => set({ climQs })} negativo={false} />
             <CampoNumero rotulo="Capacidade latente" unidade="W" valor={f.climQl} rodape={avisoDeMilhar(f.climQl, 'W')} onValor={(climQl) => set({ climQl })} negativo={false} />
           </div>
-          <p class="nota">Informe o SHR ou as duas capacidades. Vazio, valem só as estimativas típicas.</p>
+          <p class="nota">Informe o SHR (calor sensível ÷ calor total, de 0 a 1) ou as duas capacidades, do catálogo, no ponto de trabalho da adega. Vazio, valem só as estimativas típicas.</p>
         </Expansivel>
         {notaEquipamento && <p class="alerta atencao" role="alert"><Icone nome="alerta" />{notaEquipamento}</p>}
       </Cartao>
