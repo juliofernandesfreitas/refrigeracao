@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { lerLista, textoDoAtendimento, type Atendimento } from '../src/ui/atendimentos';
-import { gravacoesNaHora, gravacoesSugeridas } from '../src/core/relatorio/vinculo';
+import { gravacoesAoSalvar, gravacoesNaHora, gravacoesSugeridas } from '../src/core/relatorio/vinculo';
 import { anotarTemperatura, temperaturasPendentes, usarTemperaturas } from '../src/ui/temperaturas';
 import type { Gravacao } from '../src/core/gravacao';
 
@@ -41,6 +41,11 @@ describe('gravações da visita', () => {
     const sem = at('b', new Date(agora).toISOString());
     const outra = at('c', new Date(agora).toISOString(), { gravacoes: ['recente'] });
     expect(gravacoesSugeridas(sem, [sem, outra], g)).toEqual(['aberta']);
+  });
+  it('salvar de novo mantém as da visita e junta as de agora; visita nova não pega as de outra', () => {
+    const base = at('a', new Date(agora - 3 * H).toISOString(), { gravacoes: ['velha'] });
+    expect(gravacoesAoSalvar(base, [base], g, agora)).toEqual(['velha', 'aberta', 'recente']);
+    expect(gravacoesAoSalvar(undefined, [at('b', '', { gravacoes: ['recente'] })], g, agora)).toEqual(['aberta']);
   });
 });
 

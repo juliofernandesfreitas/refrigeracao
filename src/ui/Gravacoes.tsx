@@ -13,6 +13,7 @@ import { CampoNumero, lerNumero } from './campos';
 import { UNIDADES, type UnidadePressao } from '../core/unidades';
 import { fmt } from './campos';
 import { Folha } from './comp/Folha';
+import { TemperaturaInterna } from './relatorio/TemperaturaInterna';
 import { Icone } from './comp/Icone';
 import {
   anotarGravacao, anotarTemperaturaCamara, apagarGravacao, dispensarAviso, encerrarGravacao, gravarDeNovo, ligarGravacaoAutomatica, salvarGravacaoAgora, useGravacoes, verificarAgora,
@@ -181,7 +182,7 @@ export function CamaraAnotar({ atual, aoAnotar }: { atual: Gravacao; aoAnotar?: 
   );
 }
 
-export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
+export function Gravacoes({ unidade, aoSalvarVisita }: { unidade: UnidadePressao; aoSalvarVisita: () => void }) {
   const { lista, atual, automatica, carregada } = useGravacoes();
   const [abertaId, setAbertaId] = useState<string | null>(null);
   const aberta = lista.find((g) => g.id === abertaId) ?? null;
@@ -199,6 +200,9 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
       </section>
 
       <GravandoAgora unidade={unidade} />
+
+      {!atual && <TemperaturaInterna />}
+      <button type="button" class="botao botao-secundario largura-toda" onClick={aoSalvarVisita}>Salvar visita</button>
 
       {!carregada && lista.length === 0 && !atual && <p class="nota">Carregando as gravações…</p>}
 
@@ -447,6 +451,8 @@ interface PropsBarraColeta {
   aoVerGravacoes: () => void;
   /** Abre "Salvar atendimento" do Diagnóstico; ausente quando não há leituras na tela. */
   aoSalvarDiagnostico?: () => void;
+  /** Salvar a visita quando não há leitura digitada. */
+  aoSalvarVisita?: () => void;
   /** Onde a gravação fica guardada, como o técnico acha (muda no tema Manifold). */
   ondeFica?: string;
   /** Tema Manifold: desenha a própria faixa no lugar desta barra; tocar nela abre as verificações e a câmara. */
@@ -468,7 +474,7 @@ export interface PropsFaixa {
  * Barra fixa acima da navegação, em todas as telas, enquanto a coleta está gravando:
  * "Gravando · 12 min" e o botão Encerrar atendimento (para a gravação, salva e desconecta os instrumentos).
  */
-export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico, ondeFica = 'Aparelhos › Gravações', faixa: desenhar, aoVerAtual }: PropsBarraColeta) {
+export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico, aoSalvarVisita, ondeFica = 'Aparelhos › Gravações', faixa: desenhar, aoVerAtual }: PropsBarraColeta) {
   const { atual, lista } = useGravacoes();
   const [folha, setFolha] = useState<'fechada' | 'confirmar' | 'pronto'>('fechada');
   const [idSalva, setIdSalva] = useState<string | null>(null);
@@ -549,6 +555,11 @@ export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico, ondeFica = 'A
             {gravada && (
               <button type="button" class="botao botao-principal largura-toda" onClick={() => { setFolha('fechada'); aoVerGravacoes(); }}>
                 Ver a gravação
+              </button>
+            )}
+            {!aoSalvarDiagnostico && aoSalvarVisita && (
+              <button type="button" class="botao botao-secundario largura-toda grav-folha-botao" onClick={() => { setFolha('fechada'); aoSalvarVisita(); }}>
+                Salvar a visita
               </button>
             )}
             {aoSalvarDiagnostico && (

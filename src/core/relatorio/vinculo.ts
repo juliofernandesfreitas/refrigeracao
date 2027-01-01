@@ -19,3 +19,9 @@ export function gravacoesSugeridas(a: Visita, visitas: readonly Visita[], gravac
   const ocupadas = new Set(visitas.filter((v) => v.id !== a.id).flatMap((v) => v.gravacoes ?? []));
   return gravacoesNaHora(gravacoes, Date.parse(a.criado), ocupadas);
 }
+
+/** As gravações que a visita passa a ter ao ser salva agora: as que já eram dela mais as de agora. */
+export function gravacoesAoSalvar(base: Visita | undefined, visitas: readonly Visita[], gravacoes: readonly Gravacao[], agora: number): string[] {
+  const ocupadas = new Set(visitas.filter((v) => v.id !== base?.id).flatMap((v) => v.gravacoes ?? []));
+  return [...new Set([...(base ? gravacoesSugeridas(base, visitas, gravacoes) : []), ...gravacoesNaHora(gravacoes, agora, ocupadas)])];
+}

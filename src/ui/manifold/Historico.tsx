@@ -9,6 +9,7 @@ import type { Config } from '../config';
 import { FolhaGravacao } from '../Gravacoes';
 import { useGravacoes } from '../gravacoes';
 import { FolhaAtendimento } from '../mais/Atendimentos';
+import { TemperaturaInterna } from '../relatorio/TemperaturaInterna';
 import { fmtN } from '../new/AoVivo';
 import { diaCurto, juntarHistorico, segundosGravados } from './historico';
 import { Linha, Lista } from './pecas';
@@ -24,10 +25,12 @@ export interface EntradaHistorico {
   /** Só nos atendimentos: a conclusão salva, com SA e SR. */
   visita: { conclusao: string; normal: boolean | null; sa: string; sr: string } | null;
 }
-export function HistoricoManifold({ atendimentos, cfg, telaOcupada, aoContinuar, aoApagar, verGravacaoAtual, Entradas }: {
+export function HistoricoManifold({ atendimentos, cfg, telaOcupada, aoContinuar, aoApagar, aoRelatorio, salvarVisita, verGravacaoAtual, Entradas }: {
   atendimentos: Atendimento[]; cfg: Config;
   telaOcupada: (id: string) => boolean; aoContinuar: (a: Atendimento) => void; aoApagar: (id: string) => void;
   verGravacaoAtual: () => void;
+  aoRelatorio: (id: string) => void;
+  salvarVisita: () => void;
   /** Outro desenho para a lista. Vazio, carregamento e janelas são os mesmos. */
   Entradas?: (x: { itens: EntradaHistorico[] }) => ComponentChildren;
 }) {
@@ -49,6 +52,8 @@ export function HistoricoManifold({ atendimentos, cfg, telaOcupada, aoContinuar,
   return (
     <>
       {atual && <Lista><Linha icone="grafico" titulo="Gravando agora" sub={`Desde ${hora(atual.inicio)}. Toque para ver gráficos e tabela`} aoTocar={verGravacaoAtual} /></Lista>}
+      <TemperaturaInterna />
+      <button type="button" class="botao botao-secundario largura-toda" onClick={salvarVisita}>Salvar visita</button>
       {!carregada && itens.length === 0 && <p class="nota">Carregando o histórico…</p>}
       {carregada && itens.length === 0 && !atual && (
         <div class={cls('mf-vazio')}>
@@ -67,7 +72,7 @@ export function HistoricoManifold({ atendimentos, cfg, telaOcupada, aoContinuar,
         })}
       </Lista>
       )}
-      <FolhaAtendimento aberto={aberto?.atendimento ?? undefined} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={aoContinuar} aoApagar={aoApagar} aoFechar={() => setAbertoId(null)}
+      <FolhaAtendimento aberto={aberto?.atendimento ?? undefined} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={aoContinuar} aoApagar={aoApagar} aoRelatorio={aoRelatorio} aoFechar={() => setAbertoId(null)}
         extra={aberto && aberto.gravacoes.length > 0 ? (
           <Lista>{aberto.gravacoes.map((g) => <Linha key={g.id} icone="grafico" titulo="Gravação da visita" sub={`${hora(g.inicio)}, ${fmtDuracao(duracaoS(g))}`} aoTocar={() => setGravacaoId(g.id)} />)}</Lista>
         ) : undefined} />
