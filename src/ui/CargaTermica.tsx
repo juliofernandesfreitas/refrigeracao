@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { type ResultadoAdega, type LadoAdega, type TipoConstrucao } from '../core/adega/cargaAdega';
-import { MICROCLIMA_ADEGA, type UsoAdega, SHR_CLIMATIZADOR_ADEGA, SHR_SPLIT_CONFORTO } from '../core/adega/microclima';
+import { MICROCLIMA_ADEGA, type UsoAdega } from '../core/adega/microclima';
 import { GARRAFAS, type FormatoGarrafa } from '../core/adega/garrafas';
 import {
   type Aviso, type CorSuperficie, type MaterialId, type Orientacao, type ProtecaoPorta, type TipoVidro, type UsoCamara, type AtividadeAdega,
@@ -21,6 +21,7 @@ import {
 import { type FaixaAdega, calcularFaixa } from '../core/adega/faixa';
 import { entregarArquivo, gerarArquivo } from '../core/diagramas/exportar';
 import { capacidadeOuConsultar } from './adega/capacidade';
+import { balancoUmidade } from './adega/umidade';
 import { Conferencia } from './adega/Conferencia';
 import { Local, ModoRapido } from './adega/ModoRapido';
 import { lerConferencias } from './adega/conferencias';
@@ -359,7 +360,7 @@ function Resultado({ r, f, faixa, altitude }: { r: ResultadoAdega; f: FormAdega;
       <Cartao titulo="Calor sensível e umidade">
         <ul class="novidade-itens">
           {sl && <li>Sensível {W(sl.S_kW * 1000)} e latente (umidade) {W(sl.L_kW * 1000)}: SHR da carga {fmt(r.shr, 2)}.</li>}
-          {r.umidade && <li>A carga traz {fmt(r.umidade.cargaKg_h * 1000, 0)} g de água por hora. Para tirar o calor sensível, um climatizador de adega (SHR {fmt(SHR_CLIMATIZADOR_ADEGA, 2)}) tira {fmt(r.umidade.climatizadorKg_h * 1000, 0)} g/h; um split comum (SHR {fmt(SHR_SPLIT_CONFORTO, 2)}) tira {fmt(r.umidade.splitKg_h * 1000, 0)} g/h, cerca de {fmt(r.umidade.splitKg_h / r.umidade.climatizadorKg_h, 1)} vezes mais: com split comum a umidade cai abaixo de 50%.</li>}
+          {r.umidade && <li>{balancoUmidade(r.umidade)}</li>}
           <li>Conferência: {fmt(r.wPorM3, 0)} W/m³ (adega bem isolada: 36 a 47; com paredes de vidro, a partir de 20% das paredes: 47 a 94).</li>
         </ul>
       </Cartao>

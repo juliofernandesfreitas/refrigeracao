@@ -89,6 +89,8 @@ Os três números batem com h_fg = 2.450 kJ/kg (com 2.500 daria 0,162 e 0,042).
 | SHR < 0,85 em adega de guarda | aviso | "Este equipamento tira cerca de N vezes mais água que um climatizador de adega (SHR 0,92): a UR vai cair abaixo de 50%." |
 | SHR desconhecido e equipamento de conforto (split comum) | aviso | Mesmo texto, com SHR = 0,75 |
 
+**No app, desde o pacote A4/A5/M9 (pedido da Coordenação Geral, 01/01/2027):** a tela não afirma mais que a umidade cai abaixo de 50%. Ela compara a água que a carga traz (parte latente) com a que o climatizador (SHR 0,92) e o split (SHR 0,75) tiram, diz se cada um tira mais ou menos do que entra e não prevê a umidade final. A sugestão de umidificador (P6) continua pendente.
+
 **Sugestão (sem fonte no bloco, precisa do Júlio):** fazer o balanço de umidade. Se a água removida (ṁ_água × horas de funcionamento) passar da água que entra (infiltração do Bloco 4 + parte latente das pessoas, `PESSOA_ADEGA[].L_W` em `cargaTermica/internas.ts`), a UR cai e o app sugere umidificador. Ver P6.
 
 ### 1.3 Vinho, garrafas e carga de reposição
