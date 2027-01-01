@@ -48,7 +48,7 @@ export function numerosFalados(texto: string): string {
   const s: string[] = [];
   for (let i = 0; i < t.length; i++) {
     if (COM_MILHAR.test(t[i])) { s.push(t[i]); continue; }
-    const g = t[i] === 'mil' ? { v: 1, i: i - 1 } : grupo(t, i);
+    const inicio = i, g = t[i] === 'mil' ? { v: 1, i: i - 1 } : grupo(t, i);
     if (g === null) { s.push(t[i]); continue; }
     let v = g.v; i = g.i;
     if (t[i + 1] === 'mil') {
@@ -60,6 +60,8 @@ export function numerosFalados(texto: string): string {
         if (resto && Number.isInteger(resto.v) && resto.v < 1000 && (comE || resto.v >= 100)) { v += resto.v; i = resto.i; }
       }
     }
+    // Grande demais: segue como algarismos, para o campo recusar (em notação "1e+22" sobraria só o 22).
+    if (!(v <= Number.MAX_SAFE_INTEGER)) { s.push(t.slice(inicio, i + 1).includes('mil') ? `${t[inicio]}000` : t[inicio]); continue; }
     s.push(String(Math.round(v * 1000) / 1000));
   }
   return s.join(' ').replace(/ ([,.;]) /g, '$1 ');

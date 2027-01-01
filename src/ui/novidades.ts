@@ -23,6 +23,7 @@ export const NOVIDADES: readonly Novidade[] = [
       'Quantidade que não dá para entender, como 2,5 garrafas, mostra um aviso no campo e segura o resultado, em vez de ser arredondada ou ignorada.',
       'No ditado, “mil e duzentas garrafas”, “doze mil e quinhentas” e de seiscentas a novecentas passaram a ser entendidas, e “garrafas por dia” não entra mais também no total guardado.',
       'Medidas, temperaturas, pressões e potências continuam com o ponto decimal. Em potência e altitude, um valor como 1.500 mostra como foi lido.',
+      'Número grande demais é recusado com aviso, e “Portas iguais” aceita até 100. Quando a infiltração não é por aberturas, esse campo não conta.',
     ],
   },
   {

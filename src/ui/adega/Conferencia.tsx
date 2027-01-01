@@ -46,7 +46,7 @@ export function Conferencia({ f, altitude }: { f: FormAdega; altitude: number })
   const capFab = lerNumero(c.capFabricante);
   const capacidade = capFab && capFab > 0 ? capFab : ponto?.cap?.W ?? null;
   const ti = lerNumero(c.ti), sala = lerNumero(c.sala);
-  const temSol = useMemo(() => !!calcularAdega(paraProjeto(f, altitude)).sol, [f, altitude]);
+  const temSol = useMemo(() => !errosDeQuantidade(f).length && !!calcularAdega(paraProjeto(f, altitude)).sol, [f, altitude]);
   const faltaSol = temSol && !c.sol;
   const ilegivel = errosDeQuantidade(f)[0];
   const calculada = useMemo(() => (ti === undefined || sala === undefined || faltaSol || errosDeQuantidade(f).length ? null

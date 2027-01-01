@@ -16,7 +16,7 @@ import { Expansivel } from './comp/Expansivel';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
 import {
-  CHAVE_CARGA_ADEGA, FORM_PADRAO, NOMES_SUPERFICIE, type FormAdega, type SuperficieForm, areaAutomatica, condicaoInterna, informar, lerFormAdega, metodoDoAr, calcularFormulario,
+  CHAVE_CARGA_ADEGA, FORM_PADRAO, NOMES_SUPERFICIE, type FormAdega, type SuperficieForm, areaAutomatica, condicaoInterna, informar, lerFormAdega, metodoDoAr, calcularFormulario, avisoDePortas,
 } from './cargaAdega';
 import { type FaixaAdega, calcularFaixa } from '../core/adega/faixa';
 import { entregarArquivo, gerarArquivo } from '../core/diagramas/exportar';
@@ -183,7 +183,7 @@ function Dados({ f, set, mudar, altitude }: { f: FormAdega; set: (m: Partial<For
         ) : (
           <>
             <div class="lado-campos">
-              <CampoNumero rotulo="Portas iguais" valor={f.portas.qtd} rodape={avisoDeInteiro(f.portas.qtd)} onValor={(qtd) => set({ portas: { ...f.portas, qtd } })} negativo={false} />
+              <CampoNumero rotulo="Portas iguais" valor={f.portas.qtd} rodape={avisoDePortas(f.portas.qtd)} onValor={(qtd) => set({ portas: { ...f.portas, qtd } })} negativo={false} />
               <CampoNumero rotulo="Aberturas por dia" valor={f.portas.passagens} onValor={(passagens) => set({ portas: { ...f.portas, passagens } })} negativo={false} />
               <CampoNumero rotulo="Largura" unidade="m" valor={f.portas.largura} onValor={(largura) => set({ portas: { ...f.portas, largura } })} negativo={false} />
               <CampoNumero rotulo="Altura" unidade="m" valor={f.portas.altura} onValor={(altura) => set({ portas: { ...f.portas, altura } })} negativo={false} />

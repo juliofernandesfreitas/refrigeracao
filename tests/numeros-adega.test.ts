@@ -2,12 +2,13 @@
  * PET-AD-003: "1.000" numa quantidade é mil; numa grandeza física o ponto continua sendo decimal.
  * O que não dá para entender num campo de quantidade é recusado, nunca arredondado nem zerado em silêncio.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { lerAjuste } from '../src/adega-3d/carga';
+import * as nucleo from '../src/core/adega/cargaAdega';
 import { calcularAdega } from '../src/core/adega/cargaAdega';
 import { interpretarAdega, numerosFalados } from '../src/ui/adega/ditadoAdega';
 import { premissas, variacoes } from '../src/ui/adega/premissas';
-import { FORM_PADRAO, calcularFormulario, errosDeQuantidade, informar, paraProjeto, type FormAdega } from '../src/ui/cargaAdega';
+import { FORM_PADRAO, MAX_PORTAS, calcularFormulario, errosDeQuantidade, informar, paraProjeto, type FormAdega } from '../src/ui/cargaAdega';
 import { lerNumero } from '../src/ui/campos';
 import { avisoDeInteiro, avisoDeMilhar, lerContagem, lerInteiro } from '../src/ui/numeros';
 
@@ -122,5 +123,78 @@ describe('Adega 3D', () => {
     expect(lerAjuste('ti', '12,5')).toBe(12.5);
     expect(lerAjuste('sala', '−2.5')).toBe(-2.5);
     expect(lerAjuste('horas', '18.5')).toBe(18.5);
+  });
+});
+
+const GIGANTE = '9'.repeat(400);
+const SEGURO = String(Number.MAX_SAFE_INTEGER), INSEGURO = '9007199254740992';
+const portas = (qtd: string, metodo: 'portas' | 'trocas' = 'portas') => com({ metodo, portas: { ...FORM_PADRAO.portas, qtd } });
+const doProjeto = (f: FormAdega) => { const i = paraProjeto(f, 800).infiltracao; return i.metodo === 'portas' ? i.portas : null; };
+
+describe('limites numéricos', () => {
+  it('o maior inteiro seguro passa; o seguinte não', () => {
+    expect(lerInteiro(SEGURO)).toBe(Number.MAX_SAFE_INTEGER);
+    expect(lerInteiro('9.007.199.254.740.991')).toBe(Number.MAX_SAFE_INTEGER);
+    expect(lerContagem(SEGURO)).toBe(Number.MAX_SAFE_INTEGER);
+    for (const t of [INSEGURO, '9.007.199.254.740.992', '9999999999999999999', GIGANTE, `1${'.000'.repeat(120)}`]) {
+      expect(lerInteiro(t)).toBeUndefined();
+      expect(lerContagem(t)).toBeUndefined();
+      expect(avisoDeInteiro(t)).toMatch(/grande demais/);
+    }
+    for (const t of [`${GIGANTE},5`, 'Infinity', 'NaN', '1e999']) expect(lerContagem(t)).toBeUndefined();
+    expect(lerNumero(GIGANTE)).toBeUndefined();
+  });
+
+  it('portas: no limite cria a lista; acima não cria e avisa, sem cortar', () => {
+    expect(MAX_PORTAS).toBe(100);
+    expect(doProjeto(portas('100'))).toHaveLength(100);
+    expect(calcularFormulario(portas('100'), 800).avisos.some((a) => a.codigo === 'quantidade')).toBe(false);
+    for (const qtd of ['101', '1.000.000', '4294967296', SEGURO, INSEGURO, GIGANTE, '2,5', '-1']) {
+      expect(doProjeto(portas(qtd))!.length).toBeLessThanOrEqual(1);
+      expect(calcularAdega(paraProjeto(portas(qtd), 800)).ok).toBe(false);
+      const r = calcularFormulario(portas(qtd), 800);
+      expect(r.ok).toBe(false);
+      expect(r.avisos).toHaveLength(1);
+      expect(r.avisos[0].texto).toContain('Portas iguais');
+    }
+    expect(calcularFormulario(portas('101'), 800).avisos[0].texto).toContain('limite do aplicativo é 100');
+    expect(portas('101').portas.qtd).toBe('101');
+  });
+
+  it('campo de portas fora de uso: nenhuma lista, nenhum erro', () => {
+    const certo = calcularFormulario(portas('1', 'trocas'), 800);
+    for (const qtd of ['101', '4294967296', GIGANTE, 'abc']) {
+      expect(doProjeto(portas(qtd, 'trocas'))).toBeNull();
+      expect(errosDeQuantidade(portas(qtd, 'trocas'))).toEqual([]);
+      expect(calcularFormulario(portas(qtd, 'trocas'), 800)).toEqual(certo);
+    }
+  });
+
+  it('com quantidade inválida a conta nem é chamada', () => {
+    const espia = vi.spyOn(nucleo, 'calcularAdega');
+    calcularFormulario(com({ estoque: GIGANTE }), 800);
+    expect(espia).not.toHaveBeenCalled();
+    espia.mockRestore();
+  });
+
+  it('valores extremos nas outras quantidades avisam e não viram resultado', () => {
+    for (const m of [{ estoque: INSEGURO }, { repDia: GIGANTE }, { pessoasN: INSEGURO }, { antiSuor: true, antiSuorPortas: GIGANTE }, { portas: { ...FORM_PADRAO.portas, passagens: GIGANTE }, metodo: 'portas' as const }]) {
+      const r = calcularFormulario(com(m), 800);
+      expect(r.ok).toBe(false);
+      expect(r.avisos[0].texto).toMatch(/grande demais/);
+    }
+  });
+
+  it('ditado com número enorme não vira outro número', () => {
+    for (const fala of [`${'9'.repeat(23)} garrafas`, `${GIGANTE} garrafas`, '9999999999999999 mil garrafas', '9007199254741 mil e duzentas garrafas']) {
+      const d = interpretarAdega(fala, FORM_PADRAO);
+      expect(d.mudanca.estoque).toBeUndefined();
+      expect(d.itens.join(' ')).toMatch(/Garrafas.*confira/i);
+    }
+  });
+
+  it('Adega 3D: garrafas fora do inteiro seguro é recusado', () => {
+    expect(lerAjuste('garrafas', INSEGURO)).toBeNaN();
+    expect(lerAjuste('garrafas', GIGANTE)).toBeNaN();
   });
 });
