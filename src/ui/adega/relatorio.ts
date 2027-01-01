@@ -13,8 +13,6 @@ const COR = { forte: '#2E3192', destaque: '#F58220', claro: '#EEF0FC', barra: '#
 
 /** Logo completo e só o símbolo, em data URI: dentro do SVG, arquivo externo não carrega. */
 export interface Logos { completo: string; simbolo: string }
-/** clara: logo no topo branco e logo completo de marca d'água; faixa: topo azul, logo em cartão branco e símbolo de marca d'água. */
-export type Modelo = 'clara' | 'faixa';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
 const cortar = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
@@ -22,8 +20,8 @@ const mil = (n: number) => Math.round(n).toLocaleString('pt-BR');
 const TINTA = '#1E2430', SUAVE = '#596273';
 const COR_ORIGEM: Record<Premissa['origem'], [string, string]> = { informado: ['#0F7B4B', 'informado'], parte: ['#8A5A00', 'em parte'], local: ['#1565C0', 'do local'], assumido: ['#B45309', 'assumido'] };
 
-export function relatorioSvg(e: { f: FormAdega; r: ResultadoAdega; faixa: FaixaAdega; premissas: Premissa[]; conferencia: Conferencia | null; data: Date; logos: Logos; modelo?: Modelo }): string {
-  const { f, r, faixa } = e, p = COR, clara = (e.modelo ?? 'clara') === 'clara';
+export function relatorioSvg(e: { f: FormAdega; r: ResultadoAdega; faixa: FaixaAdega; premissas: Premissa[]; conferencia: Conferencia | null; data: Date; logos: Logos }): string {
+  const { f, r, faixa } = e, p = COR;
   const fe = r.fechamento!, s = r.selecao;
   // fundo (caixas), depois a marca d'água, depois textos e barras: a marca aparece na folha toda sem cobrir nada.
   const fundo: string[] = [], o: string[] = [];
@@ -34,14 +32,12 @@ export function relatorioSvg(e: { f: FormAdega; r: ResultadoAdega; faixa: FaixaA
 
   caixa(0, 0, LARGURA, ALTURA, '#FFFFFF', 0);
   const imagem = (href: string, x: number, y: number, w: number, h: number, extra = '') => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" ${extra}/>`;
-  const titX = clara ? 246 : 40, corTit = clara ? p.forte : '#FFFFFF', corSub = clara ? TINTA : '#FFFFFF';
-  if (!clara) { caixa(0, 0, LARGURA, 112, p.forte, 0); caixa(560, 8, 194, 96, '#FFFFFF', 12); }
-  o.push(imagem(e.logos.completo, clara ? 40 : 568, clara ? 10 : 12, clara ? 182 : 178, clara ? 92 : 90));
+  o.push(imagem(e.logos.completo, 40, 10, 182, 92));
   caixa(0, 112, LARGURA, 6, p.destaque, 0);
-  if (clara) caixa(0, 112, LARGURA / 2, 6, p.forte, 0);
-  t(titX, 48, 'Carga térmica da adega', 28, corTit, N);
-  t(titX, 74, cortar(f.nome.trim() || 'Estudo de dimensionamento', 48), 16, corSub);
-  t(titX, 97, e.data.toLocaleDateString('pt-BR'), 14, corSub);
+  caixa(0, 112, LARGURA / 2, 6, p.forte, 0);
+  t(246, 48, 'Carga térmica da adega', 28, p.forte, N);
+  t(246, 74, cortar(f.nome.trim() || 'Estudo de dimensionamento', 48), 16);
+  t(246, 97, e.data.toLocaleDateString('pt-BR'), 14);
 
   caixa(40, 142, 714, 118, p.claro, 14);
   t(62, 172, 'Capacidade necessária', 14, SUAVE);
@@ -102,6 +98,6 @@ export function relatorioSvg(e: { f: FormAdega; r: ResultadoAdega; faixa: FaixaA
   caixa(0, ALTURA - 46, LARGURA, 46, p.claro, 0);
   t(40, ALTURA - 26, 'Estimativa de projeto pelo método ASHRAE (Refrigeration, cap. 24). "Assumido" é valor do app: confirme antes de comprar o equipamento.', 11, SUAVE);
   t(40, ALTURA - 11, 'Capacidades no ponto de trabalho: confirme no catálogo do fabricante.', 11, SUAVE);
-  const marca = clara ? imagem(e.logos.completo, 77, 420, 640, 324, 'opacity="0.09"') : imagem(e.logos.simbolo, 117, 330, 560, 555, 'opacity="0.10"');
+  const marca = imagem(e.logos.simbolo, 117, 330, 560, 555, 'opacity="0.10"');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${LARGURA}" height="${ALTURA}" viewBox="0 0 ${LARGURA} ${ALTURA}" font-family="Roboto, Arial, sans-serif">${fundo.join('')}${marca}${o.join('')}</svg>`;
 }
