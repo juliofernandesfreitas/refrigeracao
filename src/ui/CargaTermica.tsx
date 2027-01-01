@@ -462,15 +462,25 @@ function Equipamentos({ f, set, r }: { f: FormAdega; set: (m: Partial<FormAdega>
             </ul>
             {s.compressor.candidatos.length > 0 ? (
               <>
-                <p class="nota">Para começar a busca, os menores do catálogo do app que passam da carga (capacidade na condição do catálogo: {s.compressor.candidatos[0].condicao}):</p>
+                <p class="nota">Para começar a busca, os menores do catálogo do app cuja capacidade de catálogo passa da carga. Ela é medida em {s.compressor.candidatos[0].condicao}, e não no seu ponto ({fmt(s.tEvap_C, 1)} e {fmt(s.tCond_C, 1)} °C):</p>
                 <ul class="novidade-itens">
                   {s.compressor.candidatos.map((x) => (
-                    <li><strong>{NOME_FABRICANTE[x.c.fabricante]} {x.c.modelo}</strong> · {x.c.potencia_hp} HP · {mil(x.c.capacidade_W)} W ({fmt(x.razao, 2)} × a carga){x.razao > s.compressor.max_kW / (r.qReq_W / 1000) ? ' · acima da faixa' : ''}</li>
+                    <li><strong>{NOME_FABRICANTE[x.c.fabricante]} {x.c.modelo}</strong> · {x.c.potencia_hp} HP · {mil(x.c.capacidade_W)} W de catálogo ({fmt(x.razao, 2)} × a carga){x.razao > s.compressor.max_kW / (r.qReq_W / 1000) ? ' · acima da faixa' : ''}</li>
                   ))}
                 </ul>
                 <p class="nota">A capacidade muda com a evaporação e a condensação: confirme na curva ou no programa do fabricante, no ponto acima. Os valores do catálogo do app são típicos, ainda não conferidos.</p>
               </>
-            ) : <p class="nota">Nenhum compressor {f.fluido} de {s.compressor.aplicacao} no catálogo do app passa dessa carga. Busque no programa do fabricante com o ponto acima.</p>}
+            ) : <p class="nota">Nenhum compressor {f.fluido} com capacidade de catálogo em {s.compressor.aplicacao} passa dessa carga. Busque no programa do fabricante com o ponto acima.</p>}
+            {s.compressor.semCapacidadeNaFaixa.length > 0 && (
+              <>
+                <p class="nota">Também trabalham em {s.compressor.aplicacao}, mas o app só tem a capacidade deles em outra faixa. Por isso não são comparados com a carga: veja a curva do fabricante.</p>
+                <ul class="novidade-itens">
+                  {s.compressor.semCapacidadeNaFaixa.map((x) => (
+                    <li><strong>{NOME_FABRICANTE[x.c.fabricante]} {x.c.modelo}</strong> · {x.c.potencia_hp} HP · {mil(x.c.capacidade_W)} W em {x.faixa}, {x.condicao}</li>
+                  ))}
+                </ul>
+              </>
+            )}
             <Expansivel titulo="Conta"><ul class="novidade-itens">{s.compressor.memoria.map((m) => <li>{m}</li>)}</ul></Expansivel>
           </Cartao>
           <Cartao titulo="Condensador">

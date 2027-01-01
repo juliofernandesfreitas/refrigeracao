@@ -96,6 +96,8 @@ export interface EntradaSelecao {
 }
 
 export interface CandidatoCompressor { c: Compressor; razao: number; condicao: string }
+/** Trabalha na faixa pedida, mas o catálogo só tem a capacidade em outra: não se compara com a carga. */
+export interface CompressorSemCapacidade { c: Compressor; faixa: Aplicacao; condicao: string }
 
 export interface ResultadoSelecao {
   ok: boolean;
@@ -105,7 +107,10 @@ export interface ResultadoSelecao {
   fAlt: number;
   fAmb: number;
   evaporador: { capCatalogo_kW: number; memoria: string[] };
-  compressor: { min_kW: number; max_kW: number; aplicacao: Aplicacao; candidatos: CandidatoCompressor[]; memoria: string[] };
+  compressor: {
+    min_kW: number; max_kW: number; aplicacao: Aplicacao; candidatos: CandidatoCompressor[];
+    semCapacidadeNaFaixa: CompressorSemCapacidade[]; memoria: string[];
+  };
   condensador: { fator: number; thr_kW: number; capCatalogo_kW: number; memoria: string[] };
   avisos: Aviso[];
 }
@@ -147,10 +152,15 @@ export function selecionar(e: EntradaSelecao, lista: readonly Compressor[] = CAT
     `Capacidade no ponto (evaporação ${fmt(tEvap, 1)} °C, condensação ${fmt(tCond, 1)} °C): de ${fmt(q * mMin, 3)} a ${fmt(q * mMax, 3)} kW (q_req × ${fmt(mMin, 2)} a ${fmt(mMax, 2)})`,
     `Condensação = ${fmt(e.tAmbCondC, 1)} °C (ar) + ${fmt(e.ctoaK, 1)} K = ${fmt(tCond, 1)} °C`,
   ];
-  const condicao = CATALOGO_COMPRESSORES.condicoesCapacidade[aplic];
-  const candidatos = lista
-    .filter((c) => c.fluido === e.fluido && c.aplicacao.includes(aplic))
-    .map((c) => ({ c, razao: c.capacidade_W / 1000 / q, condicao }))
+  // capacidade_W vale na condição da primeira aplicação do item; nas outras faixas o catálogo não tem o número.
+  const { condicoesCapacidade } = CATALOGO_COMPRESSORES;
+  const daFaixa = lista.filter((c) => c.fluido === e.fluido && c.aplicacao.includes(aplic));
+  const semCapacidadeNaFaixa = daFaixa
+    .filter((c) => c.aplicacao[0] !== aplic)
+    .map((c) => ({ c, faixa: c.aplicacao[0], condicao: condicoesCapacidade[c.aplicacao[0]] }));
+  const candidatos = daFaixa
+    .filter((c) => c.aplicacao[0] === aplic)
+    .map((c) => ({ c, razao: c.capacidade_W / 1000 / q, condicao: condicoesCapacidade[aplic] }))
     .filter((x) => x.razao >= 1)
     .sort((a, b) => a.razao - b.razao)
     .slice(0, 3);
@@ -173,7 +183,7 @@ export function selecionar(e: EntradaSelecao, lista: readonly Compressor[] = CAT
   return {
     ok, tEvap_C: tEvap, tCond_C: tCond, classe, fAlt, fAmb,
     evaporador: { capCatalogo_kW: capEvap, memoria: memEvap },
-    compressor: { min_kW: q * mMin, max_kW: q * mMax, aplicacao: aplic, candidatos, memoria: memComp },
+    compressor: { min_kW: q * mMin, max_kW: q * mMax, aplicacao: aplic, candidatos, semCapacidadeNaFaixa, memoria: memComp },
     condensador: { fator: fThr, thr_kW: thr, capCatalogo_kW: capCond, memoria: memCond },
     avisos,
   };
