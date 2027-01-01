@@ -17,6 +17,8 @@ Simulador pedido pelo Júlio, na mesma linha da [câmara fria 3D](camara-fria-3d
 | `src/ui/CamaraFria.tsx` | Abre as duas páginas dentro do app, com tela cheia |
 | `tests/adega-3d.test.ts` | Testes da tabela, da escolha, da carga e dos limites de medida |
 
+Os controles de navegação são os mesmos da câmara fria: ver [Navegação](camara-fria-3d.md#navegação-câmara-fria-e-adega).
+
 ## Conta
 
 - É a conta de Carga térmica › Adega (`calcularAdega`), sem mudança de fórmula, faixa ou limite da BCCT. A tela só preenche o formulário do app com os valores de partida dele.
