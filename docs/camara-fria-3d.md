@@ -8,6 +8,7 @@ Simulador pedido pelo Júlio: câmara fria em 3D com medidas, produtos, porta, e
 |---|---|
 | `camara-fria.html` | Página própria, com o visual e os controles |
 | `src/camara-fria/cena.js` | Desenho 3D (three.js 0.180.0) e a tela |
+| `src/camara-fria/navegar.js` | Controles de navegação (joystick, setas, caneta) e altura da página no celular, comuns às duas telas |
 | `src/camara-fria/pecas.js`, `tela.css` | Peças e visual comuns com a [adega 3D](adega-3d.md) |
 | `src/camara-fria/carga.ts` | Monta a entrada e chama as contas de `src/core` |
 | `src/camara-fria/equipamentos.ts` | Tabelas de catálogo e a escolha de motor e evaporadora |
@@ -77,3 +78,14 @@ Aproximações:
 
 1. Testar o APK no celular e ajustar o que aparecer.
 2. Verduras e outros produtos que faltam: precisam do calor específico de fonte aprovada.
+
+## Navegação (câmara fria e adega)
+
+Pedida pelo Júlio em 2027-01-01: sete controles além do dedo, e a caneta do S25 Ultra. O botão Controle abre a escolha, que fica guardada no aparelho e vale para as duas telas.
+
+- **Girar em volta:** joystick de girar, setas de girar.
+- **Andar na altura dos olhos (1,60 m):** joystick de andar, dois joysticks, setas de andar, joystick e setas (o de partida), joystick no toque. Atravessa paredes, de propósito.
+- **Caneta S Pen:** arrastar olha; segurar parada anda, com a força controlando a velocidade; com o botão apertado, arrastar para cima ou para baixo dá zoom; perto da tela, sem encostar, mostra o nome da peça.
+- **Texto cortado no celular:** dentro do app, a página passa a altura do próprio conteúdo para a moldura (`camaraFriaAltura`), e quem rola é a tela do app. Antes a barra de baixo cobria os botões.
+
+Verificado: movimento de cada controle medido no navegador, nas duas telas, com dedo e caneta simulados. Não verificado: caneta de verdade. Falta confirmar no S25 Ultra se o Android entrega ao app o botão da caneta e o nome da peça com a caneta no ar.

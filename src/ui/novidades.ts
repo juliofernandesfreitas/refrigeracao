@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-01 21:00',
+    versao: '0.1.229',
+    titulo: 'Simuladores 3D: joystick, setas e caneta',
+    itens: [
+      'Na Câmara fria 3D e na Adega 3D, toque em Controle e escolha como navegar: joystick, dois joysticks, setas, joystick com setas ou joystick que aparece onde o dedo encosta. O dedo continua valendo.',
+      'Agora dá para andar na altura dos olhos e entrar na câmara ou na adega.',
+      'Caneta S Pen: arraste para olhar e segure parada para andar; mais força, mais rápido. Com o botão da caneta apertado, ela dá zoom. Perto da tela, sem encostar, mostra o nome da peça.',
+      'No celular, os textos não saem mais cortados, e Abrir porta, Fechar parede e Ver tudo ficam logo abaixo do desenho.',
+    ],
+  },
+  {
     id: '2027-01-01 20:00',
     versao: '0.1.228',
     titulo: 'Câmara fria 3D e Adega 3D',
