@@ -20,7 +20,7 @@ describe('informado × assumido', () => {
     expect(base.informados.sort()).toEqual(['a', 'c', 'l']);
     const f = informar(base, { superficies: base.superficies.map((s) => (s.id === 'fundo' ? { ...s, espessura: '100' } : s)) });
     expect(f.informados).toContain('sup.fundo.espessura');
-    expect(premissas(f, 0).find((p) => p.nome === 'Parede do fundo')!.origem).toBe('assumido'); // falta confirmar o lado
+    expect(premissas(f, 0).find((p) => p.nome === 'Parede do fundo')!.origem).toBe('parte'); // falta confirmar o lado
   });
   it('formulário gravado por versão anterior mantém os valores e a mesma carga', () => {
     const { informados, modo, local, altitude, latitude, arSala, nome, ...velho } = { ...FORM_PADRAO, metodo: 'trocas' as const, c: '3', l: '2', a: '2,4', salaT: '28' };

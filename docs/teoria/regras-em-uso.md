@@ -236,10 +236,10 @@ Método ASHRAE (Refrigeration cap. 24), sem NBR 16401 (pedido do Júlio em 2026-
 | U das partes opacas | 1,15 / (R_si + Σ e/λ + R_se); λ PIR 0,021, PUR 0,023, XPS 0,032, EPS 0,036, lã de rocha 0,040, concreto 1,75, argamassa 1,15, tijolo 0,80 (P11) | `src/core/cargaTermica/transmissao.ts` |
 | R_si / R_se | Parede rua 0,13/0,04; interna 0,13/0,13; teto rua 0,17/0,04; teto com ambiente 0,17/0,17 (a conferir); piso no solo 0,10/0 (P10); piso com ambiente 0,10/0,10 (a conferir) | idem |
 | Construções da tela | Painel = isolante; alvenaria = reboco 2 + tijolo 14 + reboco 2 cm + isolante; laje = concreto 10 cm + isolante; ou U do fabricante | `src/core/adega/cargaAdega.ts` |
-| Vidro | U de centro de vidro (5,7 a 0,7), sem fator 1,15; sol através do vidro não calculado (aviso) | idem |
+| Vidro | U de centro de vidro (5,7 a 0,7), sem fator 1,15; sol através do vidro calculado à parte e **fora da carga** até o Júlio aprovar a [proposta](carga-termica/04-sol-pelo-vidro-proposta.md) | idem |
 | Δt solar | Valor de cima da faixa (P12) | `transmissao.ts` |
 | Solo | t = TBU da rua; lado mais frio que a adega conta 0 com aviso (P15) | `cargaAdega.ts`, `transmissao.ts` |
-| Infiltração, volume | V × N × F_uso × ρ × Δh; N da tabela em log-log; abaixo de 5,7 m³ exige N ou portas (P13) | `src/core/cargaTermica/infiltracao.ts` |
+| Infiltração, volume | V × N × F_uso × ρ × Δh; N da tabela em log-log; abaixo de 5,7 m³ exige N ou portas (P13). No método automático o app usa as aberturas quando o técnico as informa e sempre abaixo de 5,7 m³ (assume 20 por dia se não informado) | `src/core/cargaTermica/infiltracao.ts` |
 | Infiltração, portas | Gosney & Olama, D_f 0,8/1,1, proteção no lado seguro (P12); ar vem do ambiente vizinho | idem |
 | Garrafas | N × C × Δt, C 3,17 / 3,27 / 3,69 / 6,44 kJ/K; trava T12 (só por aqui) | `src/core/adega/garrafas.ts` |
 | Pessoas, luz, equipamentos, vidro aquecido | Tabela da adega (seção 11); LED W/m² × piso; equipamento = potência; anti-suor 100% dentro | `src/core/cargaTermica/internas.ts` |
@@ -248,4 +248,10 @@ Método ASHRAE (Refrigeration cap. 24), sem NBR 16401 (pedido do Júlio em 2026-
 | Evaporador | T_evap = t_i − DT (padrão 8 K, classe 3: 7–9 K); catálogo ≥ q × DT_cat/DT_proj × fator de altitude (1,00–1,17) | `src/core/selecao/index.ts` |
 | Compressor | 1,05 a 1,15 × q no ponto (P9); HBP com evaporação ≥ 0 °C, MBP de −15 a 0 °C; candidatos do catálogo do app só como ponto de partida | idem |
 | Condensador | THR = q × fator pela evaporação (P3, a conferir) ou q + W elétrico, o maior; catálogo ≥ THR × altitude / fração do ar (27 °C 100% … 43 °C 77,5%, ref. R-404A); condensação = ar + 11 K (padrão) | idem |
-| Testes | `tests/carga-adega.test.ts` (fixtures do Bloco 4 e casos do Bloco 6) | |
+| Clima pelo local | Cidade mais próxima da lista (a mesma que já estava na tela); altitude do GPS; a mais de 100 km o app pede para conferir | `src/core/adega/clima.ts` |
+| Sala sem ar-condicionado | Sugere a condição de verão da rua, até o técnico confirmar ou medir | `src/ui/cargaAdega.ts` |
+| Faixa do resultado (a conferir) | Dado assumido varia sozinho (sala ± 3 °C e ± 10%, rua ± 3 °C, isolante ± 25 mm, aberturas de metade ao dobro, uso da porta de pouco a intenso, vidro, garrafas); desvios somados pela raiz dos quadrados. Escolha do app, sem norma | `src/core/adega/faixa.ts`, `src/ui/adega/premissas.ts` |
+| Conferência: ligado/desligado (a conferir) | Limite no meio entre a corrente baixa e a alta, ou 40% da corrente da etiqueta; só ciclos inteiros; aviso com menos de 3 ciclos ou 2 h | `src/core/adega/ciclos.ts` |
+| Conferência: capacidade (a conferir) | Catálogo × (ρ_v × Δh) do ponto medido ÷ (ρ_v × Δh) do ponto do catálogo, com rendimento volumétrico constante; valor do fabricante tem preferência. CoolProp 8.1.0 | `src/core/adega/capacidadePonto.ts`, `tools/gerar_vapor_succao.py` |
+| Conferência: carga medida | Capacidade × fração do tempo ligado, comparada com a conta nas temperaturas medidas, sem segurança. O histórico mostra a tendência a partir de 5 e não muda fórmula | `src/core/adega/conferencia.ts` |
+| Testes | `tests/carga-adega.test.ts` (fixtures do Bloco 4 e casos do Bloco 6), `tests/adega-automatica.test.ts`, `tests/adega-telas.test.ts` | |

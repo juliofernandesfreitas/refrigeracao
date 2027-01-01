@@ -51,6 +51,21 @@ Nada aplicado ainda. Especificação em [carga-termica/03-adegas-selecao-equipam
 19. **Temperatura de serviço por tipo de vinho (F-007 P12).** A tabela nova (champanhe brut 6 °C, branco leve 8 °C, rosé 9 °C, tinto leve 13 °C, tinto médio 15 °C, tinto encorpado 17 °C, e outros) está certa para o seu uso?
     - **Resposta:**
 
+## Decisões da adega automática (2027-01-01)
+
+Desenho em [2027-01-01-adega-automatica-design.md](../superpowers/specs/2027-01-01-adega-automatica-design.md).
+
+20. **Sol pelo vidro.** Aprovar a fórmula e os valores da [proposta](carga-termica/04-sol-pelo-vidro-proposta.md)? E, sem o fator solar do fabricante, usar o teto do vidro claro? Até decidir, o app mostra o valor e não soma (`SOL_VIDRO_APROVADO` em `src/core/adega/solVidro.ts`).
+    - **Resposta:**
+21. **Variações da faixa.** Sala ± 3 °C e ± 10%, rua ± 3 °C, isolante ± 25 mm, aberturas de metade ao dobro: servem para o seu trabalho?
+    - **Resposta:**
+22. **Conferência.** Limite de ligado em 40% da corrente da etiqueta, mínimo de 3 ciclos e 2 h, e líquido de 32,2 °C no ponto do catálogo quando o fabricante não diz: confirma?
+    - **Resposta:**
+23. **Adega pequena.** 20 aberturas por dia quando ninguém informa: confirma?
+    - **Resposta:**
+
+**Verificado:** testes, build e o fluxo no navegador com alicate e manifold simulados. **Não verificado:** alicate, manifold, microfone e GPS reais no celular; leitura de foto com IA de verdade (a função `ler-adega` só existe no site depois de publicada). **Próximo passo:** respostas acima, cor do relatório e teste em uma adega real.
+
 ## Falta teoria para as próximas etapas
 
 - **Etapa 2, carga térmica de climatização (NBR 16401):** condições externas por cidade, ganhos por pessoa, iluminação, equipamentos, insolação por orientação (o app vai usar GPS + bússola), renovação de ar.

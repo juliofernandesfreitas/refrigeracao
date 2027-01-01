@@ -5,7 +5,7 @@ import type { Variacao } from '../../core/adega/faixa';
 import { fmt, lerNumero } from '../campos';
 import { NOMES_SUPERFICIE, condicaoInterna, foiInformado, metodoDoAr, paraProjeto, type FormAdega, type SuperficieForm } from '../cargaAdega';
 
-export type Origem = 'informado' | 'local' | 'assumido';
+export type Origem = 'informado' | 'parte' | 'local' | 'assumido';
 export interface Premissa { nome: string; valor: string; origem: Origem }
 
 const temVidro = (s: SuperficieForm) => s.id !== 'piso' && (s.vidroTodo || (lerNumero(s.vidroM2) ?? 0) > 0);
@@ -15,7 +15,7 @@ const txt = (n: number) => String(n).replace('.', ',');
 const LADO: Record<SuperficieForm['lado'], string> = { sala: 'ambiente interno', 'rua-sombra': 'rua, sombra', 'rua-sol': 'rua, com sol', solo: 'solo', outro: 'outro ambiente' };
 
 export function premissas(f: FormAdega, altitudeM: number): Premissa[] {
-  const o = (...k: string[]): Origem => (k.every((x) => foiInformado(f, x)) ? 'informado' : 'assumido');
+  const o = (...k: string[]): Origem => (k.every((x) => foiInformado(f, x)) ? 'informado' : k.some((x) => foiInformado(f, x)) ? 'parte' : 'assumido');
   const daRua = (...k: string[]): Origem => (o(...k) === 'informado' ? 'informado' : f.local ? 'local' : 'assumido');
   const int = condicaoInterna(f);
   const r: Premissa[] = [

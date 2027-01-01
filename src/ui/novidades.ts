@@ -15,6 +15,20 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-01 09:00',
+    versao: '0.1.220',
+    titulo: 'Carga térmica de adega: modo rápido e conferência',
+    itens: [
+      'Em Consulta › Carga térmica, o Modo rápido pede só as medidas, o uso, os vidros e o sol. O resto aparece marcado como assumido.',
+      'O GPS, ou a cidade, preenche o clima de verão e a altitude. Há modelos prontos, e dá para salvar os seus, ditar os dados ou tirar foto da placa.',
+      'O resultado mostra uma faixa e o que mais pesa nela, para saber o que vale medir melhor.',
+      'Adega com menos de 5,7 m³ não trava mais: o app calcula pelas aberturas da porta.',
+      'Nova Conferência: com o alicate e o manifold, o app mede o tempo ligado do compressor e compara a carga medida com a calculada. As conferências ficam guardadas.',
+      'Relatório em PDF para o cliente, com o que foi informado e o que foi assumido.',
+      'O sol que atravessa o vidro aparece à parte e ainda não entra na carga.',
+    ],
+  },
+  {
     id: '2026-12-31 21:00',
     versao: '0.1.219',
     titulo: 'Cada modo com o visual próprio no aplicativo inteiro',

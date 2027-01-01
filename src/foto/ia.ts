@@ -147,9 +147,10 @@ export async function lerComIa(jpeg: string, fluidoApp: string, ia: Ia): Promise
  */
 const PREVIA_FIXA = 'https://deploy-preview-23--refrigeracao-y7jo.netlify.app/';
 const CAMINHO_DEBATE = '.netlify/functions/debater';
-const enderecosDebate = () => (Capacitor.isNativePlatform()
-  ? [`${PREVIA_FIXA}${CAMINHO_DEBATE}`, `${ENDERECO_ATUALIZACAO}${CAMINHO_DEBATE}`]
-  : [`/${CAMINHO_DEBATE}`]);
+const CAMINHO_ADEGA = '.netlify/functions/ler-adega';
+const enderecos = (caminho: string) => (Capacitor.isNativePlatform()
+  ? [`${PREVIA_FIXA}${caminho}`, `${ENDERECO_ATUALIZACAO}${caminho}`]
+  : [`/${caminho}`]);
 
 export interface RespostaDebate { resposta: string; conferencias: string[]; medir: string | null }
 
@@ -157,7 +158,7 @@ export interface RespostaDebate { resposta: string; conferencias: string[]; medi
 export async function debaterComIa(ia: Ia, contexto: string, mensagens: { papel: 'tecnico' | 'ia'; texto: string }[]): Promise<RespostaDebate> {
   if (!navigator.onLine) throw new ErroIa('Sem internet. O debate com IA precisa de conexão; as conferências do Contestar funcionam sem ela.');
   let ultimoErro = 'Não deu para falar com o site do app. Confira a internet e tente de novo.';
-  for (const url of enderecosDebate()) {
+  for (const url of enderecos(CAMINHO_DEBATE)) {
     const ctrl = new AbortController();
     const limite = setTimeout(() => ctrl.abort(), 90_000);
     let r: Response;
@@ -187,6 +188,51 @@ export async function debaterComIa(ia: Ia, contexto: string, mensagens: { papel:
       conferencias: Array.isArray(j.conferencias) ? j.conferencias.filter((x): x is string => typeof x === 'string') : [],
       medir: typeof j.medir === 'string' ? j.medir : null,
     };
+  }
+  throw new ErroIa(ultimoErro);
+}
+
+// ---------- Foto da placa ou do ambiente da adega ----------
+
+export interface FotoAdega {
+  tipo: 'placa' | 'ambiente';
+  fabricante: string | null; modelo: string | null; fluido: string | null; corrente_A: number | null;
+  parede: 'vidro' | 'alvenaria' | 'painel' | null;
+  porta: 'vidro' | 'opaca' | null;
+  observacao: string | null;
+}
+
+/** Confere a resposta da IA; null se não serve. */
+export function lerFotoAdega(x: unknown): FotoAdega | null {
+  if (typeof x !== 'object' || x === null) return null;
+  const o = x as Record<string, unknown>;
+  if (o.tipo !== 'placa' && o.tipo !== 'ambiente') return null;
+  const t = (k: string) => (typeof o[k] === 'string' && o[k].trim() ? o[k].trim().slice(0, 120) : null);
+  return {
+    tipo: o.tipo, fabricante: t('fabricante'), modelo: t('modelo'), fluido: t('fluido'), observacao: t('observacao'),
+    corrente_A: typeof o.corrente_A === 'number' && o.corrente_A > 0 ? o.corrente_A : null,
+    parede: o.parede === 'vidro' || o.parede === 'alvenaria' || o.parede === 'painel' ? o.parede : null,
+    porta: o.porta === 'vidro' || o.porta === 'opaca' ? o.porta : null,
+  };
+}
+
+export async function lerAdegaComIa(jpeg: string, ia: Ia): Promise<FotoAdega> {
+  if (!navigator.onLine) throw new ErroIa('Sem internet. A foto precisa de conexão; o resto da tela funciona sem ela.');
+  let ultimoErro = 'Não deu para falar com o site do app. Confira a internet e tente de novo.';
+  for (const url of enderecos(CAMINHO_ADEGA)) {
+    const ctrl = new AbortController();
+    const limite = setTimeout(() => ctrl.abort(), 60_000);
+    let r: Response;
+    try {
+      r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App': CHAVE_DO_APP },
+        body: JSON.stringify({ ia, imagem: jpeg.replace(/^data:image\/jpeg;base64,/, '') }), signal: ctrl.signal });
+    } catch { continue; } finally { clearTimeout(limite); }
+    if (r.status === 404) { ultimoErro = 'A leitura da foto da adega ainda não chegou ao site do app. Tente mais tarde.'; continue; }
+    const corpo: unknown = await r.json().catch(() => null);
+    if (!r.ok) throw new ErroIa(corpo && typeof corpo === 'object' && 'erro' in corpo ? String(corpo.erro) : `O site respondeu com erro ${r.status}.`);
+    const lida = lerFotoAdega(corpo);
+    if (!lida) throw new ErroIa('A IA respondeu num formato inesperado.');
+    return lida;
   }
   throw new ErroIa(ultimoErro);
 }
