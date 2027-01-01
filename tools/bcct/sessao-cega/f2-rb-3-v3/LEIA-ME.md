@@ -42,7 +42,9 @@ Ele mostra cada pedido, a chamada que o atendeu e a recusa. Se um pedido não fo
 powershell -ExecutionPolicy Bypass -File .\iniciar.ps1 -Autorizado -Fase 1
 ```
 
-Na primeira vez, o Claude Code pode perguntar o tema das cores e se você confia na pasta: responda que sim. Quando a sessão disser que a fase 1 acabou, digite `/exit`.
+Na primeira vez, o Claude Code pergunta o tema das cores e se você confia na pasta. Atenção: nessa pergunta, a opção marcada é **“No, exit”**. Desça com a seta até **“Yes, I trust this folder”** e aperte Enter. Se sair sem querer, use o comando de retomar, mais abaixo.
+
+Quando a sessão disser que a fase 1 acabou, digite `exit`, **sem barra**, e aperte Enter.
 
 ## Com a autorização · fase 2
 
@@ -50,7 +52,7 @@ Na primeira vez, o Claude Code pode perguntar o tema das cores e se você confia
 powershell -ExecutionPolicy Bypass -File .\iniciar.ps1 -Autorizado -Fase 2
 ```
 
-Confere e registra o critério, libera os dados e abre **a mesma conversa**, pelo identificador. No fim, `/exit`.
+Confere e registra o critério, libera os dados e abre **a mesma conversa**, pelo identificador. No fim, `exit`.
 
 Se a janela fechar antes da hora, ou se a integradora mandar erros para corrigir (salve como `sessao\erros.md`):
 
@@ -62,7 +64,8 @@ powershell -ExecutionPolicy Bypass -File .\iniciar.ps1 -Autorizado -Retomar
 
 - Não fale do diagnóstico do app, das regras dele nem do que outra IA achou.
 - Se perguntar algo da tarefa, responda “decida pela fonte e registre o motivo”.
-- Para sair, só `/exit`. **Não use `/clear`**, que cria outra conversa, **nem peça para encerrar a conversa**: ela trava e não pode ser retomada.
+- Para sair, digite `exit` ou aperte Ctrl+C duas vezes. Os comandos com barra, como `/exit`, estão desligados nesta sessão.
+- **Não peça para encerrar a conversa**: a sessão tem uma ferramenta para isso que não pode ser desligada, e a conversa encerrada não volta.
 - Deixe uma janela só. Duas abertas na mesma conversa misturam o registro.
 
 ## Devolver

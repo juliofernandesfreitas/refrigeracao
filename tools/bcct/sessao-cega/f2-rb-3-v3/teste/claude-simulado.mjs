@@ -22,12 +22,15 @@ if (!a.includes('-p')) {
   const conversa = join(pasta, `${id}.jsonl`);
   if (opcao('--session-id') && existsSync(conversa)) { console.error('Error: Session ID is already in use.'); process.exit(1); }
   if (opcao('--resume') && !existsSync(conversa)) { console.error('No conversation found with session ID'); process.exit(1); }
+  if (modo === 'nao-confia') process.exit(1); // “No, exit” na pergunta sobre a pasta: nenhuma conversa é criada
   const linha = (o) => appendFileSync(conversa, `${JSON.stringify({ sessionId: id, ...o })}\n`);
   const uso = (name, input = {}) => linha({ type: 'assistant', message: { content: [{ type: 'tool_use', id: `t${Date.now()}`, name, input }] } });
   linha({ type: 'user', message: { content: a[0] } });
   uso('Read', { file_path: join(process.cwd(), 'TAREFA-1.md') });
   appendFileSync(join(config, 'aberturas-do-teste.jsonl'), `${JSON.stringify({ args: a, lacre: existsSync('TAREFA-2.md'), ambiente: Object.keys(process.env).filter((k) => /^(CLAUDE|ANTHROPIC|NODE_OPTIONS)/.test(k)) })}\n`);
-  if (modo === 'encerra') uso('EndConversation');
+  if (modo === 'encerra' || modo === 'quase-encerra') uso('EndConversation');
+  if (modo === 'encerra') linha({ type: 'ended-by-model' });
+  if (modo === 'linha-grande') linha({ type: 'user', message: { content: 'x'.repeat(3e6) } });
   if (modo === 'usa-bash') uso('Bash', { command: 'dir' });
   if (modo === 'tenta-fora') uso('Read', { file_path: resolve(process.cwd(), '..', 'x.txt') });
   if (modo === 'outra-conversa') writeFileSync(join(pasta, '11111111-1111-4111-8111-111111111111.jsonl'), '{}\n');

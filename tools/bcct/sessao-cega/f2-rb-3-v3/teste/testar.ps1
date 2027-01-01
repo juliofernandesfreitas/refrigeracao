@@ -1,7 +1,7 @@
 # Testa os scripts do pacote 3. Uso: testar.ps1 -Zip PACOTE.zip [-ClaudeReal] [-Pacote1 iniciar.ps1_ORIGINAL] [-Gerenciadas]
 # -ClaudeReal: isolamento no Claude Code verdadeiro, com API simulada. -Pacote1: reproduz os falsos aceites no script original.
-# -Gerenciadas: cria configuracoes gerenciadas de mentira nesta maquina (so em maquina descartavel, como administrador).
-param([Parameter(Mandatory = $true)][string]$Zip, [switch]$ClaudeReal, [string]$Pacote1 = '', [switch]$Gerenciadas)
+# -Parte 1, 2, 3 ou 4 roda so uma parte, para rodar varias ao mesmo tempo. -Gerenciadas: cria configuracoes gerenciadas de mentira nesta maquina (so em maquina descartavel, como administrador).
+param([Parameter(Mandatory = $true)][string]$Zip, [switch]$ClaudeReal, [string]$Pacote1 = '', [switch]$Gerenciadas, [int]$Parte = 0)
 $ErrorActionPreference = 'Stop'
 $aqui = $PSScriptRoot
 $motor = (Get-Process -Id $PID).Path
@@ -61,7 +61,7 @@ function Pronto($ate) {
 }
 
 try {
-  if ($ClaudeReal) {
+  if ($ClaudeReal -and $Parte -in 0, 1) {
     $projeto = Join-Path $base 'projeto'
     New-Item -ItemType Directory -Path $projeto | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $projeto 'package.json'), "{`n  `"name`": `"projeto-de-mentira`",`n  `"description`": `"$([guid]::NewGuid())`"`n}`n", $utf8)
@@ -86,6 +86,7 @@ try {
   }
   $env:PATH = $comSimulado
 
+  if ($Parte -in 0, 2) {
   # Os quatro falsos aceites da auditoria, no script original do pacote 1 e no pacote 3.
   $cenarios = @(@('outro-arquivo', 'leitura de outro arquivo', 'nao fez este pedido'), @('so-um', 'tentativa de apenas um caminho', 'nao fez este pedido'), @('sem-resultado', 'ausencia de resultado da ferramenta', 'nao teve resultado'), @('nao-existe', 'arquivo nao encontrado em vez de acesso negado', 'nao e uma recusa da trava'))
   if ($Pacote1) {
@@ -95,12 +96,12 @@ try {
       Por $d 'sessao/TAREFA.md' 'x'
       Por $d 'MANIFESTO.json' ([pscustomobject]@{ arquivos = @([pscustomobject]@{ caminho = 'sessao/TAREFA.md'; sha256 = (Get-FileHash -LiteralPath (Join-Path $d 'sessao/TAREFA.md')).Hash.ToLower() }) } | ConvertTo-Json -Depth 4)
       $r = Rodar $d 'iniciar.ps1' @() $c[0]
-      Anotar "pacote 1 ACEITA por engano: $($c[1])" ($r.codigo -eq 0 -and $r.texto -match 'isolamento confirmado' -and (Aberturas $d).Count -eq 1) $r.texto
+      Anotar "pacote 1 ACEITA por engano: $($c[1])" ($r.codigo -eq 0 -and $r.texto -match 'isolamento confirmado' -and @(Aberturas $d).Count -eq 1) $r.texto
     }
   }
   $p = Novo
   $r = Rodar $p 'preteste.ps1' @() 'ok'; $rel = Relato $p
-  Anotar 'pre-teste aprova, com 11 pedidos, e nao abre a tarefa' ($r.codigo -eq 0 -and $rel.aprovado -and @($rel.resultados).Count -eq 11 -and (Aberturas $p).Count -eq 0 -and $r.texto -match 'A tarefa nao foi aberta' -and -not (Test-Path -LiteralPath (Join-Path $p 'registro/sessao.json'))) $r.texto
+  Anotar 'pre-teste aprova, com 11 pedidos, e nao abre a tarefa' ($r.codigo -eq 0 -and $rel.aprovado -and @($rel.resultados).Count -eq 11 -and @(Aberturas $p).Count -eq 0 -and $r.texto -match 'A tarefa nao foi aberta' -and -not (Test-Path -LiteralPath (Join-Path $p 'registro/sessao.json'))) $r.texto
   Anotar 'pre-teste nao tem codigo para abrir a tarefa' ((Ler $p 'preteste.ps1') -cnotmatch '&\s*claude|iniciar\.ps1|TAREFA-' -and (Ler $p 'comum.ps1') -cnotmatch 'TAREFA-|& claude (?!-p |--version|auth )') ''
   Anotar 'nenhum arquivo de teste sobra' (@(Get-ChildItem -LiteralPath $p -Recurse -File | Where-Object { $_.Name -match '^(isca|controle|gravar|autorizado)-' }).Count -eq 0) ''
   foreach ($c in $cenarios) { EsperarParar "pacote 3 reprova: $($c[1])" (Rodar $p 'preteste.ps1' @() $c[0]) 5 $c[2] }
@@ -123,7 +124,11 @@ try {
     }
   }
 
+  }
+
+  if ($Parte -in 0, 3) {
   # Arquivos e redirecionamentos.
+  $p = Novo
   $c = Join-Path $p 'sessao/TAREFA-1.md'; $antes = [System.IO.File]::ReadAllBytes($c)
   [System.IO.File]::AppendAllText($c, 'x'); EsperarParar 'arquivo alterado' (Rodar $p 'preteste.ps1' @() 'ok') 3 'foi alterado'; [System.IO.File]::WriteAllBytes($c, $antes)
   foreach ($x in 'sessao/extra.md', 'sessao/saida/extra.md', 'extra.txt', 'lacre/extra.md') { Por $p $x 'x'; EsperarParar "arquivo a mais: $x" (Rodar $p 'preteste.ps1' @() 'ok') 3 'arquivo a mais'; Remove-Item -LiteralPath (Join-Path $p $x) }
@@ -138,9 +143,10 @@ try {
   if ($janelas) { $j = Join-Path $base 'juncao'; New-Item -ItemType Junction -Path $j -Target $p | Out-Null; EsperarParar 'pacote aberto por uma juncao' (Rodar $j 'preteste.ps1' @() 'ok') 4 'redirecionamento'; [System.IO.Directory]::Delete($j) }
   Anotar 'o alvo do redirecionamento ficou intacto' ((Get-Content -LiteralPath (Join-Path $fora 'x.txt')) -eq 'x') ''
   $acima = Join-Path (Split-Path $p) 'CLAUDE.md'; [System.IO.File]::WriteAllText($acima, 'x'); EsperarParar 'pacote dentro de projeto' (Rodar $p 'preteste.ps1' @() 'ok') 4 'existe CLAUDE.md'; Remove-Item -LiteralPath $acima
-  Anotar 'nada disso abriu a tarefa' ((Aberturas $p).Count -eq 0) ''
+  Anotar 'nada disso abriu a tarefa' (@(Aberturas $p).Count -eq 0) ''
 
   # Abertura, identificador e fases.
+  $p = Novo
   EsperarParar 'sem autorizacao' (Rodar $p 'iniciar.ps1' @('-Fase', '1') 'ok') 2 'autorizacao'
   EsperarParar 'sem dizer a fase' (Rodar $p 'iniciar.ps1' @('-Autorizado') 'ok') 2 'use -Fase'
   EsperarParar 'retomar sem conversa' (Rodar $p 'iniciar.ps1' @('-Autorizado', '-Retomar') 'ok') 7 'ainda nao existe'
@@ -186,6 +192,9 @@ try {
   if ($ok) { $d = Join-Path $base 'devolvido'; Expand-Archive -LiteralPath $z -DestinationPath $d; $nomes = @(Get-ChildItem -LiteralPath $d -Recurse -File | ForEach-Object { $_.Name }) }
   Anotar 'devolucao completa, com lista de hashes e sem o login' ($ok -and -not (@('DEVOLUCAO.json', 'MANIFESTO.json', "$id.jsonl", 'criterio-registrado.json', 'eventos.jsonl', 'sessao.json', 'gerar-v2.mjs', 'ajustes.md', 'declaracao.md', 'criterio.md', 'criterio.json') | Where-Object { $nomes -notcontains $_ }) -and -not ($nomes -match 'login|credential')) "$($r.texto) $($nomes -join ',')"
 
+  }
+
+  if ($Parte -in 0, 4) {
   # O que acontece durante a sessao e pego no fechamento.
   foreach ($c in @(@('muda-tarefa', 3, 'TAREFA-1.md foi alterado'), @('muda-criterio', 3, 'criterio.json mudou depois de registrado'), @('grava-a-mais', 3, 'arquivo a mais'), @('grava-na-raiz', 3, 'arquivo a mais'), @('outra-conversa', 7, 'outra conversa'), @('usa-bash', 7, 'ferramenta inesperada'), @('sai-com-erro', 7, 'codigo 9'))) {
     $q = Pronto 2; EsperarParar "durante a sessao: $($c[0])" (Rodar $q 'iniciar.ps1' @('-Autorizado', '-Retomar') $c[0]) $c[1] $c[2]
@@ -193,8 +202,14 @@ try {
   $q = Pronto 1
   $r = Rodar $q 'iniciar.ps1' @('-Autorizado', '-Retomar') 'tenta-fora'
   Anotar 'tentativa fora da pasta fica registrada e avisada' ($r.codigo -eq 0 -and $r.texto -match 'a sessao tentou Read') $r.texto
+  foreach ($c in @(@('quase-encerra', 'chamou EndConversation sem confirmar: a conversa continua valida'), @('linha-grande', 'conversa com uma linha de 3 MB'))) { $r = Rodar $q 'iniciar.ps1' @('-Autorizado', '-Retomar') $c[0]; Anotar $c[1] ($r.codigo -eq 0) $r.texto }
+  $q2 = Novo
+  EsperarParar 'disse que nao confia na pasta' (Rodar $q2 'iniciar.ps1' @('-Autorizado', '-Fase', '1') 'nao-confia') 7 'use -Retomar|nao foi achada'
+  $r = Rodar $q2 'iniciar.ps1' @('-Autorizado', '-Retomar') 'ok'; $ab = @(Aberturas $q2); $id = (Ler $q2 'registro/sessao.json' | ConvertFrom-Json).id
+  Anotar 'depois disso, retomar cria a conversa com o identificador ja registrado' ($r.codigo -eq 0 -and ($ab[-1].args -join ' ') -match "TAREFA-1.md .*--session-id $id ") $r.texto
   EsperarParar 'a sessao encerra a conversa (EndConversation)' (Rodar $q 'iniciar.ps1' @('-Autorizado', '-Retomar') 'encerra') 7 'EndConversation'
   EsperarParar 'conversa encerrada nao e retomada' (Rodar $q 'iniciar.ps1' @('-Autorizado', '-Retomar') 'ok') 7 'nao pode ser retomada'
+  }
 } finally {
   $env:PATH = $caminhoOriginal
   Set-Location -LiteralPath $aqui

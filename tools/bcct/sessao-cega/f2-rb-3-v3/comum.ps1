@@ -339,15 +339,17 @@ function ExaminarConversa($id) {
   if ($minha.Count -ne 1) { $ruins += "a conversa $id nao foi achada uma unica vez" }
   else {
     foreach ($l in [System.IO.File]::ReadAllLines($minha[0].FullName, $utf8)) {
-      if (-not $l.Trim()) { continue }
+      # Ha linhas enormes, e o 5.1 nao le JSON de mais de 2 MB. So as do assistente sao abertas; aspas dentro de texto vem com barra.
+      foreach ($m in [regex]::Matches($l, '(?<!\\)"sessionId":"([^"]+)"')) { if ($m.Groups[1].Value -ne $id) { $ruins += "linha de outra conversa: $($m.Groups[1].Value)" } }
+      if ($l -match '(?<!\\)"type":"ended-by-model"') { $encerrada = $true }
+      if ($l -notmatch '(?<!\\)"type":"assistant"' -or $l -match '^\{"type":"api-request') { continue }
       try { $o = $l | ConvertFrom-Json } catch { $ruins += 'linha ilegivel na conversa'; continue }
-      if ($o.sessionId -and $o.sessionId -ne $id) { $ruins += "linha de outra conversa: $($o.sessionId)" }
       if ($o.type -ne 'assistant') { continue }
       foreach ($b in @($o.message.content)) {
         if ($b.type -ne 'tool_use') { continue }
         $ferramentas[$b.name] = 1 + [int]$ferramentas[$b.name]
-        if ($b.name -eq 'EndConversation') { $encerrada = $true }
-        elseif ($b.name -notin 'Read', 'Write', 'Edit') { $ruins += "ferramenta inesperada na conversa: $($b.name)" }
+        # EndConversation nao pode ser desligada. So encerra quem confirma: ai aparece a linha ended-by-model.
+        if ($b.name -notin 'Read', 'Write', 'Edit', 'EndConversation') { $ruins += "ferramenta inesperada na conversa: $($b.name)" }
         elseif ($b.input.file_path) { $c = Completo "$($b.input.file_path)"; if (-not $c.StartsWith($sessao + [System.IO.Path]::DirectorySeparatorChar)) { $fora += "$($b.name) $c" } }
       }
     }

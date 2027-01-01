@@ -59,7 +59,7 @@ else { $frase = "Leia TAREFA-$vez.md inteiro e execute a fase $vez." }
 if ($temConversa) { $qual = @('--resume', $id) } else { $qual = @('--session-id', $id) }
 
 Write-Host "conversa $id | fase $vez"
-Write-Host 'Para sair, digite /exit. Nao use /clear nem peca para encerrar a conversa.'
+Write-Host 'Para sair, digite exit, sem barra, e Enter. Nunca peca para encerrar a conversa.'
 Anotar 'abertura' ([pscustomobject]@{ sessao = $id; fase = $vez; modo = $qual[0]; gravacao = $permitidas })
 $codigo = -1
 try {
@@ -80,7 +80,7 @@ try {
 if ($ruins.Count) { Parar 3 ('a pasta mudou durante a sessao: ' + ($ruins -join '; ')) }
 if ($x.encerrada_pela_sessao) { Parar 7 'a propria sessao encerrou a conversa (EndConversation). Avise a Coordenacao' }
 if ($x.problemas.Count) { Parar 7 ($x.problemas -join '; ') }
-if ($codigo -ne 0) { Parar 7 "o Claude Code saiu com o codigo $codigo. A conversa $id continua guardada: use -Retomar" }
+if ($codigo -ne 0) { Parar 7 "o Claude Code saiu com o codigo $codigo. Para voltar a conversa $id, use -Retomar" }
 foreach ($t in $x.tentativas_fora_da_pasta) { Write-Host "    aviso: a sessao tentou $t" -ForegroundColor Yellow }
 Write-Host "sessao fechada e conferida | conversa $id | ferramentas usadas: $($x.ferramentas -join ', ')" -ForegroundColor Green
 exit 0
