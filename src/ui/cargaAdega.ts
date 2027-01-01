@@ -6,8 +6,9 @@ import type { ProjetoAdega, LadoAdega, TipoConstrucao, SuperficieAdega } from '.
 import type { UsoAdega } from '../core/adega/microclima';
 import { MICROCLIMA_ADEGA } from '../core/adega/microclima';
 import type { FormatoGarrafa } from '../core/adega/garrafas';
-import type { AtividadeAdega, CorSuperficie, MaterialId, Orientacao, ProtecaoPorta, TipoVidro, UsoCamara } from '../core/cargaTermica';
-import { lerNumero } from './campos';
+import { TROCAS_AR, estadoAr, type AtividadeAdega, type CorSuperficie, type MaterialId, type Orientacao, type ProtecaoPorta, type TipoVidro, type UsoCamara } from '../core/cargaTermica';
+import type { Cidade } from '../core/adega/clima';
+import { fmt, lerNumero } from './campos';
 
 export const CHAVE_CARGA_ADEGA = 'refrigeracao.cargaAdega.v1';
 
@@ -26,17 +27,33 @@ export interface SuperficieForm {
   /** '' = calculada pelas medidas. */
   area: string;
   vidroM2: string;
+  /** A parede inteira é de vidro: a área acompanha as medidas. */
+  vidroTodo: boolean;
   vidro: TipoVidro;
+  /** Fator solar do fabricante; '' = valor de referência. */
+  fatorSolar: string;
 }
 
 export interface FormAdega {
+  modo: 'rapido' | 'completo';
+  /** Campos que o técnico preencheu ou confirmou ("c", "portas.passagens", "sup.frente.vidro"). O resto é assumido. */
+  informados: string[];
+  /** De onde vieram a rua, a altitude e a latitude: "Curitiba" ou "Curitiba, a 12 km (GPS)". */
+  local: string;
+  /** '' = a altitude de Mais › Equipamento e local. */
+  altitude: string;
+  latitude: string;
+  /** O ar-condicionado da sala fica ligado o dia todo? '' = ainda não respondeu. */
+  arSala: '' | 'ligado' | 'desligado';
+  /** Nome do cliente ou do local, para a conferência e o relatório. */
+  nome: string;
   uso: UsoAdega;
   ti: string; ur: string;
   c: string; l: string; a: string;
   salaT: string; salaUr: string;
   ruaT: string; ruaUr: string;
   superficies: SuperficieForm[];
-  metodo: 'trocas' | 'portas';
+  metodo: 'auto' | 'trocas' | 'portas';
   usoPorta: UsoCamara;
   nManual: string;
   portas: { qtd: string; largura: string; altura: string; passagens: string; tempo: string; minutos: string; protecao: ProtecaoPorta };
@@ -56,16 +73,17 @@ export const NOMES_SUPERFICIE: Record<IdSuperficie, string> = {
 
 const sup = (id: IdSuperficie, extra: Partial<SuperficieForm> = {}): SuperficieForm => ({
   id, lado: 'sala', orientacao: 'N', cor: 'clara', tOutro: '', construcao: 'painel', isolante: 'PUR', espessura: '75',
-  uManual: '', area: '', vidroM2: '', vidro: 'lowe_argonio', ...extra,
+  uManual: '', area: '', vidroM2: '', vidroTodo: false, vidro: 'lowe_argonio', fatorSolar: '', ...extra,
 });
 
 export const FORM_PADRAO: FormAdega = {
+  modo: 'rapido', informados: [], local: '', altitude: '', latitude: '', arSala: '', nome: '',
   uso: 'guarda', ti: '', ur: '',
   c: '', l: '', a: '',
   salaT: '25', salaUr: '60',
   ruaT: '32', ruaUr: '50',
   superficies: [sup('frente'), sup('fundo'), sup('esquerda'), sup('direita'), sup('teto'), sup('piso', { lado: 'solo', construcao: 'laje', isolante: 'XPS', espessura: '50' })],
-  metodo: 'trocas', usoPorta: 'normal', nManual: '',
+  metodo: 'auto', usoPorta: 'normal', nManual: '',
   portas: { qtd: '1', largura: '0,8', altura: '2,1', passagens: '20', tempo: '15', minutos: '0', protecao: 'nenhuma' },
   repDia: '0', formato: '750_padrao', tEnt: '', pullDown: '24', estoque: '',
   pessoasN: '1', pessoasH: '0,5', atividade: 'em_pe',
@@ -85,7 +103,12 @@ export function lerFormAdega(txt: string | null): FormAdega {
     const sups = Array.isArray(o.superficies) && o.superficies.length === 6
       ? o.superficies.map((s, i) => ({ ...FORM_PADRAO.superficies[i], ...s, id: FORM_PADRAO.superficies[i].id }))
       : FORM_PADRAO.superficies;
-    return { ...FORM_PADRAO, ...o, portas: { ...FORM_PADRAO.portas, ...(o.portas ?? {}) }, superficies: sups };
+const f: FormAdega = { ...FORM_PADRAO, ...o, portas: { ...FORM_PADRAO.portas, ...(o.portas ?? {}) }, superficies: sups };
+    if (Array.isArray(o.informados)) return f;
+    // Gravado por versão anterior: o que difere do padrão foi o técnico que preencheu.
+    if (f.metodo === 'trocas' && !f.nManual) f.metodo = 'auto';
+    const informados = camposMudados(FORM_PADRAO, f);
+    return { ...f, informados, modo: informados.length ? 'completo' : 'rapido' };
   } catch {
     return FORM_PADRAO;
   }
@@ -106,14 +129,23 @@ export function condicaoInterna(f: FormAdega): { t: number; ur: number } {
   return { t: n(f.ti, m.tPadrao), ur: n(f.ur, m.urPadrao) };
 }
 
+/** Como o ar da porta é calculado. Automático: por aberturas se o técnico informou quantas, ou abaixo da tabela de volume. */
+export function metodoDoAr(f: FormAdega): 'trocas' | 'portas' {
+  if (f.metodo !== 'auto') return f.metodo;
+  const v = n(f.c) * n(f.l) * n(f.a);
+  return f.informados.includes('portas.passagens') || v < TROCAS_AR[0].v ? 'portas' : 'trocas';
+}
+
 export function paraProjeto(f: FormAdega, altitudeM: number): ProjetoAdega {
   const { t, ur } = condicaoInterna(f);
   const c = n(f.c), l = n(f.l), a = n(f.a);
+  const areaDe = (s: SuperficieForm) => n(s.area, areaAutomatica(s.id, c, l, a));
   const superficies: SuperficieAdega[] = f.superficies.map((s) => ({
     id: s.id, nome: NOMES_SUPERFICIE[s.id], elemento: s.id === 'teto' ? 'teto' : s.id === 'piso' ? 'piso' : 'parede',
-    areaM2: n(s.area, areaAutomatica(s.id, c, l, a)), lado: s.lado, orientacao: s.orientacao, cor: s.cor,
+    areaM2: areaDe(s), lado: s.lado, orientacao: s.orientacao, cor: s.cor,
     tOutroC: n(s.tOutro), construcao: s.construcao, isolante: s.isolante, espessuraMm: n(s.espessura),
-    uManual: n(s.uManual), vidroM2: n(s.vidroM2, 0), vidro: s.vidro,
+    uManual: n(s.uManual), vidroM2: s.vidroTodo && s.id !== 'piso' ? areaDe(s) : n(s.vidroM2, 0), vidro: s.vidro,
+    ...(lerNumero(s.fatorSolar) !== undefined ? { fatorSolar: lerNumero(s.fatorSolar) } : {}),
   }));
   const p = f.portas;
   const qtd = Math.max(0, Math.round(n(p.qtd, 1)));
@@ -125,12 +157,12 @@ export function paraProjeto(f: FormAdega, altitudeM: number): ProjetoAdega {
   const wElet = lerNumero(f.wElet);
   const nManual = lerNumero(f.nManual);
   return {
-    uso: f.uso, ti_C: t, ur_pct: ur, altitudeM,
+    uso: f.uso, ti_C: t, ur_pct: ur, altitudeM: n(f.altitude, altitudeM), ...(lerNumero(f.latitude) !== undefined ? { latitude: lerNumero(f.latitude) } : {}),
     dim: { c, l, a },
     sala: { tC: salaT, urPct: n(f.salaUr) },
     rua: { tC: n(f.ruaT), urPct: n(f.ruaUr) },
     superficies,
-    infiltracao: f.metodo === 'trocas'
+    infiltracao: metodoDoAr(f) === 'trocas'
       ? { metodo: 'trocas', uso: f.usoPorta, ...(nManual !== undefined ? { nManual } : {}) }
       : { metodo: 'portas', portas },
     garrafas: { reposicaoDia: Math.round(n(f.repDia, 0)), formato: f.formato, tEnt_C: n(f.tEnt, salaT), pullDown_h: n(f.pullDown, 24), estoque: n(f.estoque, 0) },
@@ -146,4 +178,51 @@ export function paraProjeto(f: FormAdega, altitudeM: number): ProjetoAdega {
       ...(wElet !== undefined ? { wElet_kW: wElet / 1000 } : {}),
     },
   };
+}
+
+// ------------------------------------------------------------------ Informado × assumido
+
+const SEM_MARCA = new Set(['modo', 'informados', 'superficies', 'portas', 'local', 'nome']);
+
+/** Campos com valor diferente entre os dois formulários. */
+export function camposMudados(a: FormAdega, b: FormAdega): string[] {
+  const r: string[] = [];
+  const comparar = (x: object, y: object, prefixo: string, fora?: Set<string>) => {
+    for (const k of Object.keys(y)) if (!fora?.has(k) && (x as Record<string, unknown>)[k] !== (y as Record<string, unknown>)[k]) r.push(prefixo + k);
+  };
+  comparar(a, b, '', SEM_MARCA);
+  comparar(a.portas, b.portas, 'portas.');
+  b.superficies.forEach((s, i) => comparar(a.superficies[i], s, `sup.${s.id}.`));
+  return r;
+}
+
+/** Junta a mudança feita pelo técnico e marca os campos que mudaram como informados. */
+export function informar(f: FormAdega, m: Partial<FormAdega>, confirmar: string[] = []): FormAdega {
+  const novo = { ...f, ...m };
+  return { ...novo, informados: [...new Set([...f.informados, ...camposMudados(f, novo), ...confirmar])] };
+}
+
+export const foiInformado = (f: FormAdega, campo: string) => f.informados.includes(campo);
+
+// ------------------------------------------------------------------ Local e sala
+
+/** Sem ar-condicionado o dia todo, a sugestão é a sala na condição da rua, até o técnico confirmar ou medir. */
+function acertarSala(f: FormAdega): FormAdega {
+  if (f.arSala !== 'desligado') return f;
+  return { ...f, ...(foiInformado(f, 'salaT') ? {} : { salaT: f.ruaT }), ...(foiInformado(f, 'salaUr') ? {} : { salaUr: f.ruaUr }) };
+}
+
+export function responderArSala(f: FormAdega, arSala: 'ligado' | 'desligado'): FormAdega {
+  const g = { ...f, arSala, informados: [...new Set([...f.informados.filter((x) => x !== 'salaT' && x !== 'salaUr'), 'arSala'])] };
+  return arSala === 'ligado' ? { ...g, salaT: FORM_PADRAO.salaT, salaUr: FORM_PADRAO.salaUr } : acertarSala(g);
+}
+
+export function aplicarCidade(f: FormAdega, cid: Cidade, gps?: { lat: number; altitudeM: number | null; km: number }): FormAdega {
+  const e = estadoAr({ tbsC: cid.tbs, umidade: { tipo: 'TBU', tbuC: cid.tbu }, altitudeM: cid.alt });
+  return acertarSala({
+    ...f, ruaT: fmt(cid.tbs, 1), ruaUr: fmt(e.urPct, 0),
+    altitude: fmt(gps?.altitudeM ?? cid.alt, 0), latitude: fmt(gps?.lat ?? cid.lat, 2),
+    local: gps ? `${cid.nome}, a ${fmt(gps.km, 0)} km (GPS)` : cid.nome,
+    informados: f.informados.filter((x) => !['ruaT', 'ruaUr', 'altitude', 'latitude'].includes(x)),
+  });
 }

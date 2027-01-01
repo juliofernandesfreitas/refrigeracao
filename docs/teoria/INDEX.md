@@ -14,6 +14,7 @@ Situação em 2026-12-06. Quando um PR for mesclado, atualize a coluna "Onde est
 | 4 | Carga térmica: clima, envoltória, piso e infiltração | F-002 (no PR) | **F-006** | [PR #37](https://github.com/juliofernandesfreitas/refrigeracao/pull/37) | `carga-termica/01-clima-envoltoria-infiltracao.md` | Analisada |
 | 5 | Carga térmica: produto, respiração, cargas internas, degelo e fechamento | [F-002](fichas/F-002-carga-termica-camara.md) | **F-002** (fica) | `main` ([PR #42](https://github.com/juliofernandesfreitas/refrigeracao/pull/42), mesclado) | Na ficha + [regras-em-uso.md](regras-em-uso.md), seção 11 | **Aplicada** (domínio, sem tela) |
 | 6 | Adegas, seleção de equipamentos, condensação em vidros e normas | [F-007](fichas/F-007-adegas-selecao-equipamentos-normas.md) | **F-007** | este PR | [carga-termica/03-adegas-selecao-equipamentos.md](carga-termica/03-adegas-selecao-equipamentos.md) | Analisada |
+| — | Sol pelo vidro | — | — | este PR | [carga-termica/04-sol-pelo-vidro.md](carga-termica/04-sol-pelo-vidro.md) | Aplicada |
 
 Antes dos blocos já existia a [F-001](fichas/F-001-expansao-vet-orificio.md) (dispositivos de expansão), aplicada.
 

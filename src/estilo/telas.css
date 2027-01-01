@@ -435,6 +435,27 @@ details.captura summary { cursor: pointer; min-height: var(--toque); display: fl
 .carga-memoria-bloco ul { padding-left: 18px; font-size: var(--fs-legenda); line-height: 1.45; overflow-wrap: anywhere; }
 .carga-premissa .nota + .nota { margin-top: var(--e1); }
 .carga-partes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--e3) 0; }
+.carga-partes .chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.adega-modo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--e3); }
+.adega-modo .chip { justify-content: center; }
+.adega-rapido { display: contents; }
+.adega-rapido :is(.chips, .selecao, .lado-campos) + :is(.selecao, .lado-campos, .nota, .adega-botoes, .carga-linha-chave) { margin-top: var(--e3); }
+.adega-pergunta { font-weight: var(--fw-medio); margin: var(--e3) 0 var(--e2); }
+.adega-botoes { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e3); }
+.adega-botoes .botao { flex: 1 1 130px; }
+.adega-proposta { margin-top: var(--e3); padding: var(--e3); border: 1.5px solid var(--cor-borda-campo); border-radius: 14px; overflow-wrap: anywhere; }
+.adega-premissas, .adega-pesos { list-style: none; margin: 0; padding: 0; }
+.adega-premissas li { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0; border-bottom: 1px solid var(--cor-divisoria); font-size: var(--fs-legenda); line-height: 1.4; }
+.adega-premissas strong, .adega-pesos strong, .adega-pesos small { display: block; }
+.adega-origem { flex: none; font-style: normal; font-weight: var(--fw-forte); color: var(--cor-atencao); }
+.adega-origem-informado { color: var(--cor-ok-forte); }
+.adega-origem-local { color: var(--cor-baixa); }
+.adega-pesos li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px var(--e3); padding: var(--e2) 0; font-size: var(--fs-legenda); }
+.adega-pesos small { color: var(--cor-tinta-suave); }
+.adega-pesos i { display: block; grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--cor-baixa); }
+.adega-ciclos { margin-bottom: var(--e2); }
+.cartao .adega-ciclos small { color: var(--cor-tinta-suave); }
+.adega-instrumento { display: block; font-weight: var(--fw-normal, 400); color: var(--cor-tinta-suave); overflow-wrap: anywhere; }
 .carga-partes .chip { min-height: var(--toque); justify-content: center; }
 
 /* Contestar as hipóteses do Diagnóstico (src/ui/Contestar.tsx) */

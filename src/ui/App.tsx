@@ -339,17 +339,20 @@ export function App() {
 
   // Com o teclado aberto, a barra de resultado e a navegação saem da frente do campo.
   useEffect(() => {
+    let volta: ReturnType<typeof setTimeout> | undefined;
     const entra = (e: FocusEvent) => {
       const campo = e.target as HTMLElement;
       if (!campo.matches?.('input[type="text"]')) return;
+      clearTimeout(volta);
       document.body.classList.add('digitando');
       // O topo encolhe e o teclado sobe: depois que a tela se ajusta, traz o campo para o meio da área visível.
       for (const atraso of [120, 400]) setTimeout(() => { if (document.activeElement === campo) campo.scrollIntoView({ block: 'center', behavior: 'auto' }); }, atraso);
     };
-    const sai = () => document.body.classList.remove('digitando');
+    // Espera o toque acabar: se o topo crescesse na hora, o botão sairia de baixo do dedo e o toque se perderia.
+    const sai = () => { clearTimeout(volta); volta = setTimeout(() => document.body.classList.remove('digitando'), 200); };
     document.addEventListener('focusin', entra);
     document.addEventListener('focusout', sai);
-    return () => { document.removeEventListener('focusin', entra); document.removeEventListener('focusout', sai); };
+    return () => { clearTimeout(volta); document.removeEventListener('focusin', entra); document.removeEventListener('focusout', sai); };
   }, []);
 
   // O estilo vai para o <html>: a bolha precisa de uma barra mais alta e o conteúdo sobe junto.
