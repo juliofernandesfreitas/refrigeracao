@@ -2,6 +2,7 @@ import { comCaminho } from './caminhos';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { Folha } from './comp/Folha';
 import { Icone } from './comp/Icone';
+import { TemperaturaInterna } from './relatorio/TemperaturaInterna';
 import { dataHora, type Atendimento } from './atendimentos';
 import { etiquetaEquipamento, nomeEquipamento, ordenarEquipamentos, type Cadastro, type Equipamento, type NovoEquipamento } from './cadastro';
 
@@ -46,6 +47,9 @@ export function AvisoAparelho({ cadastro, equipamento, aoTirar }: { cadastro: Ca
 export interface DadosSalvar {
   local: string;
   obs: string;
+  servicos: string;
+  pecas: string;
+  recomendacoes: string;
   novo: boolean;
   /** Aparelho já cadastrado; null = sem aparelho. */
   equipamentoId: string | null;
@@ -62,23 +66,33 @@ interface FolhaProps {
   equipamentoId: string | undefined;
   /** Fluido e tipo de sistema do Diagnóstico de agora: entram sozinhos no aparelho novo. */
   padrao: { fluido: string; perfil: string; resumo: string };
+  /** Quantas gravações dos instrumentos entram nesta visita. */
+  gravacoes: number;
   /** `novo` = salvar como outro atendimento, mesmo continuando um salvo. */
   aoSalvar: (dados: DadosSalvar) => void;
 }
 
 const NOVO = '__novo';
 const VAZIO = { cliente: '', local: '', marca: '', modelo: '', serie: '' };
+const SEM_TEXTO = { servicos: '', pecas: '', recomendacoes: '' };
+const TEXTOS = [
+  ['servicos', 'Serviços executados', 'Um por linha'],
+  ['pecas', 'Peças trocadas', 'Uma por linha'],
+  ['recomendacoes', 'Recomendações', 'O que o cliente deve fazer ou o que falta'],
+] as const;
 
 /** Folha de salvar: escolhe o aparelho (ou cadastra na hora), com observação opcional. */
-export function FolhaSalvar({ aberta, aoFechar, atual, cadastro, equipamentoId, padrao, aoSalvar }: FolhaProps) {
+export function FolhaSalvar({ aberta, aoFechar, atual, cadastro, equipamentoId, padrao, gravacoes, aoSalvar }: FolhaProps) {
   const [local, setLocal] = useState('');
   const [obs, setObs] = useState('');
+  const [textos, setTextos] = useState(SEM_TEXTO);
   const [escolha, setEscolha] = useState('');
   const [novo, setNovo] = useState(VAZIO);
   useLayoutEffect(() => {
     if (!aberta) return;
     setLocal(atual?.local ?? '');
     setObs(atual?.obs ?? '');
+    setTextos({ servicos: atual?.servicos ?? '', pecas: atual?.pecas ?? '', recomendacoes: atual?.recomendacoes ?? '' });
     const id = equipamentoId ?? atual?.equipamentoId;
     setEscolha(id && cadastro.equipamentos.some((e) => e.id === id) ? id : '');
     setNovo(VAZIO);
@@ -90,6 +104,7 @@ export function FolhaSalvar({ aberta, aoFechar, atual, cadastro, equipamentoId, 
   const mudar = (k: keyof typeof VAZIO) => (e: Event) => setNovo((n) => ({ ...n, [k]: (e.currentTarget as HTMLInputElement).value }));
   const salvar = (outro: boolean) => aoSalvar({
     local: local.trim(), obs: obs.trim(), novo: outro,
+    servicos: textos.servicos.trim(), pecas: textos.pecas.trim(), recomendacoes: textos.recomendacoes.trim(),
     equipamentoId: escolha && !cadastrando ? escolha : null,
     novoEquipamento: cadastrando ? { ...novo, perfil: padrao.perfil, fluido: padrao.fluido } : null,
   });
@@ -139,11 +154,20 @@ export function FolhaSalvar({ aberta, aoFechar, atual, cadastro, equipamentoId, 
             onInput={(e) => setLocal((e.currentTarget as HTMLInputElement).value)} />
         </label>
       )}
+      {TEXTOS.map(([k, rotulo, dica]) => (
+        <label class="campo-livre">
+          <span class="campo-rotulo">{rotulo}</span>
+          <textarea rows={2} value={textos[k]} placeholder={dica}
+            onInput={(e) => { const v = (e.currentTarget as HTMLTextAreaElement).value; setTextos((t) => ({ ...t, [k]: v })); }} />
+        </label>
+      ))}
       <label class="campo-livre">
         <span class="campo-rotulo">Observação</span>
-        <textarea rows={3} value={obs} placeholder="O que foi feito, peças, o que falta"
+        <textarea rows={2} value={obs} placeholder="Anotação sua"
           onInput={(e) => setObs((e.currentTarget as HTMLTextAreaElement).value)} />
       </label>
+      <TemperaturaInterna />
+      {gravacoes > 0 && <p class="nota ajuda">Entra junto: {gravacoes === 1 ? '1 gravação dos instrumentos' : `${gravacoes} gravações dos instrumentos`}.</p>}
       <p class="nota ajuda">
         {comAparelho
           ? 'A visita entra na linha do tempo do aparelho e dá para comparar com as outras. Fluido, tipo de sistema, altitude e todas as leituras entram sozinhos.'

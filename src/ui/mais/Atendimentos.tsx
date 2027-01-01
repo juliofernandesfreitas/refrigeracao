@@ -16,13 +16,15 @@ interface Props {
   telaOcupada: (id: string) => boolean;
   aoContinuar: (a: Atendimento) => void;
   aoApagar: (id: string) => void;
+  /** Abre a folha do relatório em PDF daquela visita. */
+  aoRelatorio: (id: string) => void;
 }
 
 function nomeFluido(id: string) {
   try { return fluido(id).rotulo; } catch { return id; }
 }
 
-const nomeDoSistema = (cfg: Config) => (id: string) => { const p = cfg.perfis.find((x) => x.id === id); return p ? nomePerfil(p) : id; };
+export const nomeDoSistema = (cfg: Config) => (id: string) => { const p = cfg.perfis.find((x) => x.id === id); return p ? nomePerfil(p) : id; };
 
 async function copiar(texto: string): Promise<string> {
   try {
@@ -34,7 +36,7 @@ async function copiar(texto: string): Promise<string> {
 }
 
 /** Mais › Atendimentos salvos: lista do mais novo para o mais antigo; tocar abre a ficha. */
-export function Atendimentos({ lista, cfg, telaOcupada, aoContinuar, aoApagar }: Props) {
+export function Atendimentos({ lista, cfg, telaOcupada, aoContinuar, aoApagar, aoRelatorio }: Props) {
   const [abertoId, setAbertoId] = useState<string | null>(null);
   const aberto = lista.find((a) => a.id === abertoId);
   const nomeSistema = nomeDoSistema(cfg);
@@ -69,13 +71,13 @@ export function Atendimentos({ lista, cfg, telaOcupada, aoContinuar, aoApagar }:
         ))}
       </div>
 
-      <FolhaAtendimento aberto={aberto} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={aoContinuar} aoApagar={aoApagar} aoFechar={() => setAbertoId(null)} />
+      <FolhaAtendimento aberto={aberto} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={aoContinuar} aoApagar={aoApagar} aoRelatorio={aoRelatorio} aoFechar={() => setAbertoId(null)} />
     </>
   );
 }
 
 /** Um atendimento salvo: o texto dele, continuar, mandar e apagar. */
-export function FolhaAtendimento({ aberto, cfg, telaOcupada, aoContinuar, aoApagar, aoFechar, extra }: Omit<Props, 'lista'> & {
+export function FolhaAtendimento({ aberto, cfg, telaOcupada, aoContinuar, aoApagar, aoRelatorio, aoFechar, extra }: Omit<Props, 'lista'> & {
   aberto: Atendimento | undefined;
   aoFechar: () => void;
   /** Aparece embaixo do texto (ex.: a gravação feita na mesma visita). */
@@ -93,6 +95,9 @@ export function FolhaAtendimento({ aberto, cfg, telaOcupada, aoContinuar, aoApag
         <>
           <pre class="atendimento-texto">{texto.replace(/\*/g, '')}</pre>
           {extra}
+          <button type="button" class="botao botao-principal largura-toda" onClick={() => aoRelatorio(aberto.id)}>
+            <Icone nome="prancheta" />Relatório em PDF
+          </button>
           {confirmarTroca ? (
             <div class="dados-confirmar">
               <p>As leituras que estão na tela agora ainda não foram salvas e serão trocadas por este atendimento.</p>

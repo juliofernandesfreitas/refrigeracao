@@ -63,7 +63,7 @@ export function useAjustes({ cfg, set, prefs, setPrefs, equipamento, avisoAtuali
     { cor: 'causa', titulo: 'Quando o app sugere a causa', itens: [] },
     { cor: 'aparelhos', titulo: 'Aparelhos', itens: [
       { icone: 'instrumentos', titulo: TITULOS_TELAS.instrumentos, sub: 'Conectar e desconectar manifold, vacuômetro, alicate e relógio', aoTocar: () => abrir('instrumentos') },
-      { icone: 'gravar', titulo: 'Gravar sozinho', sub: 'Começa quando o manifold ou o vacuômetro conecta', ligada: automatica, aoMudar: ligarGravacaoAutomatica },
+      { icone: 'gravar', titulo: 'Gravar sozinho', sub: 'Começa quando o manifold, o vacuômetro ou o alicate conecta', ligada: automatica, aoMudar: ligarGravacaoAutomatica },
       { icone: 'relogio', titulo: TITULOS_TELAS.relogio, aoTocar: () => abrir('relogio') },
       { icone: 'transmitir', titulo: TITULOS_TELAS.transmissao, sub: 'Acompanhar de outro celular, pela internet', aoTocar: () => abrir('transmissao') },
       { icone: 'camera', titulo: TITULOS_TELAS.foto, aoTocar: () => abrir('foto') },

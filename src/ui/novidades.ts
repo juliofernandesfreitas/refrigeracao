@@ -15,6 +15,19 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-02 10:00',
+    versao: '0.1.233',
+    titulo: 'Relatório técnico da visita em PDF',
+    itens: [
+      'Na visita salva, o botão “Relatório em PDF” gera o relatório para mandar ao cliente, com o logo, as medições, o que foi feito e linhas para assinar.',
+      'Você marca o que vai no relatório, escolhe entre dois modelos (faixas azul e laranja ou ficha em tabelas) e entre três marcas d’água.',
+      'Os gráficos de vácuo, pressões, temperaturas, corrente e temperatura interna vêm sozinhos do que os instrumentos gravaram na visita.',
+      'A corrente do alicate agora é gravada junto com o manifold e o vacuômetro.',
+      'Ao salvar a visita há campos para serviços executados, peças trocadas e recomendações, e dá para salvar só com o que os instrumentos gravaram.',
+      'A temperatura interna pode ser anotada à mão mesmo sem instrumento conectado.',
+    ],
+  },
+  {
     id: '2027-01-02 09:00',
     versao: '0.1.232',
     titulo: 'Adegas: números, umidade e relatório mais claros',

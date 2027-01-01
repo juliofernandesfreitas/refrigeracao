@@ -184,3 +184,8 @@ body.gravando .barra-resultado { bottom: calc(var(--altura-nav) + env(safe-area-
 :root[data-visual="new"] .modo-opcao.ativo .menu-item-icone { background: #24496B; }
 :root[data-visual="new"] .modo-opcao.ativo { background: #16304A; }
 :root[data-visual="new"] .modo-lista-nota { padding-left: 0; padding-right: 0; }
+
+/* Folha "O que vai no relatório" */
+.rel-grupo { margin: var(--e3) 0 var(--e1); font-size: var(--fs-legenda); text-transform: uppercase; letter-spacing: .06em; color: var(--cor-tinta-suave); }
+.rel-item { align-items: center; padding: 6px 0; }
+.rel-item input { margin-top: 0; }

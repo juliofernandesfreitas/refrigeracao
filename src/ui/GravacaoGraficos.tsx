@@ -144,6 +144,7 @@ export function GraficosDaGravacao({ g, u }: { g: Gravacao; u: UnidadePressao })
     tv: v.map((p) => p[0]),
   }), [m, v, u]);
   const temCamara = g.camara.length > 0;
+  const a = g.alicate ?? [];
   const temPinca = m.some((p) => p[3] !== null || p[4] !== null);
   return (
     <>
@@ -160,6 +161,10 @@ export function GraficosDaGravacao({ g, u }: { g: Gravacao; u: UnidadePressao })
             ] : []),
             ...(temCamara ? [{ nome: 'câmara (anotada)', classe: 'grav-linha-camara', ts: g.camara.map((p) => p[0]), valores: g.camara.map((p) => p[1]), pontos: true }] : []),
           ]} />
+      )}
+      {a.length >= 2 && (
+        <Quadro titulo="Corrente" unidade="A" casas={2} fim={fim} passo={g.passo}
+          series={[{ nome: 'corrente', classe: 'grav-linha-camara', ts: a.map((p) => p[0]), valores: a.map((p) => p[1]) }]} />
       )}
       {v.length >= 2 && (
         <Quadro titulo="Vácuo" unidade="µ" casas={0} fim={fim} passo={g.passo} log legenda="escala logarítmica"
