@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { calcularAdega, type ResultadoAdega, type LadoAdega, type TipoConstrucao } from '../core/adega/cargaAdega';
+import { type ResultadoAdega, type LadoAdega, type TipoConstrucao } from '../core/adega/cargaAdega';
 import { MICROCLIMA_ADEGA, type UsoAdega, SHR_CLIMATIZADOR_ADEGA, SHR_SPLIT_CONFORTO } from '../core/adega/microclima';
 import { GARRAFAS, type FormatoGarrafa } from '../core/adega/garrafas';
 import {
@@ -11,11 +11,12 @@ import { NOME_FABRICANTE, fluidosDoCatalogo } from '../core/compressores';
 import { CLASSES_EVAPORADOR } from '../core/selecao';
 import type { Config } from './config';
 import { CampoNumero, Cartao, Selecao, fmt, lerNumero } from './campos';
+import { avisoDeInteiro, avisoDeMilhar } from './numeros';
 import { Expansivel } from './comp/Expansivel';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
 import {
-  CHAVE_CARGA_ADEGA, FORM_PADRAO, NOMES_SUPERFICIE, type FormAdega, type SuperficieForm, areaAutomatica, condicaoInterna, informar, lerFormAdega, metodoDoAr, paraProjeto,
+  CHAVE_CARGA_ADEGA, FORM_PADRAO, NOMES_SUPERFICIE, type FormAdega, type SuperficieForm, areaAutomatica, condicaoInterna, informar, lerFormAdega, metodoDoAr, calcularFormulario,
 } from './cargaAdega';
 import { type FaixaAdega, calcularFaixa } from '../core/adega/faixa';
 import { entregarArquivo, gerarArquivo } from '../core/diagramas/exportar';
@@ -74,7 +75,7 @@ export function CargaTermica({ cfg }: { cfg: Config }) {
   useEffect(() => { localStorage.setItem(CHAVE_CARGA_ADEGA, JSON.stringify(f)); }, [f]);
   const set = (m: Partial<FormAdega>) => setF((x) => informar(x, m));
   const altitude = lerNumero(cfg.altitude) ?? 0;
-  const r = useMemo(() => calcularAdega(paraProjeto(f, altitude)), [f, altitude]);
+  const r = useMemo(() => calcularFormulario(f, altitude), [f, altitude]);
   const faixa = useMemo(() => (r.ok ? calcularFaixa(r.qReq_W, variacoes(f, altitude)) : null), [f, altitude, r]);
 
   return (
@@ -159,7 +160,7 @@ function Dados({ f, set, mudar, altitude }: { f: FormAdega; set: (m: Partial<For
           <CampoNumero rotulo="Rua" unidade="°C" valor={f.ruaT} onValor={(ruaT) => set({ ruaT })} />
           <CampoNumero rotulo="Umidade rua" unidade="%" valor={f.ruaUr} onValor={(ruaUr) => set({ ruaUr })} negativo={false} />
         </div>
-        <CampoNumero rotulo="Altitude" unidade="m" valor={f.altitude} onValor={(v) => set({ altitude: v })} formato="linha" sugestao={{ valor: fmt(altitude, 0), origem: 'De Equipamento e local' }} />
+        <CampoNumero rotulo="Altitude" unidade="m" valor={f.altitude} onValor={(v) => set({ altitude: v })} formato="linha" rodape={avisoDeMilhar(f.altitude, 'm')} sugestao={{ valor: fmt(altitude, 0), origem: 'De Equipamento e local' }} />
       </Cartao>
 
       <Cartao titulo="Paredes, teto e piso">
@@ -182,7 +183,7 @@ function Dados({ f, set, mudar, altitude }: { f: FormAdega; set: (m: Partial<For
         ) : (
           <>
             <div class="lado-campos">
-              <CampoNumero rotulo="Portas iguais" valor={f.portas.qtd} onValor={(qtd) => set({ portas: { ...f.portas, qtd } })} negativo={false} />
+              <CampoNumero rotulo="Portas iguais" valor={f.portas.qtd} rodape={avisoDeInteiro(f.portas.qtd)} onValor={(qtd) => set({ portas: { ...f.portas, qtd } })} negativo={false} />
               <CampoNumero rotulo="Aberturas por dia" valor={f.portas.passagens} onValor={(passagens) => set({ portas: { ...f.portas, passagens } })} negativo={false} />
               <CampoNumero rotulo="Largura" unidade="m" valor={f.portas.largura} onValor={(largura) => set({ portas: { ...f.portas, largura } })} negativo={false} />
               <CampoNumero rotulo="Altura" unidade="m" valor={f.portas.altura} onValor={(altura) => set({ portas: { ...f.portas, altura } })} negativo={false} />
@@ -197,10 +198,10 @@ function Dados({ f, set, mudar, altitude }: { f: FormAdega; set: (m: Partial<For
 
       <Cartao titulo="Garrafas">
         <div class="lado-campos">
-          <CampoNumero rotulo="Entram por dia" valor={f.repDia} onValor={(repDia) => set({ repDia })} negativo={false} />
+          <CampoNumero rotulo="Entram por dia" valor={f.repDia} rodape={avisoDeInteiro(f.repDia)} onValor={(repDia) => set({ repDia })} negativo={false} />
           <CampoNumero rotulo="Chegam a" unidade="°C" valor={f.tEnt} onValor={(tEnt) => set({ tEnt })} sugestao={{ valor: f.salaT || '25', origem: 'Do vizinho' }} />
           <CampoNumero rotulo="Esfriam em" unidade="h" valor={f.pullDown} onValor={(pullDown) => set({ pullDown })} negativo={false} />
-          <CampoNumero rotulo="Total guardado" valor={f.estoque} onValor={(estoque) => set({ estoque })} negativo={false} />
+          <CampoNumero rotulo="Total guardado" valor={f.estoque} rodape={avisoDeInteiro(f.estoque)} onValor={(estoque) => set({ estoque })} negativo={false} />
         </div>
         <Selecao<FormatoGarrafa> rotulo="Garrafa" valor={f.formato} onValor={(formato) => set({ formato })}
           opcoes={(Object.keys(GARRAFAS) as FormatoGarrafa[]).map((id) => ({ id, nome: `${GARRAFAS[id].nome} (${fmt(GARRAFAS[id].c, 2)} kJ/K)` }))} />
@@ -209,7 +210,7 @@ function Dados({ f, set, mudar, altitude }: { f: FormAdega; set: (m: Partial<For
 
       <Cartao titulo="Pessoas, luz e equipamentos">
         <div class="lado-campos">
-          <CampoNumero rotulo="Pessoas" valor={f.pessoasN} onValor={(pessoasN) => set({ pessoasN })} negativo={false} />
+          <CampoNumero rotulo="Pessoas" valor={f.pessoasN} rodape={avisoDeInteiro(f.pessoasN)} onValor={(pessoasN) => set({ pessoasN })} negativo={false} />
           <CampoNumero rotulo="Tempo dentro" unidade="h/dia" valor={f.pessoasH} onValor={(pessoasH) => set({ pessoasH })} negativo={false} />
         </div>
         <Selecao<AtividadeAdega> rotulo="Atividade" valor={f.atividade} onValor={(atividade) => set({ atividade })}
@@ -217,7 +218,7 @@ function Dados({ f, set, mudar, altitude }: { f: FormAdega; set: (m: Partial<For
         <div class="lado-campos">
           <CampoNumero rotulo="Luz LED" unidade="W/m²" valor={f.luzWm2} onValor={(luzWm2) => set({ luzWm2 })} negativo={false} />
           <CampoNumero rotulo="Luz acesa" unidade="h/dia" valor={f.luzH} onValor={(luzH) => set({ luzH })} negativo={false} />
-          <CampoNumero rotulo="Equipamentos" unidade="W" valor={f.equipW} onValor={(equipW) => set({ equipW })} negativo={false} />
+          <CampoNumero rotulo="Equipamentos" unidade="W" valor={f.equipW} rodape={avisoDeMilhar(f.equipW, 'W')} onValor={(equipW) => set({ equipW })} negativo={false} />
           <CampoNumero rotulo="Ligados" unidade="h/dia" valor={f.equipH} onValor={(equipH) => set({ equipH })} negativo={false} />
         </div>
         <div class="carga-linha-chave">
@@ -226,8 +227,8 @@ function Dados({ f, set, mudar, altitude }: { f: FormAdega; set: (m: Partial<For
         </div>
         {f.antiSuor && (
           <div class="lado-campos">
-            <CampoNumero rotulo="Portas" valor={f.antiSuorPortas} onValor={(antiSuorPortas) => set({ antiSuorPortas })} negativo={false} />
-            <CampoNumero rotulo="Por porta" unidade="W" valor={f.antiSuorW} onValor={(antiSuorW) => set({ antiSuorW })} negativo={false} />
+            <CampoNumero rotulo="Portas" valor={f.antiSuorPortas} rodape={avisoDeInteiro(f.antiSuorPortas)} onValor={(antiSuorPortas) => set({ antiSuorPortas })} negativo={false} />
+            <CampoNumero rotulo="Por porta" unidade="W" valor={f.antiSuorW} rodape={avisoDeMilhar(f.antiSuorW, 'W')} onValor={(antiSuorW) => set({ antiSuorW })} negativo={false} />
           </div>
         )}
       </Cartao>
@@ -241,7 +242,7 @@ function Dados({ f, set, mudar, altitude }: { f: FormAdega; set: (m: Partial<For
           opcoes={[{ id: 'estimado', nome: 'Estimar (73,1 W por kW)' }, { id: 'catalogo', nome: 'Informar a potência' }]} />
         {f.ventModo === 'catalogo' && (
           <div class="lado-campos">
-            <CampoNumero rotulo="Potência" unidade="W" valor={f.ventW} onValor={(ventW) => set({ ventW })} negativo={false} />
+            <CampoNumero rotulo="Potência" unidade="W" valor={f.ventW} rodape={avisoDeMilhar(f.ventW, 'W')} onValor={(ventW) => set({ ventW })} negativo={false} />
             <CampoNumero rotulo="Ligados" unidade="h/dia" valor={f.ventH} onValor={(ventH) => set({ ventH })} negativo={false} />
           </div>
         )}
@@ -435,7 +436,7 @@ function Equipamentos({ f, set, r }: { f: FormAdega; set: (m: Partial<FormAdega>
           <CampoNumero rotulo="Condensação acima do ar" unidade="K" valor={f.ctoa} onValor={(ctoa) => set({ ctoa })} negativo={false} />
         </div>
         <Selecao rotulo="Fluido" valor={f.fluido} opcoes={fluidos.map((x) => ({ id: x, nome: x }))} onValor={(fluido) => set({ fluido })} />
-        <CampoNumero rotulo="Potência elétrica do compressor" unidade="W" valor={f.wElet} onValor={(wElet) => set({ wElet })} negativo={false} formato="linha"
+        <CampoNumero rotulo="Potência elétrica do compressor" unidade="W" valor={f.wElet} rodape={avisoDeMilhar(f.wElet, 'W')} onValor={(wElet) => set({ wElet })} negativo={false} formato="linha"
           ajuda="Opcional, da folha do fabricante no ponto: confere a rejeição do condensador." />
         <p class="nota">DT = temperatura da adega − evaporação. Adega pede DT de 7 a 9 K (classe 3, umidade de 65 a 80%). DT do catálogo é aquele em que o fabricante dá a capacidade do evaporador.</p>
       </Cartao>

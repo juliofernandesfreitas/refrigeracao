@@ -4,6 +4,7 @@ import { FATOR_SOLAR } from '../../core/adega/solVidro';
 import { MICROCLIMA_ADEGA } from '../../core/adega/microclima';
 import type { Variacao } from '../../core/adega/faixa';
 import { fmt, lerNumero } from '../campos';
+import { lerContagem, lerInteiro } from '../numeros';
 import { NOMES_SUPERFICIE, condicaoInterna, foiInformado, metodoDoAr, paraProjeto, type FormAdega, type SuperficieForm } from '../cargaAdega';
 
 export type Origem = 'informado' | 'parte' | 'local' | 'assumido';
@@ -68,7 +69,7 @@ export function variacoes(f: FormAdega, altitudeM: number): Variacao[] {
 
   if (metodoDoAr(f) === 'portas') {
     if (!foiInformado(f, 'portas.passagens')) {
-      const p = num(f.portas.passagens);
+      const p = lerContagem(f.portas.passagens) ?? 0;
       par('ar', 'Aberturas da porta', `${txt(p / 2)} a ${txt(p * 2)} por dia`, { portas: { ...f.portas, passagens: txt(p / 2) } }, { portas: { ...f.portas, passagens: txt(p * 2) } });
     }
   } else if (!f.nManual && !foiInformado(f, 'usoPorta')) {
@@ -89,6 +90,6 @@ export function variacoes(f: FormAdega, altitudeM: number): Variacao[] {
   if (f.latitude && f.superficies.some(fsLivre)) par('fatorSolar', 'Fator solar do vidro', 'do valor de referência à metade dele',
     sups((s) => (fsLivre(s) ? { ...s, fatorSolar: txt(FATOR_SOLAR[s.vidro].fs / 2) } : s)), {});
 
-  if (!foiInformado(f, 'repDia')) par('garrafas', 'Garrafas que entram', `${f.repDia || '0'} a ${num(f.repDia) * 2 || 12} por dia`, { repDia: '0' }, { repDia: txt(num(f.repDia) * 2 || 12) });
+  if (!foiInformado(f, 'repDia')) par('garrafas', 'Garrafas que entram', `${f.repDia || '0'} a ${(lerInteiro(f.repDia) ?? 0) * 2 || 12} por dia`, { repDia: '0' }, { repDia: txt((lerInteiro(f.repDia) ?? 0) * 2 || 12) });
   return r;
 }

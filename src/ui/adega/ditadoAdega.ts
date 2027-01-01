@@ -2,47 +2,70 @@
 import type { TipoVidro } from '../../core/cargaTermica';
 import type { UsoAdega } from '../../core/adega/microclima';
 import { NOMES_SUPERFICIE, type FormAdega, type IdSuperficie, type SuperficieForm } from '../cargaAdega';
+import { lerContagem, lerInteiro } from '../numeros';
 
 const PALAVRAS: Record<string, number> = {
   um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13,
   quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40,
   cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100, duzentos: 200, duzentas: 200, trezentos: 300,
-  trezentas: 300, quatrocentos: 400, quatrocentas: 400, quinhentos: 500, quinhentas: 500,
+  trezentas: 300, quatrocentos: 400, quatrocentas: 400, quinhentos: 500, quinhentas: 500, seiscentos: 600, seiscentas: 600,
+  setecentos: 700, setecentas: 700, oitocentos: 800, oitocentas: 800, novecentos: 900, novecentas: 900,
 };
 const valor = (t: string | undefined): number | null => (t === undefined ? null : /^\d+([.,]\d+)?$/.test(t) ? Number(t.replace(',', '.')) : PALAVRAS[t] ?? null);
 
-/** Números falados viram algarismos: "dois e quarenta" → 2,4; "vinte e sete" → 27; "dois metros e meio" → 2,5. */
+/** Algarismos com ponto de milhar ("1.200"): ficam como vieram, e cada campo decide se é milhar ou decimal. */
+const COM_MILHAR = /^[1-9]\d{0,2}(\.\d{3})+$/;
+
+/** Um número menor que mil a partir de t[i], com o índice da última palavra usada. */
+function grupo(t: string[], i: number): { v: number; i: number } | null {
+  let v = valor(t[i]);
+  if (v === null) return null;
+  for (;;) {
+    const metro = /^(metros?|m)$/.test(t[i + 1] ?? '') && t[i + 2] === 'e';
+    const j: number = metro ? i + 2 : i + 1;
+    if (t[j] === 'virgula' || t[j] === 'ponto') {
+      const d = valor(t[j + 1]);
+      if (d === null || !Number.isInteger(v) || !Number.isInteger(d)) break;
+      v = Number(`${v}.${d}`); i = j + 1; continue;
+    }
+    if (t[j] !== 'e') break;
+    if (/^mei[oa]$/.test(t[j + 1] ?? '') && Number.isInteger(v)) { v += 0.5; i = j + 1; break; }
+    const b = valor(t[j + 1]);
+    if (b === null || !Number.isInteger(b) || !Number.isInteger(v)) break;
+    if (metro) { if (b >= 100) break; v += b / 100; i = j + 1; break; }
+    if ((v >= 100 && v % 100 === 0 && b < 100) || (v >= 20 && v % 10 === 0 && b < 10)) { v += b; i = j + 1; continue; }
+    if (v < 10 && b >= 10 && b < 100) { v += b / 100; i = j + 1; }
+    break;
+  }
+  return { v, i };
+}
+
+/** Números falados viram algarismos: "dois e quarenta" → 2,4; "vinte e sete" → 27; "mil e duzentas" → 1200. */
 export function numerosFalados(texto: string): string {
   const t = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/(\d)\s*[x×]\s*(?=\d)/g, '$1 por ').replace(/(\d)\s*(m2|m²|m|°c|°|%)(?![a-z])/g, '$1 $2').replace(/([,.;])(?=\s|$)/g, ' $1 ')
     .split(/\s+/).filter(Boolean);
   const s: string[] = [];
   for (let i = 0; i < t.length; i++) {
-    let v = valor(t[i]);
-    if (v === null) { s.push(t[i]); continue; }
-    for (;;) {
-      const metro = /^(metros?|m)$/.test(t[i + 1] ?? '') && t[i + 2] === 'e';
-      const j: number = metro ? i + 2 : i + 1;
-      if (t[j] === 'virgula' || t[j] === 'ponto') {
-        const d = valor(t[j + 1]);
-        if (d === null || !Number.isInteger(v) || !Number.isInteger(d)) break;
-        v = Number(`${v}.${d}`); i = j + 1; continue;
+    if (COM_MILHAR.test(t[i])) { s.push(t[i]); continue; }
+    const g = t[i] === 'mil' ? { v: 1, i: i - 1 } : grupo(t, i);
+    if (g === null) { s.push(t[i]); continue; }
+    let v = g.v; i = g.i;
+    if (t[i + 1] === 'mil') {
+      v *= 1000; i += 1;
+      if (t[i + 1] === 'e' && /^mei[oa]$/.test(t[i + 2] ?? '')) { v += 500; i += 2; }
+      else {
+        const comE = t[i + 1] === 'e', resto = grupo(t, i + (comE ? 2 : 1));
+        // Sem o "e", só centena ("mil duzentas"): um número pequeno depois de "mil" já é outro assunto.
+        if (resto && Number.isInteger(resto.v) && resto.v < 1000 && (comE || resto.v >= 100)) { v += resto.v; i = resto.i; }
       }
-      if (t[j] !== 'e') break;
-      if (/^mei[oa]$/.test(t[j + 1] ?? '') && Number.isInteger(v)) { v += 0.5; i = j + 1; break; }
-      const b = valor(t[j + 1]);
-      if (b === null || !Number.isInteger(b) || !Number.isInteger(v)) break;
-      if (metro) { if (b >= 100) break; v += b / 100; i = j + 1; break; }
-      if ((v >= 100 && v % 100 === 0 && b < 100) || (v >= 20 && v % 10 === 0 && b < 10)) { v += b; i = j + 1; continue; }
-      if (v < 10 && b >= 10 && b < 100) { v += b / 100; i = j + 1; }
-      break;
     }
     s.push(String(Math.round(v * 1000) / 1000));
   }
   return s.join(' ').replace(/ ([,.;]) /g, '$1 ');
 }
 
-const N = '(\\d+(?:\\.\\d+)?)';
+const N = '(\\d+(?:\\.\\d+)*)';
 const M = '(?:\\s*(?:metros?|m))?';
 const PAREDE: [RegExp, IdSuperficie][] = [[/\bfrente\b|\bparede da porta\b/, 'frente'], [/\bfundos?\b/, 'fundo'], [/\besquerd[ao]\b/, 'esquerda'], [/\bdireit[ao]\b/, 'direita'], [/\bteto\b/, 'teto']];
 
@@ -109,11 +132,18 @@ export function interpretarAdega(fala: string, f: FormAdega): DitadoAdega {
   if (rua) { m.ruaT = br(rua); itens.push(`Rua a ${br(rua)} °C`); }
   if (dentro && !/^\s*(?:por|metros?|m)\b/.test(t.slice(t.indexOf(dentro, t.indexOf('adega')) + dentro.length))) { m.ti = br(dentro); itens.push(`Adega a ${br(dentro)} °C`); }
 
-  const ab = achar(`${N} (?:aberturas?|vezes)`) ?? achar(`abre ${N}`);
-  if (ab) { m.portas = { ...f.portas, passagens: br(ab) }; itens.push(`Porta: ${br(ab)} aberturas por dia`); }
-  const gDia = achar(`${N} garrafas?(?: novas)? por dia`), g = achar(`${N} garrafas?(?! (?:novas )?por dia)`);
-  if (gDia) { m.repDia = br(gDia); itens.push(`Entram ${br(gDia)} garrafas por dia`); }
-  if (g) { m.estoque = br(g); itens.push(`${br(g)} garrafas guardadas`); }
+  // Nas quantidades o ponto é milhar ("1.200 garrafas"); o que sobrar quebrado não entra, e a lista diz.
+  const quantia = (dito: string | undefined, nome: string, ler = lerInteiro): string | undefined => {
+    if (!dito) return undefined;
+    const q = ler(dito);
+    if (q === undefined) { itens.push(`${nome}: não entendi “${br(dito)}”, confira`); return undefined; }
+    return br(String(q));
+  };
+  const ab = quantia(achar(`${N} (?:aberturas?|vezes)`) ?? achar(`abre ${N}`), 'Porta', lerContagem);
+  if (ab) { m.portas = { ...f.portas, passagens: ab }; itens.push(`Porta: ${ab} aberturas por dia`); }
+  const gDia = quantia(achar(`${N} garrafas?(?: novas)? por dia`), 'Garrafas que entram'), g = quantia(achar(`${N} garrafas?\\b(?! (?:novas )?por dia)`), 'Garrafas guardadas');
+  if (gDia) { m.repDia = gDia; itens.push(`Entram ${gDia} garrafas por dia`); }
+  if (g) { m.estoque = g; itens.push(`${g} garrafas guardadas`); }
   const uso = USOS.find(([re]) => re.test(t))?.[1];
   if (uso) { m.uso = uso; itens.push(`Uso: ${uso.replace(/_/g, ' ')}`); }
 

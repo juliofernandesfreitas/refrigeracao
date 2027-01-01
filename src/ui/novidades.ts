@@ -15,6 +15,17 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-02 09:00',
+    versao: '0.1.232',
+    titulo: 'Adegas: 1.000 garrafas agora são mil',
+    itens: [
+      'Nas quantidades da adega (garrafas, pessoas, portas e aberturas), o ponto separa o milhar: 1.000, 2.500 e 12.500 são lidos certo, também na Adega 3D.',
+      'Quantidade que não dá para entender, como 2,5 garrafas, mostra um aviso no campo e segura o resultado, em vez de ser arredondada ou ignorada.',
+      'No ditado, “mil e duzentas garrafas”, “doze mil e quinhentas” e de seiscentas a novecentas passaram a ser entendidas, e “garrafas por dia” não entra mais também no total guardado.',
+      'Medidas, temperaturas, pressões e potências continuam com o ponto decimal. Em potência e altitude, um valor como 1.500 mostra como foi lido.',
+    ],
+  },
+  {
     id: '2027-01-01 23:00',
     versao: '0.1.231',
     titulo: 'Simuladores 3D: dois cliques com a caneta',
