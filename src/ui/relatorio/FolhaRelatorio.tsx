@@ -1,6 +1,6 @@
 /** "O que vai no relatório": modelo, marca d'água, partes, gráficos e gravações; gera o PDF da visita. */
 import { useEffect, useState } from 'preact/hooks';
-import { entregarArquivo, gerarPdfDePaginas } from '../../core/diagramas/exportar';
+import { gerarPdfDePaginas } from '../../core/diagramas/exportar';
 import { duracaoS, instrumentosDa, ultimaLeitura, type Gravacao } from '../../core/gravacao';
 import { gravacoesSugeridas } from '../../core/relatorio/vinculo';
 import type { Atendimento } from '../atendimentos';
@@ -10,6 +10,7 @@ import { Icone } from '../comp/Icone';
 import { useGravacoes } from '../gravacoes';
 import { ITENS, marcado, montarDados, temDado, type DadosVisita } from './dados';
 import { ALTURA, LARGURA, paginasDoRelatorio, type Marca, type Modelo } from './folhas';
+import { salvarPdf } from './salvarPdf';
 import { montarSeries } from './series';
 
 const CHAVE = 'refrigeracao.relatorio.v1';
@@ -91,8 +92,8 @@ export function FolhaRelatorio({ atendimento: a, atendimentos, cadastro, nomeSis
       const [completo, simbolo] = await Promise.all([import('../../assets/logo-jf.png?inline'), import('../../assets/logo-jf-simbolo.png?inline')]);
       const paginas = paginasDoRelatorio(dados, series, { ...escolha, marcados, logos: { completo: completo.default, simbolo: simbolo.default } });
       const titulo = `Relatório técnico ${a.local}`.trim();
-      const nome = `relatorio-${(a.local || 'visita').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${dados.data.replace(/\//g, '-')}.pdf`;
-      setMsg(await entregarArquivo(await gerarPdfDePaginas(paginas, LARGURA, ALTURA, titulo), nome, titulo));
+      const nome = `relatorio-${(a.local || 'visita').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${dados.data.replace(/\//g, '-')}-${hora(Date.parse(a.criado)).replace(':', 'h')}.pdf`;
+      setMsg(await salvarPdf(await gerarPdfDePaginas(paginas, LARGURA, ALTURA, titulo), nome, titulo));
     } catch {
       setMsg('Não deu para gerar o PDF neste celular.');
     } finally {

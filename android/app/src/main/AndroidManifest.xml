@@ -6,6 +6,7 @@
     <uses-sdk tools:overrideLibrary="br.app.visualizador" />
 
     <application
+        android:requestLegacyExternalStorage="true"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_regras"
         android:dataExtractionRules="@xml/extracao_regras"
@@ -75,6 +76,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Salvar os relatórios em Documentos no Android 10 ou anterior (nos novos não precisa). -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <!-- Atualização pelo próprio app: a pessoa libera uma vez; no Android 12 ou mais novo as seguintes podem dispensar a confirmação. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
