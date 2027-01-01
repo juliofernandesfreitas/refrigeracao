@@ -77,6 +77,10 @@ export function conferirMargemCompressor(cap_kW: number, qReq_kW: number, perfil
 
 // ---------- Seleção completa ----------
 
+/** Fora da tabela de uma correlação o número não existe (NaN): a conta diz isso em vez de escrevê-lo. */
+const calculada = (kW: number) => Number.isFinite(kW) && kW > 0;
+const SEM_CAPACIDADE = 'Capacidade no catálogo: não calculada. Consulte o fabricante.';
+
 export interface EntradaSelecao {
   qReq_kW: number;
   perfil: PerfilCamara;
@@ -142,7 +146,7 @@ export function selecionar(e: EntradaSelecao, lista: readonly Compressor[] = CAT
   const capEvap = q * (e.dtCatalogoK / e.dtProjetoK) * fAlt;
   const memEvap = [
     `T evaporação = ${fmt(e.ti_C, 1)} − ${fmt(e.dtProjetoK, 1)} = ${fmt(tEvap, 1)} °C`,
-    `Capacidade no catálogo = ${fmt(q, 3)} kW × (${fmt(e.dtCatalogoK, 1)} / ${fmt(e.dtProjetoK, 1)}) × ${fmt(fAlt, 3)} (altitude) = ${fmt(capEvap, 3)} kW`,
+    calculada(capEvap) ? `Capacidade no catálogo = ${fmt(q, 3)} kW × (${fmt(e.dtCatalogoK, 1)} / ${fmt(e.dtProjetoK, 1)}) × ${fmt(fAlt, 3)} (altitude) = ${fmt(capEvap, 3)} kW` : SEM_CAPACIDADE,
   ];
 
   // Compressor: capacidade no ponto (T_evap, T_cond).
@@ -169,14 +173,15 @@ export function selecionar(e: EntradaSelecao, lista: readonly Compressor[] = CAT
   const thrFator = q * fThr;
   const thrElet = e.wElet_kW !== undefined && finito(e.wElet_kW) ? q + e.wElet_kW : NaN;
   const thr = Number.isFinite(thrElet) ? Math.max(thrFator, thrElet) : thrFator;
-  const memCond = [`THR = ${fmt(q, 3)} kW × ${fmt(fThr, 3)} (fator na evaporação de ${fmt(tEvap, 1)} °C) = ${fmt(thrFator, 3)} kW`];
+  const memCond = [calculada(thrFator) ? `THR = ${fmt(q, 3)} kW × ${fmt(fThr, 3)} (fator na evaporação de ${fmt(tEvap, 1)} °C) = ${fmt(thrFator, 3)} kW`
+    : `THR pelo fator: não calculado (evaporação de ${fmt(tEvap, 1)} °C fora da tabela).`];
   if (Number.isFinite(thrElet)) {
-    memCond.push(`Com a potência elétrica: ${fmt(q, 3)} + ${fmt(e.wElet_kW!, 3)} = ${fmt(thrElet, 3)} kW; vale o maior: ${fmt(thr, 3)} kW`);
+    memCond.push(`Com a potência elétrica: ${fmt(q, 3)} + ${fmt(e.wElet_kW!, 3)} = ${fmt(thrElet, 3)} kW${calculada(thr) ? `; vale o maior: ${fmt(thr, 3)} kW` : ' (sem o fator, o app não fecha o condensador)'}`);
     if (Math.abs(thrElet - thrFator) / thrFator > 0.1) avisos.push(aviso('thr_diverge', 'O THR pelo fator e pela potência elétrica diferem mais de 10%: confira a potência do compressor.'));
   } else avisos.push(aviso('thr_fator', 'Fator de rejeição a conferir (pode subdimensionar o condensador). Informe a potência elétrica do compressor para conferir.'));
   if (Math.abs(tCond - 43) > 1) avisos.push(aviso('thr_43', `O fator de rejeição é de condensação a 43 °C; aqui a condensação fica em ${fmt(tCond, 1)} °C.`));
   const capCond = (thr * fAlt) / fAmb;
-  memCond.push(`Capacidade no catálogo (ar a 27 °C) = ${fmt(thr, 3)} × ${fmt(fAlt, 3)} (altitude) / ${fmt(fAmb, 3)} (ar a ${fmt(e.tAmbCondC, 1)} °C) = ${fmt(capCond, 3)} kW`);
+  memCond.push(calculada(capCond) ? `Capacidade no catálogo (ar a 27 °C) = ${fmt(thr, 3)} × ${fmt(fAlt, 3)} (altitude) / ${fmt(fAmb, 3)} (ar a ${fmt(e.tAmbCondC, 1)} °C) = ${fmt(capCond, 3)} kW` : SEM_CAPACIDADE);
   if (e.fluido !== 'R-404A') avisos.push(aviso('derating_ref', 'A perda pela temperatura do ar é de referência R-404A.'));
 
   const ok = !avisos.some((a) => a.nivel === 'erro');

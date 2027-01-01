@@ -20,6 +20,7 @@ import {
 } from './cargaAdega';
 import { type FaixaAdega, calcularFaixa } from '../core/adega/faixa';
 import { entregarArquivo, gerarArquivo } from '../core/diagramas/exportar';
+import { capacidadeOuConsultar } from './adega/capacidade';
 import { Conferencia } from './adega/Conferencia';
 import { Local, ModoRapido } from './adega/ModoRapido';
 import { lerConferencias } from './adega/conferencias';
@@ -412,9 +413,10 @@ export function textoMemoria(r: ResultadoAdega): string {
   l.push('', ...fe.memoria);
   const s = r.selecao;
   if (s) {
-    l.push('', `Evaporador: evaporação ${fmt(s.tEvap_C, 1)} °C; capacidade de catálogo ≥ ${fmt(s.evaporador.capCatalogo_kW * 1000, 0)} W`);
+    const watts = (kW: number) => `${fmt(kW * 1000, 0)} W`, minimo = (kW: number) => capacidadeOuConsultar(kW, (x) => `≥ ${watts(x)}`);
+    l.push('', `Evaporador: evaporação ${fmt(s.tEvap_C, 1)} °C; capacidade de catálogo ${minimo(s.evaporador.capCatalogo_kW)}`);
     l.push(`Compressor: ${fmt(s.compressor.min_kW * 1000, 0)} a ${fmt(s.compressor.max_kW * 1000, 0)} W no ponto (evaporação ${fmt(s.tEvap_C, 1)} °C, condensação ${fmt(s.tCond_C, 1)} °C)`);
-    l.push(`Condensador: rejeição ${fmt(s.condensador.thr_kW * 1000, 0)} W; capacidade de catálogo ≥ ${fmt(s.condensador.capCatalogo_kW * 1000, 0)} W`);
+    l.push(`Condensador: rejeição ${capacidadeOuConsultar(s.condensador.thr_kW, watts)}; capacidade de catálogo ${minimo(s.condensador.capCatalogo_kW)}`);
   }
   l.push('', 'Método ASHRAE (Refrigeration cap. 24), fichas F-002 e F-007 do app.');
   return l.join('\n');
@@ -445,7 +447,7 @@ function Equipamentos({ f, set, r }: { f: FormAdega; set: (m: Partial<FormAdega>
         <>
           <Avisos lista={s.avisos} />
           <Cartao titulo="Evaporador">
-            <p class="carga-destaque">Capacidade de catálogo: no mínimo {kW3(s.evaporador.capCatalogo_kW)} a DT {fmt(lerNumero(f.dtCat) ?? 8, 1)} K</p>
+            <p class="carga-destaque">Capacidade de catálogo: {capacidadeOuConsultar(s.evaporador.capCatalogo_kW, (x) => `no mínimo ${kW3(x)} a DT ${fmt(lerNumero(f.dtCat) ?? 8, 1)} K`)}</p>
             <ul class="novidade-itens">
               <li>Evaporação em {fmt(s.tEvap_C, 1)} °C ({fmt(t, 1)} °C − DT {fmt(lerNumero(f.dtProj) ?? 8, 1)} K).</li>
               {s.classe && <li>Classe {s.classe.classe}: umidade resultante {s.classe.ur}, aletas de {s.classe.aletas}.</li>}
@@ -485,9 +487,9 @@ function Equipamentos({ f, set, r }: { f: FormAdega; set: (m: Partial<FormAdega>
             <Expansivel titulo="Conta"><ul class="novidade-itens">{s.compressor.memoria.map((m) => <li>{m}</li>)}</ul></Expansivel>
           </Cartao>
           <Cartao titulo="Condensador">
-            <p class="carga-destaque">Capacidade de catálogo (ar a 27 °C): no mínimo {kW3(s.condensador.capCatalogo_kW)}</p>
+            <p class="carga-destaque">Capacidade de catálogo (ar a 27 °C): {capacidadeOuConsultar(s.condensador.capCatalogo_kW, (x) => `no mínimo ${kW3(x)}`)}</p>
             <ul class="novidade-itens">
-              <li>Rejeição de calor (THR) {kW3(s.condensador.thr_kW)}.</li>
+              <li>Rejeição de calor (THR): {capacidadeOuConsultar(s.condensador.thr_kW, kW3)}.</li>
               <li>Ar na condensadora até 35 °C (ideal), 43 °C no máximo. Em nicho, deixe de 200 a 400 cm² de ventilação livre.</li>
             </ul>
             <Expansivel titulo="Conta"><ul class="novidade-itens">{s.condensador.memoria.map((m) => <li>{m}</li>)}</ul></Expansivel>

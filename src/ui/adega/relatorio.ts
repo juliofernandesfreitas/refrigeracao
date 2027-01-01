@@ -3,6 +3,7 @@ import type { ResultadoAdega } from '../../core/adega/cargaAdega';
 import type { Conferencia } from '../../core/adega/conferencia';
 import type { FaixaAdega } from '../../core/adega/faixa';
 import { fmt } from '../campos';
+import { capacidadeOuConsultar } from './capacidade';
 import type { FormAdega } from '../cargaAdega';
 import type { Premissa } from './premissas';
 
@@ -62,10 +63,11 @@ export function relatorioSvg(e: { f: FormAdega; r: ResultadoAdega; faixa: FaixaA
   y += 36;
   if (s) {
     titulo(y, 'Equipamento indicado');
+    const minimo = (kW: number) => capacidadeOuConsultar(kW, (x) => `≥ ${mil(x * 1000)} W`, 'consultar fabricante');
     const cards: [string, string, string][] = [
-      ['Evaporador', `≥ ${mil(s.evaporador.capCatalogo_kW * 1000)} W`, `evaporação a ${fmt(s.tEvap_C, 1)} °C`],
+      ['Evaporador', minimo(s.evaporador.capCatalogo_kW), `evaporação a ${fmt(s.tEvap_C, 1)} °C`],
       ['Compressor', `${mil(s.compressor.min_kW * 1000)} a ${mil(s.compressor.max_kW * 1000)} W`, `${f.fluido}, condensação a ${fmt(s.tCond_C, 0)} °C`],
-      ['Condensador', s.ok ? `≥ ${mil(s.condensador.capCatalogo_kW * 1000)} W` : 'consultar fabricante', 'catálogo com ar a 27 °C'],
+      ['Condensador', s.ok ? minimo(s.condensador.capCatalogo_kW) : 'consultar fabricante', 'catálogo com ar a 27 °C'],
     ];
     cards.forEach(([a, b, c], i) => { const x = 40 + i * 242; caixa(x, y + 14, 230, 78, p.claro); caixa(x, y + 14, 5, 78, p.barra, 2); t(x + 18, y + 36, a, 13, SUAVE); t(x + 18, y + 60, b, 19, p.forte, N); t(x + 18, y + 80, c, 12.5, SUAVE); });
     y += 128;
