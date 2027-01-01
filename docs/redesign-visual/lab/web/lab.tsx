@@ -17,7 +17,7 @@ import { Monitor, pararMonitor } from './monitorTela';
 import { Bateria, pararBateria } from './bateriaTela';
 import { Comparacao, guardar } from './historico';
 import { ApagarArquivos, ApagarTodos } from './apagar';
-import { fmtV, novo, textoAvaliacao, textoDisponibilidade, textoLayout, textoNavegacao, type LinhaLayout, type Nota, type Relatorio } from './relatorio';
+import { fmtV, novo, vista, textoAvaliacao, textoDisponibilidade, textoLayout, textoNavegacao, type LinhaLayout, type Nota, type Relatorio } from './relatorio';
 import './lab.css';
 
 type Tela = 'inicio' | 'cena' | 'guiada' | 'guiada2' | 'layout' | 'navegacao' | 'painel' | 'medir' | 'relatorios' | 'servidor' | 'monitor' | 'bateria';
@@ -192,7 +192,7 @@ function Painel({ voltar, lerInfo }: { voltar: () => void; lerInfo: () => Promis
       <p class="lab-nota">Testado em {new Date(res.quando).toLocaleString('pt-BR')}. ADB, Perfetto e outras ferramentas são opcionais.</p></>}
   </Pagina>;
 }
-const Linha = ({ i }: { i: Item }) => <li><div class="lab-cab"><strong>{i.nome}</strong><Selo e={i.etiqueta} /></div>{i.valor != null && <span class="lab-val"><b>{fmtV(i.valor)}</b> {i.un}{i.amostras != null && i.amostras > 1 ? `, ${i.amostras} amostras` : ''}</span>}{i.motivo && <span>{i.motivo}</span>}{i.limite && i.valor != null && <span>{i.limite}</span>}<small>{i.origem}</small></li>;
+const Linha = ({ i }: { i: Item }) => <li><div class="lab-cab"><strong>{i.nome}</strong><Selo e={i.etiqueta} /></div>{i.valor != null && <span class="lab-val">{typeof i.valor === 'number' ? <><b>{vista(i.valor, i.un).split(' ')[0]}</b> {vista(i.valor, i.un).split(' ').slice(1).join(' ')}</> : <><b>{String(i.valor)}</b> {i.un}</>}{i.amostras != null && i.amostras > 1 ? `, ${i.amostras} amostras` : ''}</span>}{i.motivo && <span>{i.motivo}</span>}{i.limite && i.valor != null && <span>{i.limite}</span>}<small>{i.origem}</small></li>;
 
 /* ---------- Relatórios guardados ---------- */
 function Relatorios({ voltar, info }: { voltar: () => void; info: Info | null }) {

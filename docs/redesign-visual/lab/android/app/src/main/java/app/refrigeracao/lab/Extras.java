@@ -89,8 +89,8 @@ final class Extras {
         };
     }
 
-    private static long status(String campo) throws IOException {
-        try (BufferedReader r = new BufferedReader(new FileReader("/proc/self/status"))) { String l; while ((l = r.readLine()) != null) if (l.startsWith(campo + ":")) return Long.parseLong(l.replaceAll("\\D", "")); }
+    private static long status(String campo) {
+        try (BufferedReader r = new BufferedReader(new FileReader("/proc/self/status"))) { String l; while ((l = r.readLine()) != null) if (l.startsWith(campo + ":")) return Long.parseLong(l.replaceAll("\\D", "")); } catch (IOException | NumberFormatException e) { return -1; }
         return -1;
     }
     private static long art(String k) { String v = Debug.getRuntimeStat(k); return v == null || v.isEmpty() ? -1 : Long.parseLong(v); }

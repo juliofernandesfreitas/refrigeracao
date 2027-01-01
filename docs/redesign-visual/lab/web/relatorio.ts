@@ -19,6 +19,9 @@ export function novo(tipo: Tipo, aparelho: Info | null, dados: unknown): Relator
 }
 export const fmtV = (v: unknown): string => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(Math.abs(v) < 10 ? 2 : 1)).replace('.', ',').replace('-', '\u2212') : String(v));
 
+/** Para ler: milhares de µA e µAh viram mA e mAh. O valor guardado não muda. */
+export const vista = (v: unknown, un = ''): string => (typeof v === 'number' && (un === 'µA' || un === 'µAh') ? `${fmtV(Math.round(v / 1000))} m${un.slice(1)}` : `${fmtV(v)} ${un}`).trim();
+
 const cab = (r: Relatorio, t: string) => { const a = r.aparelho ?? {}; return [`Refrigeração Lab: ${t}`, `Data: ${r.quando}`, `Aparelho: ${a.fabricante ?? '?'} ${a.modelo ?? '?'}, Android ${a.android ?? '?'} (API ${a.sdk ?? '?'})`, `WebView: ${a.webview ?? '?'}`, `Lab: ${a.labVersao ?? '?'} (${a.labCommit ?? '?'})`, `Página: ${r.pagina.largura} x ${r.pagina.altura}, densidade ${fmtV(r.pagina.densidade)}, letra do Android ${fmtV(a.escalaLetra ?? '?')}`, '']; };
 
 export function textoDisponibilidade(r: Relatorio, itens: Item[], bruto: Record<string, Bruto>): string {
@@ -26,7 +29,7 @@ export function textoDisponibilidade(r: Relatorio, itens: Item[], bruto: Record<
   l.push('Evidências de quadro', ...ev.linhas.map((x) => `- ${x.nome} (${x.texto}): ${x.porSegundo == null ? 'sem resposta' : `${fmtV(x.porSegundo)} por segundo`}`), ev.conclusao, '');
   for (const [k, [nome]] of Object.entries(ETIQ)) {
     const g = itens.filter((i) => i.etiqueta === k); if (!g.length) continue;
-    l.push(`${nome} (${g.length})`, ...g.map((i) => `- ${i.nome}: ${i.etiqueta === 'indisponivel' ? i.motivo : `${fmtV(i.valor)} ${i.un ?? ''}${i.amostras && i.amostras > 1 ? `, ${i.amostras} amostras` : ''}`}`), '');
+    l.push(`${nome} (${g.length})`, ...g.map((i) => `- ${i.nome}: ${i.etiqueta === 'indisponivel' ? i.motivo : `${vista(i.valor, i.un)}${i.amostras && i.amostras > 1 ? `, ${i.amostras} amostras` : ''}`}`), '');
   }
   return l.join('\n');
 }

@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks';
 import type { Item } from './metricas';
 import { Escolha, grava, le } from './pecas';
-import { fmtV } from './relatorio';
+import { fmtV, vista } from './relatorio';
 
 export interface Guardada { quando: string; nome: string; vals: Record<string, [number, string]> }
 export interface Mudanca { id: string; nome: string; un: string; antes: number; depois: number; /** em %, nulo quando o antes é zero */ pct: number | null }
@@ -24,6 +24,6 @@ export function Comparacao({ itens }: { itens: Item[] }) {
     {[...(l.length > 1 && A ? [A] : []), ...(B && B !== A ? [B] : [])].map((g) => <label class="mt-l" key={g.quando}><span>Nome de {new Date(g.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span><input value={g.nome} maxLength={24} placeholder="Frio, quente, economia" onInput={(e) => nomeia(g.quando, e.currentTarget.value)} /></label>)}
     {l.length > 1 && <><Escolha nome="Antes" ops={l.map((g): [string, string] => [g.quando, rot(g)])} v={a} muda={setA} /><Escolha nome="Depois" ops={l.map((g): [string, string] => [g.quando, rot(g)])} v={b} muda={setB} />
       {a === b ? <p>Escolha dois testes diferentes.</p> : <><Escolha nome="Mostrar" ops={[['0', 'Mudou 10% ou mais'], ['1', 'Tudo']]} v={todas ? '1' : '0'} muda={(v) => setT(v === '1')} />
-        {ver.length === 0 ? <p>Nada mudou 10% ou mais.</p> : <ul class="lab-lin hs">{ver.map((x) => <li key={x.id}><div class="lab-cab"><strong>{x.nome}</strong><b>{x.pct == null ? 'era zero' : `${x.pct > 0 ? 'subiu' : x.pct < 0 ? 'desceu' : 'igual'}${x.pct ? ` ${fmtV(Math.round(Math.abs(x.pct)))}%` : ''}`}</b></div><span>de {fmtV(x.antes)} para {fmtV(x.depois)} {x.un}</span></li>)}</ul>}
+        {ver.length === 0 ? <p>Nada mudou 10% ou mais.</p> : <ul class="lab-lin hs">{ver.map((x) => <li key={x.id}><div class="lab-cab"><strong>{x.nome}</strong><b>{x.pct == null ? 'era zero' : `${x.pct > 0 ? 'subiu' : x.pct < 0 ? 'desceu' : 'igual'}${x.pct ? ` ${fmtV(Math.round(Math.abs(x.pct)))}%` : ''}`}</b></div><span>de {vista(x.antes, x.un)} para {vista(x.depois, x.un)}</span></li>)}</ul>}
         <p class="lab-nota">Um teste contra outro é indício, não prova: os valores variam sozinhos. Repita antes de concluir. Para comparar versões, use Testes de desempenho.</p></>}</>}</>;
 }
