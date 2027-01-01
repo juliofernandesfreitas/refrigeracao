@@ -153,7 +153,7 @@ function folhasDeAvisos(e: DadosRelatorio, altitudeM: number): string[] {
   y += 18;
   titulo('Premissas dos equipamentos');
   for (const x of premissasDosEquipamentos(e.f, altitudeM, e.r)) {
-    const partes = linhas(x.valor, 108), [cor, nome] = COR_ORIGEM[x.origem];
+    const partes = x.valor.split('\n').flatMap((v) => linhas(v, 108)), [cor, nome] = COR_ORIGEM[x.origem];
     caber(partes.length * 16 + 30);
     t(40, y, x.nome, 12.5, TINTA, N);
     t(754, y, nome, 11.5, cor, `${D} ${N}`);

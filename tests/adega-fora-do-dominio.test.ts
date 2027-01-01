@@ -26,12 +26,12 @@ describe('seleção fora do domínio das correlações (A4)', () => {
     ['DT de projeto zero', { dtProj: '0' }],
     ['DT de catálogo zero', { dtCat: '0' }],
   ])('%s: a carga sai, e nem a conta, nem a cópia, nem o PDF mostram número sem valor', (_, m) => {
-    const { r, s, pdf } = montar(m);
+    const { f, r, s, pdf } = montar(m);
     expect(r.ok).toBe(true);
     expect(s.ok).toBe(false);
     expect(contas(s)).not.toMatch(RUIM);
-    expect(textoMemoria(r)).not.toMatch(RUIM);
-    expect(textoMemoria(r)).toMatch(/consultar o fabricante/);
+    expect(textoMemoria(r, f)).not.toMatch(RUIM);
+    expect(textoMemoria(r, f)).toMatch(/consultar o fabricante/);
     expect(pdf()).not.toMatch(RUIM);
     expect(pdf()).toContain('consultar fabricante');
   });
@@ -41,7 +41,8 @@ describe('seleção fora do domínio das correlações (A4)', () => {
     expect(s.ok).toBe(true);
     expect(pdf()).not.toContain('consultar fabricante');
     expect(pdf()).toContain(`≥ ${Math.round(s.evaporador.capCatalogo_kW * 1000).toLocaleString('pt-BR')} W`);
-    expect(textoMemoria(montar({ altitude: '2134' }).r)).not.toContain('consultar o fabricante');
+    const alta = montar({ altitude: '2134' });
+    expect(textoMemoria(alta.r, alta.f)).not.toContain('consultar o fabricante');
   });
 
   it('acima da altitude o compressor (que não depende dela) continua, e evaporador e condensador mandam consultar', () => {

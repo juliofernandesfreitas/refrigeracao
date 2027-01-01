@@ -21,7 +21,7 @@ import {
 import { type FaixaAdega, calcularFaixa } from '../core/adega/faixa';
 import { entregarArquivo, gerarPdfDePaginas } from '../core/diagramas/exportar';
 import { capacidadeOuConsultar } from './adega/capacidade';
-import { balancoUmidade } from './adega/umidade';
+import { balancoUmidade, lerEquipamento } from './adega/umidade';
 import { Conferencia } from './adega/Conferencia';
 import { Local, ModoRapido } from './adega/ModoRapido';
 import { lerConferencias } from './adega/conferencias';
@@ -97,7 +97,7 @@ export function CargaTermica({ cfg }: { cfg: Config }) {
         </div>
       )}
       {parte === 'dados' && (f.modo === 'rapido' ? <ModoRapido f={f} mudar={setF} altitude={altitude} /> : <Dados f={f} set={set} mudar={setF} altitude={altitude} />)}
-      {parte === 'resultado' && <Resultado r={r} f={f} faixa={faixa} altitude={altitude} />}
+      {parte === 'resultado' && <Resultado r={r} f={f} set={set} faixa={faixa} altitude={altitude} />}
       {parte === 'equipamentos' && <Equipamentos f={f} set={set} r={r} />}
       {parte === 'conferencia' && <Conferencia f={f} altitude={altitude} />}
       {parte === 'premissas' && <Premissas />}
@@ -302,14 +302,16 @@ function SuperficieCampos({ s, set, auto }: { s: SuperficieForm; set: (m: Partia
 
 // ------------------------------------------------------------------ Resultado
 
-function Resultado({ r, f, faixa, altitude }: { r: ResultadoAdega; f: FormAdega; faixa: FaixaAdega | null; altitude: number }) {
+function Resultado({ r, f, set, faixa, altitude }: { r: ResultadoAdega; f: FormAdega; set: (m: Partial<FormAdega>) => void; faixa: FaixaAdega | null; altitude: number }) {
   const [msg, setMsg] = useState('');
   if (!r.ok || !r.fechamento) return <Avisos lista={r.avisos.length ? r.avisos : [{ nivel: 'aviso', codigo: 'vazio', texto: 'Preencha os dados.' }]} />;
   const fe = r.fechamento;
   const total = fe.Q24h_kJ_dia;
   const sl = fe.divisaoSensivelLatente;
+  const equipamento = lerEquipamento({ shr: f.climShr, qS: f.climQs, qL: f.climQl });
+  const notaEquipamento = equipamento.tipo === 'erro' ? equipamento.motivo : equipamento.tipo === 'ok' ? equipamento.aviso : undefined;
   const copiar = async () => {
-    try { await navigator.clipboard.writeText(textoMemoria(r)); setMsg('Memória de cálculo copiada.'); } catch { setMsg('Não deu para copiar neste celular.'); }
+    try { await navigator.clipboard.writeText(textoMemoria(r, f)); setMsg('Memória de cálculo copiada.'); } catch { setMsg('Não deu para copiar neste celular.'); }
   };
   const relatorio = async () => {
     setMsg('Montando o relatório…');
@@ -360,9 +362,18 @@ function Resultado({ r, f, faixa, altitude }: { r: ResultadoAdega; f: FormAdega;
       <Cartao titulo="Calor sensível e umidade">
         <ul class="novidade-itens">
           {sl && <li>Sensível {W(sl.S_kW * 1000)} e latente (umidade) {W(sl.L_kW * 1000)}: SHR da carga {fmt(r.shr, 2)}.</li>}
-          {r.umidade && <li>{balancoUmidade(r.umidade)}</li>}
+          {r.umidade && balancoUmidade(r.umidade, equipamento).map((linha) => <li>{linha}</li>)}
           <li>Conferência: {fmt(r.wPorM3, 0)} W/m³ (adega bem isolada: 36 a 47; com paredes de vidro, a partir de 20% das paredes: 47 a 94).</li>
         </ul>
+        <Expansivel titulo="Dados do seu equipamento">
+          <div class="lado-campos">
+            <CampoNumero rotulo="SHR" valor={f.climShr} onValor={(climShr) => set({ climShr })} negativo={false} ajuda="Calor sensível ÷ calor total, de 0 a 1. Do catálogo, no ponto de trabalho da adega." />
+            <CampoNumero rotulo="Capacidade sensível" unidade="W" valor={f.climQs} rodape={avisoDeMilhar(f.climQs, 'W')} onValor={(climQs) => set({ climQs })} negativo={false} />
+            <CampoNumero rotulo="Capacidade latente" unidade="W" valor={f.climQl} rodape={avisoDeMilhar(f.climQl, 'W')} onValor={(climQl) => set({ climQl })} negativo={false} />
+          </div>
+          <p class="nota">Informe o SHR ou as duas capacidades. Vazio, valem só as estimativas típicas.</p>
+        </Expansivel>
+        {notaEquipamento && <p class="alerta atencao" role="alert"><Icone nome="alerta" />{notaEquipamento}</p>}
       </Cartao>
 
       {r.vidros.length > 0 && (
@@ -406,7 +417,7 @@ function Resultado({ r, f, faixa, altitude }: { r: ResultadoAdega; f: FormAdega;
   );
 }
 
-export function textoMemoria(r: ResultadoAdega): string {
+export function textoMemoria(r: ResultadoAdega, f: FormAdega): string {
   const fe = r.fechamento!;
   const l = [`Carga térmica da adega: ${mil(r.qReq_W)} W (${mil(r.qReq_W * BTUH)} BTU/h; ${mil(r.qReq_W * KCALH)} kcal/h)`,
     `Volume ${fmt(r.volumeM3, 2)} m³ · ${fmt(r.wPorM3, 0)} W/m³ · SHR ${fmt(r.shr, 2)}`, ''];
@@ -418,6 +429,11 @@ export function textoMemoria(r: ResultadoAdega): string {
     l.push('', `Evaporador: evaporação ${fmt(s.tEvap_C, 1)} °C; capacidade de catálogo ${minimo(s.evaporador.capCatalogo_kW)}`);
     l.push(`Compressor: ${fmt(s.compressor.min_kW * 1000, 0)} a ${fmt(s.compressor.max_kW * 1000, 0)} W no ponto (evaporação ${fmt(s.tEvap_C, 1)} °C, condensação ${fmt(s.tCond_C, 1)} °C)`);
     l.push(`Condensador: rejeição ${capacidadeOuConsultar(s.condensador.thr_kW, watts)}; capacidade de catálogo ${minimo(s.condensador.capCatalogo_kW)}`);
+  }
+  if (r.umidade) {
+    const equipamento = lerEquipamento({ shr: f.climShr, qS: f.climQs, qL: f.climQl });
+    l.push('', 'Balanço de umidade por dia:', ...balancoUmidade(r.umidade, equipamento));
+    if (equipamento.tipo === 'erro') l.push(equipamento.motivo); else if (equipamento.tipo === 'ok' && equipamento.aviso) l.push(equipamento.aviso);
   }
   l.push('', 'Método ASHRAE (Refrigeration cap. 24), fichas F-002 e F-007 do app.');
   return l.join('\n');
