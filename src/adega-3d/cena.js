@@ -9,6 +9,7 @@ import { CIDADES } from '../core/adega/clima';
 import { MICROCLIMA_ADEGA } from '../core/adega/microclima';
 import { VIDROS } from '../core/cargaTermica/transmissao';
 import { SERIE_HP } from '../camara-fria/equipamentos';
+import { ajustarMoldura, criarNavegacao } from '../camara-fria/navegar.js';
 import { desenharValvula } from '../camara-fria/valvula.js';
 import { CX, CZ, M, TX, TZ, UX, chapas, cil, cx, fazerCompressor, fazerCondensadora, fazerTanque, helices, hpTexto, m, por, red, ruido, textura, tubo } from '../camara-fria/pecas.js';
 import { calcular } from './carga';
@@ -186,10 +187,10 @@ function verDentro(sim) { const so = new Set(grupos.condensadora.flatMap((g) => 
 const suave = (a) => a * a * (3 - 2 * a);
 
 // ── Interação ──
-let alvoPorta = 0, voo = null, vista = GERAL, brilho = 0, transparente = false;
+let alvoPorta = 0, voo = null, nav = null, vista = GERAL, brilho = 0, transparente = false;
 const escala = () => { const a = tela.clientWidth / tela.clientHeight; return Math.max(1, 1.28 / a); };
 function voar(v) {
-  vista = v; const f = new T.Vector3(...v.foco), p = new T.Vector3(...v.de).normalize().multiplyScalar(v.d * (v === GERAL ? escala() : Math.sqrt(escala()))).add(f);
+  nav?.sair(); vista = v; const f = new T.Vector3(...v.foco), p = new T.Vector3(...v.de).normalize().multiplyScalar(v.d * (v === GERAL ? escala() : Math.sqrt(escala()))).add(f);
   p.y = Math.max(p.y, 0.15);
   if (semMovimento) { ctl.target.copy(f); cam.position.copy(p); voo = null; return; }
   voo = { f0: ctl.target.clone(), p0: cam.position.clone(), f, p, t: 0 };
@@ -247,7 +248,7 @@ let pedido = 0;
 function mudarMedida(k, v, recado) {
   med[k] = ajustarMedida(k, v); mostrarMedidas(recado); caber(); calcularCarga(); guardar('medidas', med);
   if (!pedido) pedido = requestAnimationFrame(() => {
-    pedido = 0; montar(); voo = null; vista = GERAL; // mantém o ângulo de quem está olhando e só reenquadra
+    pedido = 0; montar(); if (nav?.aPe) return; voo = null; vista = GERAL; // mantém o ângulo de quem está olhando e só reenquadra
     const d = cam.position.clone().sub(ctl.target).normalize().multiplyScalar(GERAL.d * escala()); ctl.target.set(...GERAL.foco); cam.position.copy(ctl.target).add(d);
   });
 }
@@ -329,15 +330,18 @@ addEventListener('message', (e) => { if (e.source === parent && e.origin === loc
 $('geral').onclick = () => { escolher(null); voar(GERAL); };
 
 const raio = new T.Raycaster(), ponto = new T.Vector2(); let ini = null, dedos = 0;
+function pecaEm(x, y) {
+  const b = tela.getBoundingClientRect(); ponto.set(((x - b.left) / b.width) * 2 - 1, 1 - ((y - b.top) / b.height) * 2); raio.setFromCamera(ponto, cam);
+  const visivel = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  let o = raio.intersectObject(sala, true).find((h) => visivel(h.object) && !(transparente && chapas.includes(h.object)))?.object; while (o && !o.userData.peca) o = o.parent; return o?.userData.peca;
+}
 tela.addEventListener('pointerdown', (e) => { dedos++; ini = dedos === 1 ? [e.clientX, e.clientY, performance.now()] : null; voo = null; });
 const solta = () => { dedos = Math.max(0, dedos - 1); };
 tela.addEventListener('pointercancel', () => { solta(); ini = null; });
 tela.addEventListener('pointerup', (e) => {
   solta(); if (!ini || Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) > 9 || performance.now() - ini[2] > 600) return; ini = null;
-  const b = tela.getBoundingClientRect(); ponto.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); raio.setFromCamera(ponto, cam);
-  const visivel = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-  const a = raio.intersectObject(sala, true).find((h) => visivel(h.object) && !(transparente && chapas.includes(h.object))); if (!a) return escolher(null);
-  let o = a.object; while (o && !o.userData.peca) o = o.parent; if (o) { if (aba === 'medidas' || aba === 'carga') abrirAba('pecas'); escolher(o.userData.peca); }
+  const o = pecaEm(e.clientX, e.clientY); if (!o) return escolher(null);
+  if (aba === 'medidas' || aba === 'carga') abrirAba('pecas'); escolher(o);
 });
 tela.addEventListener('wheel', () => { voo = null; }, { passive: true });
 tela.addEventListener('keydown', (e) => {
@@ -351,13 +355,18 @@ function esconder() {
   const p = cam.position, z0 = origem[1] - med.l / 2, v = { fundo: !corte || p.z > z0 - 0.1, esquerda: !corte || p.x > origem[0] - med.c / 2 - 0.1, direita: (!corte && !atual) || vista.fora || p.x < 2.1 || p.z - z0 > 0.6 * (p.x - 2.1) };
   let mudou = false; for (const k in v) if (par[k].visible !== v[k]) { par[k].visible = v[k]; mudou = true; } if (mudou) r.shadowMap.needsUpdate = true;
 }
-let larg = 0, alt = 0, mexeu = false;
+let larg = 0, alt = 0, mexeu = false; const ANDANDO = {}; // vista de quem anda pelo desenho: não reenquadra sozinha
 ctl.addEventListener('start', () => { mexeu = true; });
 function ajustar() {
   const w = $('cena').clientWidth, h = $('cena').clientHeight; if (!w || !h || (w === larg && h === alt)) return;
   const antes = larg; larg = w; alt = h; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-  if (reenquadrar && antes) { reenquadrar = false; voar(atual ? PECAS[atual] : GERAL); } else if (!antes || (!mexeu && vista === GERAL)) { voar(GERAL); if (voo) { ctl.target.copy(voo.f); cam.position.copy(voo.p); voo = null; } }
+  if (nav?.aPe) reenquadrar = false; else if (reenquadrar && antes) { reenquadrar = false; voar(atual ? PECAS[atual] : GERAL); } else if (!antes || (!mexeu && vista === GERAL)) { voar(GERAL); if (voo) { ctl.target.copy(voo.f); cam.position.copy(voo.p); voo = null; } }
 }
+nav = criarNavegacao({
+  cam, ctl, tela, cena: $('cena'), geral: () => GERAL, voltar: () => { escolher(null); voar(GERAL); }, pecaEm: (x, y) => PECAS[pecaEm(x, y)]?.nome,
+  aoMover() { voo = null; mexeu = true; }, aoAndar() { ini = null; vista = ANDANDO; },
+});
+ajustarMoldura();
 const obs = new ResizeObserver(ajustar); obs.observe($('cena')); ajustar();
 escolher(null); r.shadowMap.needsUpdate = true;
 const rel = new T.Clock();
@@ -366,9 +375,9 @@ r.setAnimationLoop(() => {
   if (!semMovimento) helices.forEach((h, i) => { h.rotation.z -= dt * (14 + (i % 3)); });
   if (aberta !== alvoPorta) { aberta = alvoPorta > aberta ? Math.min(1, aberta + dt / 1.1) : Math.max(alvoPorta, aberta - dt / 1.1); moverFolha(suave(aberta)); r.shadowMap.needsUpdate = true; }
   if (voo) { voo.t = Math.min(1, voo.t + dt / 0.9); const s = 1 - (1 - voo.t) ** 3; ctl.target.lerpVectors(voo.f0, voo.f, s); cam.position.lerpVectors(voo.p0, voo.p, s); if (voo.t === 1) voo = null; }
-  ctl.update(); esconder();
+  nav.passo(dt); ctl.update(); esconder();
   if (atual) { brilho = Math.max(0, brilho - dt / 1.6); const q = (atual === 'expansao' ? 0.12 : 0.4) * brilho; PECAS[atual].mats.forEach((k) => { if (k.userData.e.getHex()) return; k.emissive.set(0x1f8dff); k.emissiveIntensity = q; }); }
   acertarEtiquetas(); r.render(cena, cam);
   if (!window.pronta) { window.pronta = true; $('aviso').remove(); }
 });
-if (import.meta.env.DEV) window.teste = { montar, escolher, trocar, mudarMedida, cam, ctl, r, sol, quadro() { ctl.update(); esconder(); acertarEtiquetas(); r.shadowMap.needsUpdate = true; r.render(cena, cam); return tela.toDataURL('image/png'); }, info: () => r.info.render };
+if (import.meta.env.DEV) window.teste = { montar, escolher, trocar, mudarMedida, cam, ctl, nav, r, sol, quadro() { ctl.update(); esconder(); acertarEtiquetas(); r.shadowMap.needsUpdate = true; r.render(cena, cam); return tela.toDataURL('image/png'); }, info: () => r.info.render };

@@ -7,11 +7,14 @@ import { useCamada } from './comp/camadas';
 
 function Simulador3D({ src, nome }: { src: string; nome: string }) {
   const [cheia, setCheia] = useState(false);
+  const [altura, setAltura] = useState(0); // a página mede o próprio conteúdo no celular; 0 = altura da folha de estilo
   const pagina = useRef<HTMLIFrameElement>(null);
   // O botão de tela cheia fica na página do 3D; aqui a moldura só estica.
   useEffect(() => {
     const ouvir = (e: MessageEvent) => {
-      if (e.source === pagina.current?.contentWindow && e.origin === location.origin && typeof e.data?.camaraFriaCheia === 'boolean') setCheia(e.data.camaraFriaCheia);
+      if (e.source !== pagina.current?.contentWindow || e.origin !== location.origin) return;
+      if (typeof e.data?.camaraFriaCheia === 'boolean') setCheia(e.data.camaraFriaCheia);
+      if (Number.isFinite(e.data?.camaraFriaAltura)) setAltura(e.data.camaraFriaAltura);
     };
     window.addEventListener('message', ouvir);
     return () => window.removeEventListener('message', ouvir);
@@ -20,7 +23,7 @@ function Simulador3D({ src, nome }: { src: string; nome: string }) {
   useCamada(cheia, () => { setCheia(false); pagina.current?.contentWindow?.postMessage({ camaraFriaCheia: false }, location.origin); });
   return (
     <section class={`camara-fria${cheia ? ' camara-fria-cheia' : ''}`}>
-      <iframe ref={pagina} src={src} title={nome} />
+      <iframe ref={pagina} src={src} title={nome} style={altura && !cheia ? { height: `${altura}px` } : undefined} />
     </section>
   );
 }
