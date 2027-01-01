@@ -41,7 +41,7 @@ import { Controladores } from './Controladores';
 import { AjudaVet } from './mais/AjudaVet';
 import { Vinhos } from './mais/Vinhos';
 import { CargaTermica } from './CargaTermica';
-import { CamaraFria } from './CamaraFria';
+import { Adega3D, CamaraFria } from './CamaraFria';
 import { Projetos } from './Projetos';
 import { Compressores } from './Compressores';
 import { EscolhaBarra, itensDaBarra } from './mais/EscolhaBarra';
@@ -670,6 +670,7 @@ export function App() {
         {aba === 'consulta' && fichaConsulta === 'controladores' && <Controladores cadastro={cadastro} />}
         {aba === 'consulta' && fichaConsulta === 'carga' && <CargaTermica cfg={cfg} />}
         {aba === 'consulta' && fichaConsulta === 'camara' && <CamaraFria />}
+        {aba === 'consulta' && fichaConsulta === 'adega3d' && <Adega3D />}
         {aba === 'consulta' && fichaConsulta === 'projetos' && <Projetos />}
 
         {aba === 'aparelhos' && (fichaAparelhosVista === 'vivo' || fichaAparelhosVista === 'grafico' || fichaAparelhosVista === 'vacuometro') && <SeletorModoDiagnostico compacto />}

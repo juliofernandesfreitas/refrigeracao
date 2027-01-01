@@ -15,6 +15,18 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-01 20:00',
+    versao: '0.1.227',
+    titulo: 'Adega 3D: dez modelos para casa e apartamento',
+    itens: [
+      'Em Consulta › Adega 3D, escolha entre dez modelos: clássica, de vidro, divisória, embaixo da escada, embutida, porão, industrial, canto da sala, despensa e espaço gourmet.',
+      'Mude comprimento, largura e altura e o desenho acompanha na hora.',
+      'No modo Carga térmica, a conta sugere e monta a evaporadora preta de teto (Serraff FD 250), a condensadora, o motor e a válvula de expansão.',
+      'No modo Livre, você escolhe cada peça. Dá para trocar também o tipo de vidro.',
+      'Tem tela cheia, e cada peça tocada explica o que faz.',
+    ],
+  },
+  {
     id: '2027-01-01 09:00',
     versao: '0.1.226',
     titulo: 'Carga térmica de adega: modo rápido e conferência',

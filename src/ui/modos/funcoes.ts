@@ -52,6 +52,7 @@ export const FUNCOES: readonly Funcao[] = [
   F('Controladores', 'full gauge parâmetros degelo diagrama', 'Consulta', 'Câmara', 'Agir', tela('controladores')),
   F('Carga térmica', 'watts btu câmara adega', 'Consulta', 'Câmara', 'Agir', tela('carga')),
   F('Câmara fria 3D', 'simulador carga térmica evaporadora condensadora motor hp', 'Consulta', 'Câmara', 'Agir', tela('camara')),
+  F('Adega 3D', 'simulador vinho garrafas carga térmica evaporadora serraff cave motor hp vidro', 'Consulta', 'Adega', 'Agir', tela('adega3d')),
   F('Vinhos da adega', 'temperatura serviço', 'Consulta', 'Câmara', 'Chegar', tela('vinhos')),
   F('Projetos e 3D', 'planta pdf modelo', 'Consulta', 'Câmara', 'Chegar', tela('projetos')),
   F('Simulador do ciclo', 'vulkan canvas animação', 'Consulta', 'Sistema', 'Entender', tela('simulador')),

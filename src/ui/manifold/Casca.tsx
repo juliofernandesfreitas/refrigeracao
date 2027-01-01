@@ -21,7 +21,7 @@ import type { ArExterno } from '../automatico';
 import type { Cadastro } from '../cadastro';
 import { fmt } from '../campos';
 import { CargaTermica } from '../CargaTermica';
-import { CamaraFria } from '../CamaraFria';
+import { Adega3D, CamaraFria } from '../CamaraFria';
 import { ComoMedirFolha } from '../ComoMedirFolha';
 import { Compressores } from '../Compressores';
 import type { Config } from '../config';
@@ -235,6 +235,7 @@ export function Casca(p: PropsCasca) {
       case 'simulador': return <SimuladorExploradorAdiado cfg={cfg} leituras={leituras} fluido={p.fluido} />;
       case 'carga': return <CargaTermica cfg={cfg} />;
       case 'camara': return <CamaraFria />;
+      case 'adega3d': return <Adega3D />;
       case 'vinhos': return <Vinhos cfg={cfg} set={p.set} />;
       case 'projetos': return <Projetos />;
       default: return null;

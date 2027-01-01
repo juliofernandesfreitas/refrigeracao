@@ -121,7 +121,7 @@ export default defineConfig({
     }),
     pacoteAtualizacao(),
   ],
-  // Duas páginas: o app e o simulador da câmara fria, que só carrega quando a tela dele abre.
-  build: { rollupOptions: { input: ['index.html', 'camara-fria.html'] } },
+  // Três páginas: o app e os simuladores da câmara fria e da adega, que só carregam quando a tela deles abre.
+  build: { rollupOptions: { input: ['index.html', 'camara-fria.html', 'adega-3d.html'] } },
   test: { include: ['tests/**/*.test.ts', 'netlify/**/*.test.ts'] },
 });

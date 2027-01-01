@@ -9,7 +9,7 @@ import type { NomeIcone } from './comp/Icone';
 /** Telas que têm dicas: "aba.ficha". */
 export type TelaDica =
   | 'diag.leituras' | 'diag.resultado' | 'diag.estatica' | 'diag.equalizar'
-  | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador' | 'consulta.compressores' | 'consulta.controladores' | 'consulta.carga' | 'consulta.camara' | 'consulta.projetos'
+  | 'consulta.pt' | 'consulta.linha' | 'consulta.vet' | 'consulta.faixas' | 'consulta.vinhos' | 'consulta.simulador' | 'consulta.compressores' | 'consulta.controladores' | 'consulta.carga' | 'consulta.camara' | 'consulta.adega3d' | 'consulta.projetos'
   | 'aparelhos.vivo' | 'aparelhos.vacuometro' | 'aparelhos.alicate' | 'aparelhos.gravacoes' | 'aparelhos.relogio' | 'aparelhos.transmissao' | 'aparelhos.foto' | 'aparelhos.bluetooth'
   | 'servico.agenda' | 'servico.atendimentos' | 'servico.equipamentos' | 'servico.ficha';
 
@@ -54,6 +54,8 @@ export const DICAS: readonly Dica[] = [
     texto: 'Busque a controladora pelo nome ou modelo. Em Parâmetros busque pelo código (F01, r.d) ou palavra (degelo). Em Diagrama estão os bornes e o limite de cada relé.' },
   { id: 'consulta-camara-3d', tela: 'consulta.camara', icone: 'planta', titulo: 'Monte a câmara e veja o equipamento',
     texto: 'Em Medidas, ponha o tamanho; em Carga, marque os produtos. O desenho já carrega a evaporadora e a condensadora. No modo Livre você escolhe tudo.' },
+  { id: 'consulta-adega-3d', tela: 'consulta.adega3d', icone: 'planta', titulo: 'Dez adegas para medir e mostrar ao cliente',
+    texto: 'Escolha o modelo, acerte as medidas e veja a evaporadora, a condensadora e o motor que a carga pede.' },
   { id: 'consulta-carga-adega', tela: 'consulta.carga', icone: 'taca', titulo: 'Carga térmica da adega',
     texto: 'Preencha medidas, paredes e o ar em volta. Em Resultado vem a carga com a conta de cada parcela; em Equipamentos, o evaporador, o compressor e o condensador.' },
   { id: 'consulta-projetos', tela: 'consulta.projetos', icone: 'prancheta', titulo: 'Projetos da obra',
@@ -94,7 +96,7 @@ export const ABAS_DICAS: { id: string; nome: string; telas: { tela: TelaDica; no
   { id: 'consulta', nome: 'Consulta', telas: [
     { tela: 'consulta.pt', nome: 'P×T' }, { tela: 'consulta.linha', nome: 'Linha' }, { tela: 'consulta.vet', nome: 'VET' },
     { tela: 'consulta.faixas', nome: 'Faixas' }, { tela: 'consulta.vinhos', nome: 'Vinhos' }, { tela: 'consulta.simulador', nome: 'Simulador' }, { tela: 'consulta.compressores', nome: 'Compressores' },
-    { tela: 'consulta.controladores', nome: 'Controladores' }, { tela: 'consulta.carga', nome: 'Carga térmica' }, { tela: 'consulta.camara', nome: 'Câmara fria 3D' }, { tela: 'consulta.projetos', nome: 'Projetos' } ] },
+    { tela: 'consulta.controladores', nome: 'Controladores' }, { tela: 'consulta.carga', nome: 'Carga térmica' }, { tela: 'consulta.camara', nome: 'Câmara fria 3D' }, { tela: 'consulta.adega3d', nome: 'Adega 3D' }, { tela: 'consulta.projetos', nome: 'Projetos' } ] },
   { id: 'aparelhos', nome: 'Aparelhos', telas: [
     { tela: 'aparelhos.vivo', nome: 'Ao vivo' }, { tela: 'aparelhos.vacuometro', nome: 'Vacuômetro' }, { tela: 'aparelhos.alicate', nome: 'Alicate' },
     { tela: 'aparelhos.gravacoes', nome: 'Gravações' },

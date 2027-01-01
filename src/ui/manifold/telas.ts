@@ -30,7 +30,7 @@ export const FICHAS_SERVICOS: readonly { id: FichaServicos; nome: string }[] = [
 ];
 
 export type Ferramenta =
-  | 'pt' | 'fluido' | 'linha' | 'estatica' | 'equalizar' | 'vet' | 'compressores' | 'controladores' | 'simulador' | 'carga' | 'camara' | 'vinhos' | 'projetos';
+  | 'pt' | 'fluido' | 'linha' | 'estatica' | 'equalizar' | 'vet' | 'compressores' | 'controladores' | 'simulador' | 'carga' | 'camara' | 'adega3d' | 'vinhos' | 'projetos';
 
 export interface OpcaoFerramenta {
   id: Ferramenta;
@@ -61,6 +61,7 @@ export const GRUPOS_FERRAMENTAS: readonly { nome: string; itens: readonly OpcaoF
   { nome: 'Projeto', itens: [
     { id: 'carga', nome: 'Carga térmica', icone: 'floco', palavras: 'adega câmara btu watts evaporador seleção' },
     { id: 'camara', nome: 'Câmara fria 3D', icone: 'planta', palavras: 'simulador carga térmica evaporadora condensadora motor hp ventiladores carne bebida porta' },
+    { id: 'adega3d', nome: 'Adega 3D', icone: 'planta', palavras: 'simulador vinho garrafas carga térmica evaporadora serraff cave condensadora motor hp vidro' },
     { id: 'vinhos', nome: 'Vinhos da adega', icone: 'taca', palavras: 'temperatura de serviço tinto branco espumante' },
     { id: 'projetos', nome: 'Plantas e 3D', icone: 'planta', palavras: 'projeto pdf glb modelo obra visualizador' },
   ] },
@@ -119,7 +120,7 @@ export function tituloDaAba(aba: AbaManifold, hoje: Date): string {
 const DICA_DA_TELA: Partial<Record<Tela, TelaDica>> = {
   resultado: 'diag.resultado', estatica: 'diag.estatica', equalizar: 'diag.equalizar', pt: 'consulta.pt', linha: 'consulta.linha', vet: 'consulta.vet',
   faixas: 'consulta.faixas', vinhos: 'consulta.vinhos', simulador: 'consulta.simulador', compressores: 'consulta.compressores', controladores: 'consulta.controladores',
-  carga: 'consulta.carga', camara: 'consulta.camara', projetos: 'consulta.projetos', instrumentos: 'aparelhos.vivo', gravacao: 'aparelhos.gravacoes', relogio: 'aparelhos.relogio', transmissao: 'aparelhos.transmissao',
+  carga: 'consulta.carga', camara: 'consulta.camara', adega3d: 'consulta.adega3d', projetos: 'consulta.projetos', instrumentos: 'aparelhos.vivo', gravacao: 'aparelhos.gravacoes', relogio: 'aparelhos.relogio', transmissao: 'aparelhos.transmissao',
   foto: 'aparelhos.foto', bluetooth: 'aparelhos.bluetooth', equipamento: 'servico.ficha',
 };
 

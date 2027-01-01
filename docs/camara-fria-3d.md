@@ -8,6 +8,7 @@ Simulador pedido pelo Júlio: câmara fria em 3D com medidas, produtos, porta, e
 |---|---|
 | `camara-fria.html` | Página própria, com o visual e os controles |
 | `src/camara-fria/cena.js` | Desenho 3D (three.js 0.180.0) e a tela |
+| `src/camara-fria/pecas.js`, `tela.css` | Peças e visual comuns com a [adega 3D](adega-3d.md) |
 | `src/camara-fria/carga.ts` | Monta a entrada e chama as contas de `src/core` |
 | `src/camara-fria/equipamentos.ts` | Tabelas de catálogo e a escolha de motor e evaporadora |
 | `src/ui/CamaraFria.tsx` | Abre a página dentro do app, com tela cheia |
@@ -76,4 +77,3 @@ Aproximações:
 
 1. Testar o APK no celular e ajustar o que aparecer.
 2. Verduras e outros produtos que faltam: precisam do calor específico de fonte aprovada.
-3. Depois da câmara fria pronta, a adega de vinho.
