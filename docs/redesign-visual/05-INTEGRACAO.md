@@ -59,7 +59,7 @@ Medido no Chromium do servidor, **não no celular**. Sem freio da CPU, a maior t
 
 ## Foco e câmara fria 3D (01/01/2027)
 
-Pedido do Júlio. Ligados ao tema Modos, **sem publicar**: a publicação depende da autorização dele, depois de ver a fluidez do 3D no celular pelo Lab 0.9.
+Pedido do Júlio, que autorizou a publicação como **0.1.220** em 01/01/2027.
 
 - **Foco:** modo novo, versões Grande (I2) e Mínimo (I1), em `src/ui/modos/i.tsx`. Uma medida por vez; "De longe" gira e amplia o número.
 - **Supervisório, 3D (H):** terceira versão, em `h.tsx` e `tela3d.ts`. WebGL puro, sem dependência nova. Só redesenha quando a câmera se move; leitura nova só atualiza as etiquetas. Não é buscada antes de ser escolhida. Se o 3D não abrir ou cair, a tela avisa e oferece o Avançado.
@@ -72,7 +72,7 @@ Com letra de 130%, um alerta comprido da barra pode ser cortado na segunda linha
 
 **Não verificado:** fluidez e gasto do 3D no celular.
 
-**Próximo passo:** o Júlio avaliar no Lab 0.9 e decidir a publicação.
+**Próximo passo:** o Júlio usar no celular e dizer se o 3D fica fluido; o Lab 0.9 mede, se precisar.
 
 ## Ficou para depois
 
