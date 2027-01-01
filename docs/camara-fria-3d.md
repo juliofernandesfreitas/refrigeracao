@@ -11,6 +11,7 @@ Simulador pedido pelo Júlio: câmara fria em 3D com medidas, produtos, porta, e
 | `src/camara-fria/carga.ts` | Monta a entrada e chama as contas de `src/core` |
 | `src/camara-fria/equipamentos.ts` | Tabelas de catálogo e a escolha de motor e evaporadora |
 | `src/ui/CamaraFria.tsx` | Abre a página dentro do app, com tela cheia |
+| `src/camara-fria/valvula.js` | Desenho da válvula de expansão, do distribuidor e da solenoide |
 | `tests/camara-fria.test.ts` | Testes das tabelas, da escolha e da carga |
 
 A página fica separada para o 3D só carregar quando a tela abre e não mexer no resto do app. Entra no cache e funciona sem internet.
@@ -44,6 +45,8 @@ Transcritas dos catálogos enviados pelo Júlio em 2027-01-01. Não são regra d
 - O folheto tem outra capacidade nominal (edição anterior). Dele só entra a proporção entre a condição de trabalho e a nominal. A nominal é a do catálogo enviado.
 - Equalização externa com distribuidor de líquido: regra do fabricante ([ficha técnica T2/TE2](https://assets.danfoss.com/documents/latest/582974/AI556829249127en-000101.pdf): "External pressure equalization should always be used on systems with liquid distributors") e da ficha F-001.
 - **O catálogo da válvula não diz quais evaporadoras têm distribuidor, e os das evaporadoras também não.** No automático, a de 1 ventilador pequeno parte sem distribuidor e as outras partem com. É ponto de partida, a confirmar com o fabricante da evaporadora. A pessoa muda em Tipos › Distribuidor.
+
+Desenho: a forma segue as fotos do catálogo (p. 4 e 6), sem marca. A válvula é angular: o líquido entra por baixo e sai de lado. A de corpo maior tem duas partes presas por parafusos. Está um pouco maior que a real para aparecer bem no celular, e as posições dos tubos são ilustrativas.
 
 Aproximações:
 
