@@ -1,6 +1,6 @@
 # 05 · Integração dos quatro modos no aplicativo
 
-Estado em 2026-12-31. Branch `claude/sharp-archimedes-8l4u9c`, PR 204 em rascunho. **Merge e publicação dependem de autorização expressa do Júlio.**
+Estado em 2027-01-01: publicado na 0.1.219, com autorização do Júlio (PR 209, merge `66f88d2`, [Release apk-219](https://github.com/juliofernandesfreitas/refrigeracao/releases/tag/apk-219)). **Toda nova publicação depende de nova autorização expressa.**
 
 ## O que entrou
 
@@ -75,7 +75,7 @@ O Júlio decidiu que as correções para o **Galaxy S24 FE**, de hardware inferi
 
 ## 0.1.219: visual próprio no aplicativo inteiro (31/12/2026)
 
-Pedido do Júlio: **quem escolhe o tema novo não quer ver o antigo.** Até a 0.1.218, só a tela inicial de cada modo era nova. Agora todas as telas têm o desenho do modo. **Falta autorização para mesclar e publicar.**
+Pedido do Júlio: **quem escolhe o tema novo não quer ver o antigo.** Até a 0.1.218, só a tela inicial de cada modo era nova. Agora todas as telas têm o desenho do modo. **Publicado em 01/01/2027, com autorização do Júlio.**
 
 **O que mudou**
 
@@ -106,4 +106,4 @@ Pedido do Júlio: **quem escolhe o tema novo não quer ver o antigo.** Até a 0.
 
 **Não verificado:** Bluetooth com o manifold de verdade, 120 FPS, consumo e leitura ao sol. Só no celular.
 
-**Próximo passo:** o Júlio avalia o Refri Teste. Depois, com autorização, mesclar a PR e conferir o número do APK publicado.
+**Próximo passo:** o Júlio avalia a 0.1.219 no celular. O APK publicado foi conferido: mesma assinatura da 0.1.218, código 219 e conteúdo igual ao da atualização automática.
