@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calcular, estoqueMaximo } from '../src/camara-fria/carga';
-import { MOTORES_BAIXA, MOTORES_MEDIA, SERIE_HP, capacidadeMotor, comprimentoEvap, escolherEvaporadora, escolherMotor } from '../src/camara-fria/equipamentos';
+import { MOTORES_BAIXA, MOTORES_MEDIA, SERIE_HP, capacidadeMotor, comprimentoEvap, escolherEvaporadora, escolherMotor, escolherValvula, temDistribuidor } from '../src/camara-fria/equipamentos';
 
 const KCAL = 4186.8 / 3600;
 const fora = { tbs: 32, tbu: 25, alt: 760 };
@@ -58,6 +58,26 @@ describe('evaporadora da câmara fria', () => {
     const pequeno = escolherEvaporadora(1e9, -4, 6, 3);
     expect(pequeno.falta).toBe(true);
     expect(escolherEvaporadora(pequeno.cap * pequeno.qtd * 0.99, -4, 6, 3).tipo[0]).toBe('g');
+  });
+});
+
+describe('válvula de expansão da câmara fria', () => {
+  it('na condição nominal do catálogo dá a capacidade nominal', () => {
+    expect(escolherValvula(3690, 4.4, 38)).toMatchObject({ orificio: '02', grande: false });
+    expect(escolherValvula(3690, 4.4, 38).cap).toBeCloseTo(3700, 6);
+    expect(escolherValvula(18000, 4.4, 38)).toMatchObject({ orificio: '02', grande: true });
+  });
+  it('pega o menor orifício que atende, e evaporação mais fria pede orifício maior', () => {
+    for (const w of [500, 1300, 3200, 6000, 9000, 20000]) for (const te of [-4, -25]) {
+      const v = escolherValvula(w, te, 43); expect(v.falta).toBe(false); expect(v.cap).toBeGreaterThanOrEqual(w * 0.97);
+    }
+    expect(escolherValvula(3200, -4, 43).orificio).toBe('02');
+    expect(escolherValvula(3200, -25, 43).orificio).toBe('03');
+    expect(escolherValvula(1e6, -4, 43).falta).toBe(true);
+  });
+  it('distribuidor: a escolha da pessoa vale; no automático só a de 1 ventilador parte sem', () => {
+    expect([temDistribuidor('v1', 'auto'), temDistribuidor('v2', 'auto'), temDistribuidor('g1', 'auto')]).toEqual([false, true, true]);
+    expect([temDistribuidor('v1', 'com'), temDistribuidor('v6', 'sem')]).toEqual([true, false]);
   });
 });
 

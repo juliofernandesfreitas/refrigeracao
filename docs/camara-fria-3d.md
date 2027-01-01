@@ -34,8 +34,21 @@ Transcritas dos catálogos enviados pelo Júlio em 2027-01-01. Não são regra d
 | Motor de 1½ HP para cima | Danfoss, catálogo de seleção 11/2020: HP nas p. 113–116, capacidade nas p. 88, 105 e 106 | R-404A. Herméticos: superaquecimento de 10 K, sem sub-resfriamento. Semi-herméticos: sucção a 20 °C, sem sub-resfriamento |
 | Evaporadora de ventilador pequeno | Mipal, linha Mi GS2 | R-22, DT 6 K, corrigida para R-404A por 0,983 |
 | Evaporadora de ventilador de 450 mm | Serraff, linha Force, p. 11 | R-404A |
+| Válvula pequena (orifícios 0X a 06) | Danfoss, mesmo catálogo, p. 5 (numeração impressa): capacidade nominal com R-404A. Correção por temperatura: [folheto T2/TE2](https://assets.danfoss.com/documents/latest/91680/AD000086414294en-000401.pdf) | Nominal: evaporação 4,4 °C, condensação 38 °C. Correção: 4 K de sub-resfriamento |
+| Válvula de corpo maior (orifícios 02 a 07) | Danfoss, mesmo catálogo, p. 8 | Nominal, sempre com equalização externa |
+
+## Válvula de expansão
+
+- Atende à proposta P8 da ficha F-001: orifício pela tabela do fabricante, corrigido para a condição de trabalho. O alvo é trabalhar entre 70% e 100%; abaixo de 50% a tela avisa.
+- O orifício é escolhido pela capacidade da evaporadora, uma válvula para cada uma.
+- O folheto tem outra capacidade nominal (edição anterior). Dele só entra a proporção entre a condição de trabalho e a nominal. A nominal é a do catálogo enviado.
+- Equalização externa com distribuidor de líquido: regra do fabricante ([ficha técnica T2/TE2](https://assets.danfoss.com/documents/latest/582974/AI556829249127en-000101.pdf): "External pressure equalization should always be used on systems with liquid distributors") e da ficha F-001.
+- **O catálogo da válvula não diz quais evaporadoras têm distribuidor, e os das evaporadoras também não.** No automático, a de 1 ventilador pequeno parte sem distribuidor e as outras partem com. É ponto de partida, a confirmar com o fabricante da evaporadora. A pessoa muda em Tipos › Distribuidor.
 
 Aproximações:
+
+- Válvula de corpo maior: usa a correção por temperatura do orifício 06. A confirmar no programa de seleção do fabricante.
+- Perda de pressão no distribuidor não entra na conta.
 
 - Motor e evaporadora: interpolação linear entre os pontos da tabela. Fora dela vale a ponta.
 - Evaporadora pequena para outro DT: proporção a partir de 6 K.

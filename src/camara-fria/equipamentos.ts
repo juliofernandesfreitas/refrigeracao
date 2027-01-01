@@ -115,3 +115,49 @@ export function escolherEvaporadora(w: number, evap: number, dt: number, parede:
   }
   return maior;
 }
+
+// ── Válvula de expansão ──
+const TE_VALVULA = [-40, -35, -30, -10, 0], TC_VALVULA = [25, 35, 45, 55];
+/**
+ * Válvula pequena, R-404A: [orifício, capacidade nominal em kW, capacidade por condensação e evaporação].
+ * A nominal (evaporação 4,4 °C, condensação 38 °C) é do catálogo de 11/2020. A tabela por temperatura é de uma edição anterior, com outra
+ * nominal: dela só entra a proporção entre a condição de trabalho e a nominal.
+ */
+const ORIFICIOS: readonly (readonly [string, number, readonly (readonly number[])[]])[] = [
+  ['0X', 0.64, [[0.33, 0.35, 0.37, 0.42, 0.41], [0.32, 0.34, 0.36, 0.42, 0.43], [0.29, 0.31, 0.33, 0.4, 0.42], [0.26, 0.28, 0.3, 0.37, 0.39]]],
+  ['00', 1.3, [[0.61, 0.66, 0.7, 0.85, 0.88], [0.59, 0.64, 0.69, 0.86, 0.92], [0.55, 0.6, 0.64, 0.83, 0.9], [0.48, 0.53, 0.57, 0.75, 0.82]]],
+  ['01', 2.6, [[0.96, 1.1, 1.2, 1.8, 2.1], [0.92, 1.1, 1.2, 1.8, 2.2], [0.85, 0.98, 1.1, 1.8, 2.1], [0.74, 0.86, 1.0, 1.7, 2.0]]],
+  ['02', 3.7, [[1.3, 1.5, 1.7, 2.6, 3.0], [1.2, 1.4, 1.7, 2.7, 3.2], [1.1, 1.3, 1.5, 2.6, 3.2], [0.82, 1.0, 1.3, 2.4, 2.9]]],
+  ['03', 6.3, [[2.4, 2.7, 3.1, 4.7, 5.4], [2.2, 2.6, 3.0, 4.8, 5.7], [1.9, 2.3, 2.7, 4.6, 5.7], [1.5, 1.8, 2.2, 4.2, 5.3]]],
+  ['04', 9.9, [[3.5, 4.0, 4.6, 7.0, 8.0], [3.3, 3.9, 4.5, 7.1, 8.5], [3.0, 3.5, 4.1, 6.9, 8.4], [2.4, 2.9, 3.5, 6.3, 7.8]]],
+  ['05', 13.0, [[4.5, 5.1, 5.8, 8.9, 10.2], [4.3, 4.9, 5.6, 9.0, 10.7], [3.8, 4.4, 5.2, 8.7, 10.6], [3.0, 3.7, 4.4, 7.9, 9.9]]],
+  ['06', 15.5, [[5.5, 6.2, 7.1, 10.8, 12.4], [5.2, 6.0, 6.9, 11.0, 13.1], [4.7, 5.5, 6.4, 10.6, 12.9], [3.8, 4.6, 5.4, 9.7, 12.1]]],
+];
+/** Válvula de corpo maior, sempre com equalização externa: [orifício, nominal em kW]. Sem tabela por temperatura: usa a proporção do orifício 06. */
+const ORIFICIOS_GRANDES: readonly (readonly [string, number])[] = [['02', 19], ['03', 25], ['04', 35], ['05', 49], ['06', 63], ['07', 81]];
+/** Capacidade (kW) da edição com temperaturas. De −10 a 0 °C segue em linha reta até a nominal, que fica um pouco acima do real (lado seguro). */
+function tabelaValvula(linhas: readonly (readonly number[])[], evap: number, cond: number) {
+  return interpolar(TC_VALVULA, linhas.map((l) => (evap > 0 ? l[4] + ((l[4] - l[3]) / 10) * evap : interpolar(TE_VALVULA, l, evap))), cond);
+}
+const TE_NOMINAL = 4.4, TC_NOMINAL = 38;
+const proporcao = (linhas: readonly (readonly number[])[], evap: number, cond: number) => tabelaValvula(linhas, evap, cond) / tabelaValvula(linhas, TE_NOMINAL, TC_NOMINAL);
+
+export interface ValvulaEscolhida { orificio: string; grande: boolean; cap: number; falta: boolean }
+/** A tabela por temperatura é arredondada a dois algarismos: até 3% de falta conta como igual. */
+const ARREDONDAMENTO = 0.97;
+/** O menor orifício que atende `w` watts (a capacidade de uma evaporadora) nesta evaporação e condensação. */
+export function escolherValvula(w: number, evap: number, cond: number): ValvulaEscolhida {
+  const opcoes = [
+    ...ORIFICIOS.map(([orificio, nominal, linhas]) => ({ orificio, grande: false, cap: nominal * 1000 * proporcao(linhas, evap, cond) })),
+    ...ORIFICIOS_GRANDES.map(([orificio, nominal]) => ({ orificio, grande: true, cap: nominal * 1000 * proporcao(ORIFICIOS[ORIFICIOS.length - 1][2], evap, cond) })),
+  ];
+  const serve = opcoes.find((x) => x.cap >= w * ARREDONDAMENTO);
+  return { ...(serve ?? opcoes[opcoes.length - 1]), falta: !serve };
+}
+
+export type Distribuidor = 'auto' | 'sem' | 'com';
+/**
+ * Tem distribuidor de líquido? Com ele, o fabricante da válvula manda usar sempre equalização externa.
+ * Os catálogos das evaporadoras não dizem: no automático, 1 ventilador pequeno parte sem distribuidor e as demais partem com. É ponto de partida, a confirmar na peça.
+ */
+export const temDistribuidor = (tipo: string, escolha: Distribuidor) => (escolha === 'auto' ? tipo !== 'v1' : escolha === 'com');
