@@ -1,25 +1,31 @@
-name: BCCT (sessão cega, teste no Windows)
+name: BCCT (sessão cega, testes)
 
-# Só testa os scripts do pacote da sessão cega, no PowerShell 5.1 e no 7, com o Claude Code verdadeiro ligado a uma API
-# simulada na própria máquina. Não usa segredo nem conta, não abre a tarefa e não publica nada.
+# Só testa os pacotes da sessão cega. No Windows: os scripts, no PowerShell 5.1 e no 7, com o Claude Code verdadeiro ligado
+# a uma API simulada na própria máquina. No Linux: a inspeção e a execução isolada do JavaScript devolvido.
+# Não usa segredo nem conta, não abre a tarefa e não publica nada.
 on:
   push:
     branches: [bcct/r-integracao]
     paths:
-      - 'tools/bcct/sessao-cega/f2-rb-3-v2/**'
+      - 'tools/bcct/sessao-cega/f2-rb-3-v3/**'
       - '.github/workflows/sessao-cega.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  V: tools/bcct/sessao-cega/f2-rb-3-v3
+  PYTHONUTF8: '1'
+
 jobs:
   windows:
-    runs-on: windows-latest
-    timeout-minutes: 20
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
+        sistema: [windows-latest, windows-11-arm]
         motor: [powershell, pwsh]
     steps:
       - uses: actions/checkout@v5
@@ -36,9 +42,33 @@ jobs:
           python-version: '3.12'
       - run: pip install pyyaml
       - run: npm install -g @anthropic-ai/claude-code@2.1.358
-      - name: Montar o pacote de teste, sem as fontes
-        run: python tools/bcct/sessao-cega/f2-rb-3-v2/montar.py --sem-fontes --saida pacote-teste --commit HEAD
-        env:
-          PYTHONUTF8: '1'
+      - name: Montar o pacote de teste e separar o script original do pacote 1
+        shell: bash
+        run: |
+          python $V/montar.py --sem-fontes --saida pacote-teste --commit HEAD
+          git show 4e4c465:tools/bcct/sessao-cega/f2-rb-3/iniciar.ps1 > pacote1-iniciar.ps1
       - name: Testar
-        run: ${{ matrix.motor }} -NoProfile -ExecutionPolicy Bypass -File tools/bcct/sessao-cega/f2-rb-3-v2/teste/testar.ps1 -Zip pacote-teste/F2-RB-3-sessao-cega-v2-teste.zip -ClaudeReal
+        run: ${{ matrix.motor }} -NoProfile -ExecutionPolicy Bypass -File ${{ env.V }}/teste/testar.ps1 -Zip pacote-teste/F2-RB-3-sessao-cega-v3-teste.zip -ClaudeReal -Pacote1 pacote1-iniciar.ps1 -Gerenciadas
+
+  retorno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git fetch --no-tags origin bcct/r-b-oraculos
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: pip install --break-system-packages pyyaml
+      - name: Dados de verdade, sem as fontes (os ensaios entram vazios)
+        run: |
+          python3 $V/montar.py --sem-fontes --saida pacote-teste --commit HEAD
+          unzip -q pacote-teste/F2-RB-3-sessao-cega-v3-teste.zip -d p
+          echo '[]' > p/F2-RB-3-cego-v3/lacre/dados/ensaios.json
+      - name: Testar a inspeção e o isolador
+        run: sudo env "PATH=$PATH" node $V/teste/testar-retorno.mjs p/F2-RB-3-cego-v3
