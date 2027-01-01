@@ -9,6 +9,8 @@ import { INTERVALO_VERIFICACAO_S, verificarGravacao, type ContextoVerificacao, t
 import { leiturasDeFora } from '../bluetooth/origem';
 import { ouvirManifold } from './ManifoldBluetooth';
 import { ouvirVacuometro } from './VacuometroTesto';
+import { ouvirSituacaoAlicate } from './AlicateBluetooth';
+import { correnteParaGravacao } from '../bluetooth/cms061';
 import { abrirBanco, type Banco } from './gravacoesBanco';
 
 export const CHAVE_AJUSTES_GRAVACAO = 'refrigeracao.gravacao.ajustes.v1';
@@ -68,7 +70,7 @@ export function iniciarGravacaoAutomatica(ctx: () => ContextoVerificacao, bancoP
     aoMudar: (g) => {
       const comecou = !atual && !!g;
       // Cópia rasa das séries: a tela compara pela identidade para saber se mudou.
-      atual = g ? { ...g, manifold: [...g.manifold], vacuometro: [...g.vacuometro], avisos: [...g.avisos], camara: [...g.camara] } : null;
+      atual = g ? { ...g, manifold: [...g.manifold], vacuometro: [...g.vacuometro], ...(g.alicate && { alicate: [...g.alicate] }), avisos: [...g.avisos], camara: [...g.camara] } : null;
       salvarAtual(atual, comecou);
       avisar();
     },
@@ -82,6 +84,11 @@ export function iniciarGravacaoAutomatica(ctx: () => ContextoVerificacao, bancoP
   ouvirVacuometro((s) => {
     if (s.leitura?.bateria != null) bateriaVacuometro = s.leitura.bateria;
     if (gravacaoAutomaticaLigada()) gravador!.vacuometro(s);
+  });
+  ouvirSituacaoAlicate((s, _, trocando) => {
+    if (!gravacaoAutomaticaLigada()) return;
+    const corrente = !trocando && s.leitura ? correnteParaGravacao(s.leitura) : null;
+    gravador!.alicate({ estado: s.estado, reconectando: s.reconectando, leitura: corrente === null ? null : { corrente } });
   });
   setInterval(() => { gravador!.tick(); verificarSeHora(); }, 10_000);
   // Se o app for para o fundo ou fechar, copia já o que está gravando.
@@ -155,6 +162,9 @@ export function verificarAgora(): void {
   avisoNovo = v;
   avisar();
 }
+
+/** A gravação em andamento (se houver) e as guardadas. */
+export const gravacoesAgora = (): Gravacao[] => (atual ? [atual, ...lista] : [...lista]);
 
 export interface EstadoGravacoes { lista: Gravacao[]; atual: Gravacao | null; automatica: boolean; avisoNovo: Verificacao | null; carregada: boolean; pausado: boolean }
 

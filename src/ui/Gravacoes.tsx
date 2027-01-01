@@ -13,15 +13,17 @@ import { CampoNumero, lerNumero } from './campos';
 import { UNIDADES, type UnidadePressao } from '../core/unidades';
 import { fmt } from './campos';
 import { Folha } from './comp/Folha';
+import { TemperaturaInterna } from './relatorio/TemperaturaInterna';
 import { Icone } from './comp/Icone';
 import {
   anotarGravacao, anotarTemperaturaCamara, apagarGravacao, dispensarAviso, encerrarGravacao, gravarDeNovo, ligarGravacaoAutomatica, salvarGravacaoAgora, useGravacoes, verificarAgora,
 } from './gravacoes';
 import { desconectarManifold } from './ManifoldBluetooth';
 import { desconectarVacuometro } from './VacuometroTesto';
+import { desconectarAlicate } from './AlicateBluetooth';
 import { INTERVALO_VERIFICACAO_S, ehDiagnostico, problemasDe, problemasOperacionais, sugestoesDeDiagnostico, type ItemAviso, type Verificacao } from '../core/avisosGravacao';
 
-const NOME: Record<string, string> = { manifold: 'Manifold', vacuometro: 'Vacuômetro' };
+const NOME: Record<string, string> = { manifold: 'Manifold', vacuometro: 'Vacuômetro', alicate: 'Alicate' };
 
 function quando(ms: number): string {
   return new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -43,6 +45,7 @@ function Numeros({ g, u }: { g: Gravacao; u: UnidadePressao }) {
     linhas.push({ nome: 'Vácuo', f: faixa(g.vacuometro.map((x) => x[1])), conv: (v) => v, casas: 0, uni: 'µ' });
     linhas.push({ nome: 'Ar', f: faixa(g.vacuometro.map((x) => x[3])), conv: (v) => v, casas: 1, uni: '°C' });
   }
+  if (g.alicate?.length) linhas.push({ nome: 'Corrente', f: faixa(g.alicate.map((x) => x[1])), conv: (v) => v, casas: 2, uni: 'A' });
   if (g.camara.length > 0) linhas.push({ nome: 'Câmara', f: faixa(g.camara.map((x) => x[1])), conv: (v) => v, casas: 1, uni: '°C' });
   const mostrar = linhas.filter((l) => l.f);
   if (mostrar.length === 0) return null;
@@ -180,7 +183,7 @@ export function CamaraAnotar({ atual, aoAnotar }: { atual: Gravacao; aoAnotar?: 
   );
 }
 
-export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
+export function Gravacoes({ unidade, aoSalvarVisita }: { unidade: UnidadePressao; aoSalvarVisita: () => void }) {
   const { lista, atual, automatica, carregada } = useGravacoes();
   const [abertaId, setAbertaId] = useState<string | null>(null);
   const aberta = lista.find((g) => g.id === abertaId) ?? null;
@@ -192,19 +195,22 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
           <input type="checkbox" checked={automatica} onChange={(e) => ligarGravacaoAutomatica((e.target as HTMLInputElement).checked)} />
           <span>
             <strong>Gravar sozinho</strong>
-            <small>Ao conectar o manifold ou o vacuômetro, o app começa a gravar as leituras. Ao desconectar, salva aqui. Se a conexão cair e voltar em até 2 minutos, continua na mesma gravação.</small>
+            <small>Ao conectar o manifold, o vacuômetro ou o alicate (com corrente na garra), o app começa a gravar as leituras. Ao desconectar, salva aqui. Se a conexão cair e voltar em até 2 minutos, continua na mesma gravação.</small>
           </span>
         </label>
       </section>
 
       <GravandoAgora unidade={unidade} />
 
+      {!atual && <TemperaturaInterna />}
+      <button type="button" class="botao botao-secundario largura-toda" onClick={aoSalvarVisita}>Salvar visita</button>
+
       {!carregada && lista.length === 0 && !atual && <p class="nota">Carregando as gravações…</p>}
 
       {carregada && lista.length === 0 && !atual && (
         <section class="cartao">
           <h2 class="cartao-titulo">Nenhuma gravação ainda</h2>
-          <p class="nota">Conecte o manifold ou o vacuômetro (em Ao vivo ou Vacuômetro). A gravação aparece aqui quando você desconectar.</p>
+          <p class="nota">Conecte o manifold, o vacuômetro ou o alicate. A gravação aparece aqui quando você desconectar.</p>
         </section>
       )}
 
@@ -276,9 +282,12 @@ export function GravandoAgora({ unidade, ondeFica = 'na lista abaixo', encerrarF
               <TabelaDatalog g={vivo} u={unidade} />
             </details>
           )}
-          <p class="nota ajuda">A cada 5 minutos o app olha as leituras e mostra na tela os possíveis problemas. Próxima verificação em {fmtDuracao(Math.max(0, (atual.avisos.at(-1)?.t ?? 0) + INTERVALO_VERIFICACAO_S - (Date.now() - atual.inicio) / 1000))}.</p>
-          <button type="button" class="botao botao-texto" onClick={verificarAgora}>Verificar agora</button>
-          <HistoricoAvisos g={atual} />
+          {/* As verificações olham só o manifold e o vacuômetro. */}
+          {atual.manifold.length + atual.vacuometro.length > 0 && (<>
+            <p class="nota ajuda">A cada 5 minutos o app olha as leituras e mostra na tela os possíveis problemas. Próxima verificação em {fmtDuracao(Math.max(0, (atual.avisos.at(-1)?.t ?? 0) + INTERVALO_VERIFICACAO_S - (Date.now() - atual.inicio) / 1000))}.</p>
+            <button type="button" class="botao botao-texto" onClick={verificarAgora}>Verificar agora</button>
+            <HistoricoAvisos g={atual} />
+          </>)}
           <button type="button" class="botao botao-principal largura-toda" onClick={encerrarGravacao}>
             <Icone nome="ok" />Parar de gravar e salvar
           </button>
@@ -446,6 +455,8 @@ interface PropsBarraColeta {
   aoVerGravacoes: () => void;
   /** Abre "Salvar atendimento" do Diagnóstico; ausente quando não há leituras na tela. */
   aoSalvarDiagnostico?: () => void;
+  /** Salvar a visita quando não há leitura digitada. */
+  aoSalvarVisita?: () => void;
   /** Onde a gravação fica guardada, como o técnico acha (muda no tema Manifold). */
   ondeFica?: string;
   /** Tema Manifold: desenha a própria faixa no lugar desta barra; tocar nela abre as verificações e a câmara. */
@@ -467,7 +478,7 @@ export interface PropsFaixa {
  * Barra fixa acima da navegação, em todas as telas, enquanto a coleta está gravando:
  * "Gravando · 12 min" e o botão Encerrar atendimento (para a gravação, salva e desconecta os instrumentos).
  */
-export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico, ondeFica = 'Aparelhos › Gravações', faixa: desenhar, aoVerAtual }: PropsBarraColeta) {
+export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico, aoSalvarVisita, ondeFica = 'Aparelhos › Gravações', faixa: desenhar, aoVerAtual }: PropsBarraColeta) {
   const { atual, lista } = useGravacoes();
   const [folha, setFolha] = useState<'fechada' | 'confirmar' | 'pronto'>('fechada');
   const [idSalva, setIdSalva] = useState<string | null>(null);
@@ -482,7 +493,7 @@ export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico, ondeFica = 'A
   const encerrar = async (desconectar: boolean) => {
     const id = atual?.id;
     encerrarGravacao();
-    if (desconectar) { await desconectarManifold(); await desconectarVacuometro(); }
+    if (desconectar) { await desconectarManifold(); await desconectarVacuometro(); await desconectarAlicate(); }
     setFolha('pronto');
     setIdSalva(id ?? null);
   };
@@ -548,6 +559,11 @@ export function BarraColeta({ aoVerGravacoes, aoSalvarDiagnostico, ondeFica = 'A
             {gravada && (
               <button type="button" class="botao botao-principal largura-toda" onClick={() => { setFolha('fechada'); aoVerGravacoes(); }}>
                 Ver a gravação
+              </button>
+            )}
+            {!aoSalvarDiagnostico && aoSalvarVisita && (
+              <button type="button" class="botao botao-secundario largura-toda grav-folha-botao" onClick={() => { setFolha('fechada'); aoSalvarVisita(); }}>
+                Salvar a visita
               </button>
             )}
             {aoSalvarDiagnostico && (

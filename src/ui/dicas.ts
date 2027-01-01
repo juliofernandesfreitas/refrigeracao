@@ -68,7 +68,7 @@ export const DICAS: readonly Dica[] = [
   { id: 'aparelhos-alicate-corrente', tela: 'aparelhos.alicate', icone: 'bluetooth', titulo: 'Alicate amperímetro',
     texto: 'Abrace um só condutor do compressor. Em corrente AC, o valor entra sozinho no Diagnóstico. Trocou a função no alicate, a tela acompanha.' },
   { id: 'aparelhos-gravacoes-sozinho', tela: 'aparelhos.gravacoes', icone: 'historico', titulo: 'Gravação automática',
-    texto: 'Conectou o manifold ou o vacuômetro, o app já grava. Ao desconectar, a gravação fica aqui com o gráfico, para abrir, anotar o local e enviar.' },
+    texto: 'Conectou o manifold, o vacuômetro ou o alicate, o app já grava. Ao desconectar, a gravação fica aqui com o gráfico, para abrir, anotar o local e enviar.' },
   { id: 'aparelhos-relogio-pulso', tela: 'aparelhos.relogio', icone: 'bluetooth', titulo: 'Leituras no pulso',
     texto: 'Com o app aberto no Galaxy Watch, as pressões, o SA, o SR e o vácuo aparecem no relógio sozinhos. Atualize o relógio por aqui.' },
   { id: 'aparelhos-transmissao-link', tela: 'aparelhos.transmissao', icone: 'transmitir', titulo: 'Leituras em outro celular',

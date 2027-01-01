@@ -53,7 +53,10 @@ import { prepararTransmissao, useAltitudeDeFora } from '../transmissao';
 import { PainelManifold } from './PainelManifold';
 import { VacuometroTesto } from './VacuometroTesto';
 import { AlertaAoVivo, BarraColeta, Gravacoes } from './Gravacoes';
-import { iniciarGravacaoAutomatica } from './gravacoes';
+import { gravacoesAgora, iniciarGravacaoAutomatica } from './gravacoes';
+import { FolhaRelatorio } from './relatorio/FolhaRelatorio';
+import { gravacoesAoSalvar } from '../core/relatorio/vinculo';
+import { temperaturasPendentes, usarTemperaturas } from './temperaturas';
 import { AlicateBluetooth } from './AlicateBluetooth';
 import { BarraInstrumentos, LuzesTopo } from './BarraInstrumentos';
 import { SimuladorExploradorAdiado } from './simulador/adiado';
@@ -79,7 +82,7 @@ import {
   acharEquipamento, adicionarEquipamento, etiquetaEquipamento, gravarEquipamento, nomeEquipamento, removerEquipamento, useCadastro,
   type Equipamento, type NovoEquipamento,
 } from './cadastro';
-import { Atendimentos } from './mais/Atendimentos';
+import { Atendimentos, nomeDoSistema } from './mais/Atendimentos';
 import { Agenda } from './mais/Agenda';
 import { FolhaRelato, Relatos } from './mais/Relatar';
 import { descreverTela, pendentes, useRelatos } from './relatos';
@@ -160,6 +163,8 @@ export function App() {
   const setLeituras = (f: (x: Campos) => Campos) => setAndamento((a) => ({ ...a, leituras: f(a.leituras) }));
   const atual = atendimentos.find((a) => a.id === andamento.atendimentoId);
   const [resultadoAberto, setResultadoAberto] = useState(false);
+  /** Visita com a folha do relatório em PDF aberta. */
+  const [relatorioId, setRelatorioId] = useState<string | null>(null);
   /** Tela aberta por cima da aba. Nos temas de cinco abas, só as de Ajustes; no Manifold, todas (resultado, ferramentas, fichas…). */
   const [sub, setSub] = useState<Tela | null>(null);
   /** O que a tela já abre escolhido (ex.: o fluido achado na busca). */
@@ -382,7 +387,7 @@ export function App() {
   useEffect(() => { if (modoDiag !== 'manual' || !temLeitura) setPedidoDiag(null); }, [modoDiag, temLeitura]);
 
   /** Guarda o que está na tela como atendimento (novo, ou por cima do que está sendo continuado). */
-  const salvarAtendimento = ({ local: localDigitado, obs, novo, equipamentoId, novoEquipamento }: DadosSalvar) => {
+  const salvarAtendimento = ({ local: localDigitado, obs, servicos, pecas, recomendacoes, novo, equipamentoId, novoEquipamento }: DadosSalvar) => {
     const agora = new Date().toISOString();
     // Aparelho escolhido (ou cadastrado agora): o atendimento entra no histórico dele e leva o nome dele como local.
     let cad = cadastro;
@@ -400,11 +405,18 @@ export function App() {
     const r = calcularResultado(cfgConta, perfil, leituras, auto, andamento.contestacao, comDiagnostico);
     const pe = lerNumero(andamento.estatica.pressao), te = lerNumero(andamento.estatica.temperatura);
     const base = novo ? undefined : atual;
+    const gravacoes = gravacoesAoSalvar(base, atendimentos, gravacoesAgora(), Date.parse(agora));
+    const temperaturas = [...(base?.temperaturas ?? []), ...temperaturasPendentes()];
+    usarTemperaturas();
     const a: Atendimento = {
       id: base?.id ?? novoId(),
       criado: base?.criado ?? agora,
       atualizado: agora,
       local, obs,
+      ...(servicos ? { servicos } : {}), ...(pecas ? { pecas } : {}), ...(recomendacoes ? { recomendacoes } : {}),
+      ...(gravacoes.length > 0 ? { gravacoes } : {}),
+      ...(temperaturas.length > 0 ? { temperaturas } : {}),
+      ...(base?.relatorio ? { relatorio: base.relatorio } : {}),
       contexto: { fluido: cfgConta.fluido, perfil: cfg.perfil, compressor: cfg.compressor, unidade: cfg.unidade, altitude: cfg.altitude },
       leituras: r ? { ...leituras, ...auto } : { ...leituras },
       estatica: andamento.estatica,
@@ -558,7 +570,11 @@ export function App() {
       <ConfirmaSaida aberta={saida.confirmando} aoCancelar={saida.cancelar} aoSair={saida.sair} />
 
       <FolhaSalvar aberta={folhaSalvar} aoFechar={() => setFolhaSalvar(false)} atual={atual} aoSalvar={salvarAtendimento}
-        cadastro={cadastro} equipamentoId={andamento.equipamentoId} padrao={{ fluido: cfg.fluido, perfil: cfg.perfil, resumo: resumoEquipamento }} />
+        cadastro={cadastro} equipamentoId={andamento.equipamentoId} padrao={{ fluido: cfg.fluido, perfil: cfg.perfil, resumo: resumoEquipamento }}
+        gravacoes={folhaSalvar ? gravacoesAoSalvar(atual, atendimentos, gravacoesAgora(), Date.now()).length : 0} />
+
+      <FolhaRelatorio atendimento={atendimentos.find((a) => a.id === relatorioId)} atendimentos={atendimentos} cadastro={cadastro} nomeSistema={nomeDoSistema(cfg)}
+        aoGuardar={(a) => setAtendimentos((l) => guardar(l, a))} aoFechar={() => setRelatorioId(null)} />
 
       <FolhaRelato aberta={folhaRelato} aoFechar={() => setFolhaRelato(false)} tela={telaAntesDeAjustes.current} setRelatos={setRelatos} />
 
@@ -573,6 +589,8 @@ export function App() {
     </>
   );
   const salvarNaColeta = temLeitura || temEstatica ? () => setFolhaSalvar(true) : undefined;
+  /** Sem leitura digitada, a visita é salva só com o que os instrumentos gravaram. */
+  const salvarVisita = () => setFolhaSalvar(true);
 
   if (manif) {
     return (
@@ -582,7 +600,7 @@ export function App() {
           atual={atual} localAtual={atual?.local || (eqAndamento ? etiquetaEquipamento(cadastro, eqAndamento) : null)} arExterno={arExterno}
           pedido={pedidoDiag} setPedido={setPedidoDiag} setSintoma={setSintoma} setContestacao={setContestacao} fluido={acoesFluido}
           cadastro={cadastro} atendimentos={atendimentos} visitas={hoje} telaOcupada={telaOcupada} aoContinuar={continuarAtendimento} aoApagar={apagarAtendimento}
-          aviso={aviso} comparacao={comparaAtual} cartaoSalvar={cartaoSalvar} aoSalvar={() => setFolhaSalvar(true)} salvarNaColeta={salvarNaColeta}
+          aviso={aviso} comparacao={comparaAtual} cartaoSalvar={cartaoSalvar} aoSalvar={() => setFolhaSalvar(true)} salvarNaColeta={salvarNaColeta} salvarVisita={salvarVisita} aoRelatorio={setRelatorioId}
           limpar={temLeitura || atual || andamento.sintoma ? limparLeituras : undefined} limparEstatica={temEstatica ? limparEstatica : undefined}
           equipamento={resumoEquipamento} avisoAtualizacao={avisoAtualizacao} relatos={{ fila: pendentes(relatos).length, total: relatos.length }}
           abrirEquipamento={() => setFolha(true)} abrirRelato={() => setFolhaRelato(true)}
@@ -683,7 +701,7 @@ export function App() {
         {aba === 'aparelhos' && novo && fichaAparelhosVista === 'grafico' && <GraficoNew cfg={cfg} aoSalvar={salvarDoManifold} />}
         {aba === 'aparelhos' && novo && fichaAparelhosVista === 'vacuometro' && <VacuoNew />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'alicate' && <>{!novo && <BarraInstrumentos aoAbrir={false} />}<AlicateBluetooth unidade={cfg.unidade} /></>}
-        {aba === 'aparelhos' && fichaAparelhosVista === 'gravacoes' && <Gravacoes unidade={cfg.unidade} />}
+        {aba === 'aparelhos' && fichaAparelhosVista === 'gravacoes' && <Gravacoes unidade={cfg.unidade} aoSalvarVisita={salvarVisita} />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'relogio' && <RelogioTela />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'transmissao' && <TransmissaoTela />}
         {aba === 'aparelhos' && fichaAparelhosVista === 'foto' && <FotoIa />}
@@ -691,7 +709,7 @@ export function App() {
 
         {aba === 'servico' && fichaServico === 'agenda' && telaAgenda}
         {aba === 'servico' && fichaServico === 'atendimentos' && (
-          <Atendimentos lista={atendimentos} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={continuarAtendimento} aoApagar={apagarAtendimento} />
+          <Atendimentos lista={atendimentos} cfg={cfg} telaOcupada={telaOcupada} aoContinuar={continuarAtendimento} aoApagar={apagarAtendimento} aoRelatorio={setRelatorioId} />
         )}
 
         {aba === 'servico' && fichaServico === 'equipamentos' && !naFicha && telaEquipamentos}
@@ -727,7 +745,7 @@ export function App() {
           if (equipAberto) fecharEquip();
           setAba('aparelhos'); setFichaAparelhos('gravacoes'); window.scrollTo(0, 0);
         }}
-        aoSalvarDiagnostico={salvarNaColeta} />
+        aoSalvarDiagnostico={salvarNaColeta} aoSalvarVisita={salvarVisita} />
       {folhas}
     </>
   );

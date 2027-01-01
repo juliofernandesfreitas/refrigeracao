@@ -140,7 +140,7 @@ export interface PropsCasca {
   telaOcupada: (id: string) => boolean; aoContinuar: (a: Atendimento) => void; aoApagar: (id: string) => void;
   /** Aviso de atendimento ou aparelho em andamento, comparação e cartão de salvar (os mesmos dos outros temas). */
   aviso: ComponentChildren; comparacao: ComponentChildren; cartaoSalvar: ComponentChildren;
-  aoSalvar: () => void; salvarNaColeta?: () => void;
+  aoSalvar: () => void; salvarNaColeta?: () => void; salvarVisita: () => void; aoRelatorio: (id: string) => void;
   limpar?: () => void; limparEstatica?: () => void;
   equipamento: string; avisoAtualizacao: boolean; relatos: { fila: number; total: number };
   abrirEquipamento: () => void; abrirRelato: () => void;
@@ -202,7 +202,7 @@ export function Casca(p: PropsCasca) {
           <>
             <Fichas rotulo="Serviços" fichas={FICHAS_SERVICOS} ativa={lugar.servicos} aoEscolher={(servicos) => p.mudarLugar({ servicos })} />
             {lugar.servicos === 'agenda' && p.agenda}
-            {lugar.servicos === 'historico' && <HistoricoManifold atendimentos={p.atendimentos} cfg={cfg} telaOcupada={p.telaOcupada} aoContinuar={p.aoContinuar} aoApagar={p.aoApagar} verGravacaoAtual={() => abrir('gravacao')} Entradas={modos ? EntradasDosModos : undefined} />}
+            {lugar.servicos === 'historico' && <HistoricoManifold atendimentos={p.atendimentos} cfg={cfg} telaOcupada={p.telaOcupada} aoContinuar={p.aoContinuar} aoApagar={p.aoApagar} aoRelatorio={p.aoRelatorio} salvarVisita={p.salvarVisita} verGravacaoAtual={() => abrir('gravacao')} Entradas={modos ? EntradasDosModos : undefined} />}
             {lugar.servicos === 'equipamentos' && p.equipamentos}
           </>
         );
@@ -323,7 +323,7 @@ export function Casca(p: PropsCasca) {
   const faixas = (
     <>
       <FaixaTransmissao aoAbrir={() => { if (tela !== 'transmissao') abrir('transmissao'); }} />
-      <BarraColeta ondeFica="Serviços › Histórico" aoVerAtual={() => abrir('gravacao')} aoSalvarDiagnostico={p.salvarNaColeta}
+      <BarraColeta ondeFica="Serviços › Histórico" aoVerAtual={() => abrir('gravacao')} aoSalvarDiagnostico={p.salvarNaColeta} aoSalvarVisita={p.salvarVisita}
         aoVerGravacoes={() => p.mudarLugar({ aba: 'servicos', servicos: 'historico' })}
         faixa={(f) => <Faixa {...f} cfg={cfg} comPressoes={!(noAltoDaAba && lugar.aba === 'medir')} />} />
       <FaixaParada />

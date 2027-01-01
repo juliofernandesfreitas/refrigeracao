@@ -15,14 +15,27 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2027-01-02 10:00',
-    versao: '0.1.233',
+    id: '2027-01-02 11:00',
+    versao: '0.1.234',
     titulo: 'Umidade da adega por dia e Câmara fria fora da tabela',
     itens: [
       'O balanço de umidade da adega agora é por dia: quanta água entra, quanta o equipamento tira e se há excesso ou déficit de remoção.',
       'Você pode informar o SHR do seu equipamento, ou as capacidades sensível e latente. Sem isso, os valores de climatizador e de split aparecem como estimativa típica.',
       'O balanço vai também para a conta copiada e para o relatório em PDF. O app não calcula a umidade final.',
       'Na Câmara fria 3D, fora da tabela de altitude (acima de 2.134 m), evaporadora, válvula e condensador mandam consultar o fabricante.',
+    ],
+  },
+  {
+    id: '2027-01-02 10:00',
+    versao: '0.1.233',
+    titulo: 'Relatório técnico da visita em PDF',
+    itens: [
+      'Na visita salva, o botão “Relatório em PDF” gera o relatório para mandar ao cliente, com o logo, as medições, o que foi feito e linhas para assinar.',
+      'Você marca o que vai no relatório, escolhe entre dois modelos (faixas azul e laranja ou ficha em tabelas) e entre três marcas d’água.',
+      'Os gráficos de vácuo, pressões, temperaturas, corrente e temperatura interna vêm sozinhos do que os instrumentos gravaram na visita.',
+      'A corrente do alicate agora é gravada junto com o manifold e o vacuômetro.',
+      'Ao salvar a visita há campos para serviços executados, peças trocadas e recomendações, e dá para salvar só com o que os instrumentos gravaram.',
+      'A temperatura interna pode ser anotada à mão mesmo sem instrumento conectado.',
     ],
   },
   {

@@ -182,6 +182,13 @@ export function correnteParaDiagnostico(l: LeituraAlicate): number | null {
   return l.valor >= CORRENTE_MINIMA_A - 1e-9 ? l.valor : null;
 }
 
+/** Corrente (A) que entra na gravação: AC ou DC, do momento; zero vale (compressor parado). */
+export function correnteParaGravacao(l: LeituraAlicate): number | null {
+  if ((l.funcao !== 'aac' && l.funcao !== 'adc') || l.valor === null) return null;
+  if (l.hold || l.rel || l.min || l.max || l.inrush || l.borneErrado || l.osciloscopio) return null;
+  return l.valor;
+}
+
 /** Mínimo, média e máximo desde que conectou, na unidade sem prefixo. */
 export interface Estatistica { chave: string; min: number; max: number; soma: number; n: number }
 export const SEM_ESTATISTICA: Estatistica = { chave: '', min: 0, max: 0, soma: 0, n: 0 };
