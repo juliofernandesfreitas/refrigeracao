@@ -26,7 +26,7 @@ export async function buscarArExterno(lat: number, lon: number): Promise<number 
   }
 }
 
-function posicao(): Promise<GeolocationPosition | null> {
+export function posicao(): Promise<GeolocationPosition | null> {
   if (!('geolocation' in navigator)) return Promise.resolve(null);
   return new Promise((ok) => navigator.geolocation.getCurrentPosition(ok, () => ok(null), { enableHighAccuracy: true, timeout: 15000, maximumAge: 10 * 60 * 1000 }));
 }

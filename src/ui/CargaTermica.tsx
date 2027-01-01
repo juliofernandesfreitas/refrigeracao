@@ -1,4 +1,3 @@
-import { comCaminho } from './caminhos';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { calcularAdega, type ResultadoAdega, type LadoAdega, type TipoConstrucao } from '../core/adega/cargaAdega';
@@ -6,7 +5,7 @@ import { MICROCLIMA_ADEGA, type UsoAdega, SHR_CLIMATIZADOR_ADEGA, SHR_SPLIT_CONF
 import { GARRAFAS, type FormatoGarrafa } from '../core/adega/garrafas';
 import {
   type Aviso, type CorSuperficie, type MaterialId, type Orientacao, type ProtecaoPorta, type TipoVidro, type UsoCamara, type AtividadeAdega,
-  MATERIAIS, VIDROS, vidro, PROTECAO_PORTA, F_USO, PESSOA_ADEGA, estadoAr,
+  MATERIAIS, VIDROS, vidro, PROTECAO_PORTA, F_USO, PESSOA_ADEGA,
 } from '../core/cargaTermica';
 import { NOME_FABRICANTE, fluidosDoCatalogo } from '../core/compressores';
 import { CLASSES_EVAPORADOR } from '../core/selecao';
@@ -16,27 +15,22 @@ import { Expansivel } from './comp/Expansivel';
 import { Chave } from './comp/Chave';
 import { Icone } from './comp/Icone';
 import {
-  CHAVE_CARGA_ADEGA, FORM_PADRAO, NOMES_SUPERFICIE, type FormAdega, type SuperficieForm, areaAutomatica, condicaoInterna, lerFormAdega, paraProjeto,
+  CHAVE_CARGA_ADEGA, FORM_PADRAO, NOMES_SUPERFICIE, type FormAdega, type SuperficieForm, areaAutomatica, condicaoInterna, informar, lerFormAdega, metodoDoAr, paraProjeto,
 } from './cargaAdega';
+import { type FaixaAdega, calcularFaixa } from '../core/adega/faixa';
+import { entregarArquivo, gerarArquivo } from '../core/diagramas/exportar';
+import { Conferencia } from './adega/Conferencia';
+import { Local, ModoRapido } from './adega/ModoRapido';
+import { lerConferencias } from './adega/conferencias';
+import { premissas, variacoes } from './adega/premissas';
 
-type Parte = 'dados' | 'resultado' | 'equipamentos' | 'premissas';
+type Parte = 'dados' | 'resultado' | 'equipamentos' | 'conferencia' | 'premissas';
 const PARTES = [
   { id: 'dados' as const, nome: 'Dados' },
   { id: 'resultado' as const, nome: 'Resultado' },
   { id: 'equipamentos' as const, nome: 'Equipamentos' },
+  { id: 'conferencia' as const, nome: 'Conferência' },
   { id: 'premissas' as const, nome: 'Premissas' },
-];
-
-/** Clima de verão 0,4% (ASHRAE 2009), Bloco 4: TBS, TBU coincidente e altitude. */
-const CIDADES: { nome: string; tbs: number; tbu: number; alt: number }[] = [
-  { nome: 'Belo Horizonte', tbs: 33.0, tbu: 20.7, alt: 785 },
-  { nome: 'São Paulo', tbs: 32.1, tbu: 20.4, alt: 803 },
-  { nome: 'Rio de Janeiro', tbs: 34.1, tbu: 25.1, alt: 3 },
-  { nome: 'Brasília', tbs: 32.1, tbu: 17.9, alt: 1061 },
-  { nome: 'Curitiba', tbs: 30.9, tbu: 20.3, alt: 908 },
-  { nome: 'Recife', tbs: 34.0, tbu: 27.1, alt: 19 },
-  { nome: 'Cuiabá', tbs: 38.0, tbu: 22.9, alt: 187 },
-  { nome: 'Manaus', tbs: 34.7, tbu: 25.9, alt: 84 },
 ];
 
 const LADOS: { id: LadoAdega; nome: string }[] = [
@@ -78,31 +72,40 @@ export function CargaTermica({ cfg }: { cfg: Config }) {
   const [f, setF] = useState<FormAdega>(() => lerFormAdega(localStorage.getItem(CHAVE_CARGA_ADEGA)));
   const [parte, setParte] = useState<Parte>('dados');
   useEffect(() => { localStorage.setItem(CHAVE_CARGA_ADEGA, JSON.stringify(f)); }, [f]);
-  const set = (m: Partial<FormAdega>) => setF((x) => ({ ...x, ...m }));
+  const set = (m: Partial<FormAdega>) => setF((x) => informar(x, m));
   const altitude = lerNumero(cfg.altitude) ?? 0;
   const r = useMemo(() => calcularAdega(paraProjeto(f, altitude)), [f, altitude]);
+  const faixa = useMemo(() => (r.ok ? calcularFaixa(r.qReq_W, variacoes(f, altitude)) : null), [f, altitude, r]);
 
   return (
     <>
       <p class="introducao">Carga térmica de adega climatizada (walk-in) pelo método ASHRAE: paredes e vidro, ar que entra pela porta, garrafas, pessoas, luz e equipamentos. Depois, o evaporador, o compressor e o condensador indicados.</p>
-      <Resumo r={r} />
+      <Resumo r={r} faixa={faixa} />
       <div class="chips carga-partes" role="tablist" aria-label="Carga térmica">
         {PARTES.map((x) => (
           <button type="button" role="tab" aria-selected={parte === x.id} class={`chip${parte === x.id ? ' ativo' : ''}`} onClick={() => setParte(x.id)}>{x.nome}</button>
         ))}
       </div>
-      {parte === 'dados' && <Dados f={f} set={set} altitude={altitude} />}
-      {parte === 'resultado' && <Resultado r={r} />}
+      {parte === 'dados' && (
+        <div class="chips adega-modo" role="group" aria-label="Quantos dados preencher">
+          {([['rapido', 'Modo rápido'], ['completo', 'Todos os dados']] as const).map(([modo, nome]) => (
+            <button type="button" aria-pressed={f.modo === modo} class={`chip${f.modo === modo ? ' ativo' : ''}`} onClick={() => setF((x) => ({ ...x, modo }))}>{nome}</button>
+          ))}
+        </div>
+      )}
+      {parte === 'dados' && (f.modo === 'rapido' ? <ModoRapido f={f} mudar={setF} altitude={altitude} /> : <Dados f={f} set={set} mudar={setF} altitude={altitude} />)}
+      {parte === 'resultado' && <Resultado r={r} f={f} faixa={faixa} altitude={altitude} />}
       {parte === 'equipamentos' && <Equipamentos f={f} set={set} r={r} />}
+      {parte === 'conferencia' && <Conferencia f={f} altitude={altitude} />}
       {parte === 'premissas' && <Premissas />}
       {parte === 'dados' && (
-        <button type="button" class="botao botao-secundario carga-limpar" onClick={() => setF(FORM_PADRAO)}>Limpar tudo</button>
+        <button type="button" class="botao botao-secundario carga-limpar" onClick={() => setF((x) => ({ ...FORM_PADRAO, modo: x.modo }))}>Limpar tudo</button>
       )}
     </>
   );
 }
 
-function Resumo({ r }: { r: ResultadoAdega }) {
+function Resumo({ r, faixa }: { r: ResultadoAdega; faixa: FaixaAdega | null }) {
   if (!r.ok) {
     const falta = r.avisos.find((a) => a.nivel === 'erro');
     return <p class="nota carga-resumo-vazio">{falta ? falta.texto : 'Preencha os dados para ver a carga.'}</p>;
@@ -114,21 +117,19 @@ function Resumo({ r }: { r: ResultadoAdega }) {
         <span><small>Em BTU/h</small>{mil(r.qReq_W * BTUH)}</span>
       </div>
       <p class="carga-resumo-linha">{mil(r.qReq_W * KCALH)} kcal/h · {fmt(r.wPorM3, 0)} W/m³ · SHR {fmt(r.shr, 2)}</p>
+      {faixa && faixa.pesos.length > 0 && <p class="carga-resumo-linha">Faixa: <strong>{mil(faixa.min_W)} a {mil(faixa.max_W)} W</strong>, pelos dados assumidos. Pesa mais: {faixa.pesos[0].nome.toLowerCase()}.</p>}
+      {r.avisos.some((a) => a.codigo === 'vidro_sol') && <p class="carga-resumo-linha"><strong>Falta o sol pelo vidro:</strong> escolha a cidade ou use o GPS.</p>}
     </section>
   );
 }
 
 // ------------------------------------------------------------------ Dados
 
-function Dados({ f, set, altitude }: { f: FormAdega; set: (m: Partial<FormAdega>) => void; altitude: number }) {
+function Dados({ f, set, mudar, altitude }: { f: FormAdega; set: (m: Partial<FormAdega>) => void; mudar: (g: (f: FormAdega) => FormAdega) => void; altitude: number }) {
   const m = MICROCLIMA_ADEGA[f.uso];
   const c = lerNumero(f.c), l = lerNumero(f.l), a = lerNumero(f.a);
   const V = c && l && a ? c * l * a : null;
   const setSup = (i: number, s: Partial<SuperficieForm>) => set({ superficies: f.superficies.map((x, j) => (j === i ? { ...x, ...s } : x)) });
-  const aplicarCidade = (cid: (typeof CIDADES)[number]) => {
-    const e = estadoAr({ tbsC: cid.tbs, umidade: { tipo: 'TBU', tbuC: cid.tbu }, altitudeM: cid.alt });
-    set({ ruaT: fmt(cid.tbs, 1), ruaUr: fmt(e.urPct, 0) });
-  };
   return (
     <>
       <Cartao titulo="Adega">
@@ -148,6 +149,8 @@ function Dados({ f, set, altitude }: { f: FormAdega; set: (m: Partial<FormAdega>
         {V !== null && <p class="nota">Volume {fmt(V, 2)} m³ · piso {fmt(c! * l!, 2)} m². A parede da porta e a do fundo têm o comprimento; as laterais, a largura.</p>}
       </Cartao>
 
+      <Local f={f} mudar={mudar} semCampos />
+
       <Cartao titulo="Ar em volta (verão)">
         <p class="nota">Ambiente vizinho é onde fica a porta da adega. Rua é o ar externo de projeto: use o dia quente de verão, não a média.</p>
         <div class="lado-campos">
@@ -156,11 +159,7 @@ function Dados({ f, set, altitude }: { f: FormAdega; set: (m: Partial<FormAdega>
           <CampoNumero rotulo="Rua" unidade="°C" valor={f.ruaT} onValor={(ruaT) => set({ ruaT })} />
           <CampoNumero rotulo="Umidade rua" unidade="%" valor={f.ruaUr} onValor={(ruaUr) => set({ ruaUr })} negativo={false} />
         </div>
-        <p class="nota">Preencher a rua pelo verão 0,4% (ASHRAE 2009):</p>
-        <div class="chips">
-          {CIDADES.map((cid) => <button type="button" class="chip" onClick={() => aplicarCidade(cid)}>{cid.nome}</button>)}
-        </div>
-        <p class="nota">Altitude {fmt(altitude, 0)} m (de {comCaminho('Mais › Equipamento e local')}).</p>
+        <CampoNumero rotulo="Altitude" unidade="m" valor={f.altitude} onValor={(v) => set({ altitude: v })} formato="linha" sugestao={{ valor: fmt(altitude, 0), origem: 'De Equipamento e local' }} />
       </Cartao>
 
       <Cartao titulo="Paredes, teto e piso">
@@ -171,13 +170,14 @@ function Dados({ f, set, altitude }: { f: FormAdega; set: (m: Partial<FormAdega>
 
       <Cartao titulo="Ar que entra (infiltração)">
         <Selecao rotulo="Como calcular" valor={f.metodo} onValor={(metodo) => set({ metodo })}
-          opcoes={[{ id: 'trocas', nome: 'Pelo volume (trocas de ar)' }, { id: 'portas', nome: 'Pelas aberturas da porta' }]} />
-        {f.metodo === 'trocas' ? (
+          opcoes={[{ id: 'auto', nome: `Automático (${metodoDoAr(f) === 'portas' ? 'aberturas' : 'volume'})` }, { id: 'trocas', nome: 'Pelo volume (trocas de ar)' }, { id: 'portas', nome: 'Pelas aberturas da porta' }]} />
+        {f.metodo === 'auto' && <p class="nota">Por aberturas quando você informa quantas são (no Modo rápido ou em Pelas aberturas), ou abaixo de 5,7 m³; senão, pelo volume.</p>}
+        {metodoDoAr(f) === 'trocas' ? (
           <>
             <Selecao<UsoCamara> rotulo="Uso da porta" valor={f.usoPorta} onValor={(usoPorta) => set({ usoPorta })}
               opcoes={(Object.keys(F_USO) as UsoCamara[]).map((id) => ({ id, nome: `${F_USO[id].nome} (× ${fmt(F_USO[id].f, 1)})` }))} />
             <CampoNumero rotulo="Trocas por dia" valor={f.nManual} onValor={(nManual) => set({ nManual })} negativo={false} formato="linha"
-              ajuda="Vazio: pela tabela do volume. Abaixo de 5,7 m³ a tabela não vale: informe aqui ou use as aberturas." />
+              ajuda="Vazio: pela tabela do volume. Abaixo de 5,7 m³ a tabela não vale: informe aqui, ou deixe no automático." />
           </>
         ) : (
           <>
@@ -257,7 +257,7 @@ function SuperficieCampos({ s, set, auto }: { s: SuperficieForm; set: (m: Partia
   const lados = piso
     ? [{ id: 'solo' as LadoAdega, nome: 'Solo (térreo)' }, { id: 'sala' as LadoAdega, nome: 'Ambiente embaixo' }, { id: 'outro' as LadoAdega, nome: 'Outro (informar temperatura)' }]
     : LADOS;
-  const resumo = `${lados.find((x) => x.id === s.lado)?.nome.split(' (')[0] ?? ''}${(lerNumero(s.vidroM2) ?? 0) > 0 ? ' · com vidro' : ''}`;
+  const resumo = `${lados.find((x) => x.id === s.lado)?.nome.split(' (')[0] ?? ''}${s.vidroTodo || (lerNumero(s.vidroM2) ?? 0) > 0 ? ' · com vidro' : ''}`;
   return (
     <Expansivel titulo={NOMES_SUPERFICIE[s.id]} resumo={resumo} classe="carga-superficie">
       <Selecao<LadoAdega> rotulo="Do outro lado" valor={s.lado} opcoes={lados} onValor={(lado) => set({ lado })} />
@@ -281,11 +281,15 @@ function SuperficieCampos({ s, set, auto }: { s: SuperficieForm; set: (m: Partia
         sugestao={auto !== null ? { valor: fmt(auto, 2), origem: 'Pelas medidas' } : undefined} />
       {!piso && (
         <>
-          <CampoNumero rotulo="Vidro nesta parede" unidade="m²" valor={s.vidroM2} onValor={(vidroM2) => set({ vidroM2 })} negativo={false} formato="linha"
-            ajuda="Porta ou visor de vidro. Sai da área opaca." />
-          {(lerNumero(s.vidroM2) ?? 0) > 0 && (
+          <div class="carga-linha-chave"><span>Toda de vidro</span><Chave ligada={s.vidroTodo} rotulo={`${NOMES_SUPERFICIE[s.id]} toda de vidro`} aoMudar={(vidroTodo) => set({ vidroTodo })} /></div>
+          {!s.vidroTodo && <CampoNumero rotulo="Vidro nesta parede" unidade="m²" valor={s.vidroM2} onValor={(vidroM2) => set({ vidroM2 })} negativo={false} formato="linha"
+            ajuda="Porta ou visor de vidro. Sai da área opaca." />}
+          {(s.vidroTodo || (lerNumero(s.vidroM2) ?? 0) > 0) && (
             <Selecao<TipoVidro> rotulo="Vidro" valor={s.vidro} onValor={(v) => set({ vidro: v })}
               opcoes={VIDROS.map((v) => ({ id: v.id, nome: `${v.nome} (U ${fmt(v.u, 1)})` }))} />
+          )}
+          {s.lado === 'rua-sol' && (s.vidroTodo || (lerNumero(s.vidroM2) ?? 0) > 0) && (
+            <CampoNumero rotulo="Fator solar do vidro" valor={s.fatorSolar} onValor={(fatorSolar) => set({ fatorSolar })} negativo={false} formato="linha" ajuda="Do fabricante, de 0 a 1. Vazio: valor de referência, pelo lado seguro." />
           )}
         </>
       )}
@@ -295,7 +299,7 @@ function SuperficieCampos({ s, set, auto }: { s: SuperficieForm; set: (m: Partia
 
 // ------------------------------------------------------------------ Resultado
 
-function Resultado({ r }: { r: ResultadoAdega }) {
+function Resultado({ r, f, faixa, altitude }: { r: ResultadoAdega; f: FormAdega; faixa: FaixaAdega | null; altitude: number }) {
   const [msg, setMsg] = useState('');
   if (!r.ok || !r.fechamento) return <Avisos lista={r.avisos.length ? r.avisos : [{ nivel: 'aviso', codigo: 'vazio', texto: 'Preencha os dados.' }]} />;
   const fe = r.fechamento;
@@ -304,9 +308,39 @@ function Resultado({ r }: { r: ResultadoAdega }) {
   const copiar = async () => {
     try { await navigator.clipboard.writeText(textoMemoria(r)); setMsg('Memória de cálculo copiada.'); } catch { setMsg('Não deu para copiar neste celular.'); }
   };
+  const relatorio = async () => {
+    setMsg('Montando o relatório…');
+    try {
+      const [{ ALTURA, LARGURA, relatorioSvg }, completo, simbolo] = await Promise.all([import('./adega/relatorio'), import('../assets/logo-jf.png?inline'), import('../assets/logo-jf-simbolo.png?inline')]);
+      const nome = f.nome.trim().toLowerCase();
+      const conferencia = nome ? lerConferencias().find((c) => c.nome.trim().toLowerCase() === nome) ?? null : null;
+      const svg = relatorioSvg({ f, r, faixa: faixa!, premissas: premissas(f, altitude), conferencia, data: new Date(), logos: { completo: completo.default, simbolo: simbolo.default } });
+      const arquivo = `carga-adega${nome ? `-${nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}` : ''}.pdf`;
+      setMsg(await entregarArquivo(await gerarArquivo(svg, LARGURA, ALTURA, 'pdf', 'Carga termica da adega'), arquivo, 'Carga térmica da adega'));
+    } catch { setMsg('Não deu para gerar o relatório neste celular.'); }
+  };
   return (
     <>
       <Avisos lista={r.avisos} />
+      {faixa && faixa.pesos.length > 0 && (
+        <Cartao titulo="O que mais pesa">
+          <p class="nota">Cada dado assumido, variando sozinho. Informe os primeiros para a faixa encolher.</p>
+          <ul class="adega-pesos">
+            {faixa.pesos.slice(0, 6).map((p) => (
+              <li><span><strong>{p.nome}</strong><small>{p.texto}</small></span><span class="num">{mil(p.min_W)} a {mil(p.max_W)} W</span>
+                <i aria-hidden="true" style={{ width: `${(100 * p.amplitude_W) / faixa.pesos[0].amplitude_W}%` }} /></li>
+            ))}
+          </ul>
+          <p class="nota">As variações são uma escolha do app para dar ideia do erro; não vêm de norma.</p>
+        </Cartao>
+      )}
+      {r.sol && (
+        <Cartao titulo="Sol pelo vidro">
+          <p class="carga-destaque">{W(r.sol.total_kJ_dia / 86.4)} na média de 24 h, já somados</p>
+          {r.sol.itens.map((i) => <p class="nota">{i.superficie}: {fmt(i.H_Wh_m2 / 1000, 1)} kWh/m² num dia limpo de verão × fator solar {fmt(i.fs, 2)}{i.fsComFonte ? '' : ' (teto: falta o valor do fabricante)'}.</p>)}
+          <p class="nota">É a média do dia: na hora do sol forte entra bem mais que isso. Não desconta sombra de prédio, beiral, película ou cortina.</p>
+        </Cartao>
+      )}
       <Cartao titulo="Parcelas da carga" classe="cartao-tabela">
         <table class="tabela">
           <thead><tr><th>Parcela</th><th>Média 24 h</th><th>%</th></tr></thead>
@@ -362,7 +396,8 @@ function Resultado({ r }: { r: ResultadoAdega }) {
           <ul>{fe.memoria.map((m) => <li>{m}</li>)}</ul>
         </div>
       </Expansivel>
-      <button type="button" class="botao botao-principal carga-copiar" onClick={copiar}>Copiar memória de cálculo</button>
+      <button type="button" class="botao botao-principal carga-copiar" onClick={() => void relatorio()}>Relatório em PDF</button>
+      <button type="button" class="botao botao-secundario carga-copiar" onClick={copiar}>Copiar memória de cálculo</button>
       {msg && <p class="nota" aria-live="polite">{msg}</p>}
     </>
   );
@@ -487,11 +522,13 @@ function Premissas() {
           <li>Lado mais frio que a adega (solo ou vizinho): conta como 0, lado seguro (pendência P15).</li>
           <li>R do piso no solo 0,10/0 (P10); teto com ambiente 0,17/0,17 e piso com ambiente 0,10/0,10.</li>
           <li>Tijolo com λ 0,80 (P11); Δt solar e proteção da porta pelo lado seguro (P12).</li>
-          <li>Volume abaixo de 5,7 m³: o app pede as trocas por dia ou o cálculo pelas aberturas (P13).</li>
+          <li>Volume abaixo de 5,7 m³: no automático, o app calcula pelas aberturas (P13); assume 20 por dia se você não informar.</li>
+          <li>Faixa do resultado: variações escolhidas pelo app (sala ± 3 °C, isolante ± 25 mm, aberturas pela metade e pelo dobro), somadas pela raiz dos quadrados.</li>
+          <li>Conferência: a capacidade estimada corrige o catálogo pela evaporação e pelo líquido, com o mesmo rendimento do compressor. Limite de ligado: meio entre a corrente baixa e a alta, ou 40% da etiqueta.</li>
           <li>Padrões: segurança 10%, funcionamento 20 h/dia, DT 8 K, condensação 11 K acima do ar.</li>
           <li>Fator de rejeição do condensador pode estar baixo (P3): informe a potência elétrica do compressor para conferir.</li>
           <li>Margem do compressor em adega até 1,15 (P9). Perda pelo ar na condensadora é de referência R-404A.</li>
-          <li>Folga de 2 K no vidro (P4). Sol atravessando o vidro não é calculado.</li>
+          <li>Folga de 2 K no vidro (P4). Sol atravessando o vidro: radiação de dia limpo de verão × área × fator solar, somada pela média do dia. Precisa da cidade ou do GPS.</li>
         </ul>
       </Cartao>
     </>
