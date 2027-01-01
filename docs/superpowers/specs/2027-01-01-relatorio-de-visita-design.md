@@ -1,6 +1,6 @@
 # Relatório técnico de visita (PDF) · projeto
 
-Situação: **aprovado pelo Júlio** em 2027-01-01, com os modelos A e C e marca d'água nos dois (falta escolher o desenho da marca). Nada implementado.
+Situação: **aprovado pelo Júlio** em 2027-01-01, com os modelos A e C e marca d'água nos dois, podendo escolher entre três marcas. Nada implementado.
 
 ## Para que serve
 
@@ -63,7 +63,10 @@ Começa marcado tudo o que tem dado, menos a **observação**, que costuma ser a
 - Dois modelos, escolhidos na tela "O que vai no relatório" (fica guardado o último usado):
   - **A:** faixas azul e laranja do logo, medições em blocos.
   - **C:** ficha técnica em tabelas.
-- Marca d'água em todas as páginas, nos dois modelos, clara o bastante para não atrapalhar a leitura dos textos e gráficos.
+- Marca d'água em todas as páginas, nos dois modelos, clara o bastante para não atrapalhar a leitura dos textos e gráficos. Três opções, escolhidas na mesma tela do modelo (fica guardada a última usada); no primeiro uso, a 1:
+  1. Símbolo grande no centro.
+  2. Logo completo no centro.
+  3. Logo repetido em diagonal.
 - No topo: data e, havendo gravação, o horário da primeira à última leitura incluída.
 - Página 1 em diante: textos, medições e diagnóstico, com os valores que a visita guardou (o relatório não recalcula nada). O "vácuo atingido" não é digitado: é o último valor lido pelo vacuômetro nas gravações incluídas.
 - Depois os gráficos, um por grandeza (e por dia, se a visita passar de um), com mínimo, máximo e final no título, no horário do relógio, com corte onde faltou leitura. Ao reduzir os pontos, o menor e o maior de cada trecho ficam, para o pico não sumir.
@@ -87,10 +90,7 @@ Começa marcado tudo o que tem dado, menos a **observação**, que costuma ser a
 - Os avisos de "possíveis problemas" não vão para o cliente.
 - Uma gravação entra sozinha em uma visita só; em outra, é acrescentada à mão.
 - Os três campos novos também vão no texto do WhatsApp.
-
-## Em aberto
-
-- Desenho da marca d'água: escolher entre as prévias.
+- A marca 1 é a do primeiro uso.
 
 ## Fica com quem implementar
 
