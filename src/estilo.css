@@ -29,3 +29,8 @@
 @import './estilo/central.css';
 @import './estilo/transmissao.css';
 @import './estilo/modos.css';
+
+/* ── Câmara fria 3D: a página do simulador dentro da tela ── */
+.camara-fria iframe { display: block; width: 100%; height: max(600px, calc(100dvh - 210px)); border: 0; border-radius: 14px; background: #1477e6; }
+.camara-fria-cheia { position: fixed; inset: 0; z-index: 1000; background: #08244a; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.camara-fria-cheia iframe { height: 100%; border-radius: 0; }

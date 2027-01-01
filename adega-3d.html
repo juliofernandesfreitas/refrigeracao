@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Adega 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/src/camara-fria/tela.css">
+</head>
+<body>
+<main id="cena"><h1>Adega</h1><canvas id="tela" tabindex="0" aria-label="Maquete 3D da adega. Use as setas para girar e mais ou menos para aproximar."></canvas><button id="cheia">Tela cheia</button><div id="aviso" role="status">Montando a adega…</div></main>
+<aside>
+<div id="modos" role="group" aria-label="Modo"><button id="modo-carga">Carga térmica</button><button id="modo-livre">Livre</button></div>
+<div id="abas" role="tablist"><button role="tab" data-aba="pecas">Peças</button><button role="tab" data-aba="tipos">Tipos</button><button role="tab" data-aba="medidas">Medidas</button><button role="tab" data-aba="carga">Carga</button></div>
+<div id="corpo">
+<div id="ficha" aria-live="polite"><h2 id="nome"></h2><p id="texto"></p></div>
+<div id="pecas" role="group" aria-label="Peças"></div>
+<div id="tipos"><label id="de-modelo">Modelo<select id="tipo-modelo"></select></label><label>Vidro<select id="tipo-vidro"></select></label><label>Distribuidor<select id="tipo-distribuidor"></select></label><label>Evaporadora<select id="tipo-evaporador"></select></label><label>Condensadora<select id="tipo-condensadora"></select></label><label>Motor<select id="tipo-hp"></select></label><p id="pelacarga"></p></div>
+<div id="medidas"><div id="linhas"></div><div id="pe"><p id="resumo" aria-live="polite"></p><button id="padrao">Voltar ao padrão</button></div></div>
+<div id="carga"><div id="escolha"><select id="uso" aria-label="O que vai guardar"></select><select id="cidade" aria-label="Cidade"></select></div><p id="livretxt" aria-live="polite"></p>
+<p id="erro" role="alert" hidden></p>
+<div id="saida"><div aria-live="polite"><h3>Carga térmica</h3><p id="total"></p><p id="total2"></p><p id="base"></p></div>
+<div id="notas"></div>
+<div id="sugestao"><div><h3>Motor (compressor)</h3><p id="motor"></p></div><div><h3>Condensadora</h3><p id="unidade"></p></div><div><h3>Evaporadora</h3><p id="evap"></p></div><div><h3>Válvula de expansão</h3><p id="valvula"></p></div></div>
+<details><summary>De onde vem o calor</summary><ul id="partes"></ul></details></div>
+<div id="contas"><details><summary>Ajustar o cálculo</summary><div id="ajustes"></div><button id="zerar">Voltar aos valores de partida</button></details>
+<details><summary>O que entrou na conta</summary><ul id="premissas"></ul></details></div></div>
+</div>
+<div id="acoes"><button id="porta">Abrir porta</button><button id="parede">Fechar parede</button><button id="geral">Ver tudo</button></div>
+</aside>
+<script>
+function semDesenho(t){if(!window.pronta)document.getElementById('aviso').textContent=t}
+addEventListener('error',function(){semDesenho('O 3D não abriu neste celular. A conta também está em Carga térmica.')});
+setTimeout(function(){semDesenho('O desenho 3D não carregou. Feche a tela e abra de novo.')},20000);
+</script>
+<script type="module" src="/src/adega-3d/cena.js"></script>
+</body>
+</html>

@@ -15,6 +15,19 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-01 20:00',
+    versao: '0.1.228',
+    titulo: 'Câmara fria 3D e Adega 3D',
+    itens: [
+      'A Câmara fria 3D, que só estava nas versões de teste, agora é de todos: Consulta › Câmara fria 3D.',
+      'Em Consulta › Adega 3D, escolha entre dez modelos: clássica, de vidro, divisória, embaixo da escada, embutida, porão, industrial, canto da sala, despensa e espaço gourmet.',
+      'Mude comprimento, largura e altura e o desenho acompanha na hora.',
+      'No modo Carga térmica, a conta sugere e monta a evaporadora preta de teto (Serraff FD 250), a condensadora, o motor e a válvula de expansão.',
+      'No modo Livre, você escolhe cada peça. Dá para trocar também o tipo de vidro.',
+      'Tem tela cheia, e cada peça tocada explica o que faz.',
+    ],
+  },
+  {
     id: '2027-01-01 09:00',
     versao: '0.1.226',
     titulo: 'Carga térmica de adega: modo rápido e conferência',
@@ -26,6 +39,22 @@ export const NOVIDADES: readonly Novidade[] = [
       'Nova Conferência: com o alicate e o manifold, o app mede o tempo ligado do compressor e compara a carga medida com a calculada. As conferências ficam guardadas.',
       'Relatório em PDF para o cliente, com o logo da JF Refrigera, o que foi informado e o que foi assumido.',
       'O sol que atravessa o vidro agora entra na carga, quando você escolhe a cidade ou usa o GPS.',
+    ],
+  },
+  {
+    id: '2027-01-01 05:00',
+    versao: '0.1.225',
+    titulo: 'Simulador de câmara fria em 3D',
+    itens: [
+      'Consulta (ou Ferramentas): a tela Câmara fria 3D mostra a câmara por dentro, com porta, evaporadora, condensadora, motor e tubulação. Gire, aproxime e toque na peça para ver o que ela faz.',
+      'Escolha as medidas e misture os produtos: carnes, frango, peixe, leite, maçã, cerveja, refrigerante, suco, água, sorvete e congelados.',
+      'Modo Carga térmica: o app calcula a carga, sugere o motor em HP, a condensadora e a evaporadora pelo número de ventiladores, e já monta tudo no desenho.',
+      'Válvula de expansão: o app indica o orifício para a evaporadora e se a equalização é interna ou externa. O desenho mostra o tubo de equalização e o distribuidor.',
+      'Válvula de expansão redesenhada com detalhes de perto: corpo de latão, cabeça, capilar enrolado, bulbo preso na sucção, porcas, ajuste e solenoide.',
+      'Distribuidor de líquido redesenhado: um tubo fino do mesmo comprimento para cada circuito e o coletor de sucção. Com várias evaporadoras, cada uma mostra a sua válvula.',
+      'Tela cheia: o 3D ocupa a tela toda, para girar e aproximar com espaço. Toque na peça para ver o que ela faz.',
+      'Modo Livre: você escolhe a porta, a evaporadora, a condensadora e o HP que quiser.',
+      'É uma estimativa para orçamento. Confira a escolha final pela capacidade em kW no catálogo do fabricante.',
     ],
   },
   {
