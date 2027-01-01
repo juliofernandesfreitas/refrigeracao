@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-02 12:00',
+    versao: '0.1.235',
+    titulo: 'Relatórios salvos em Documentos',
+    itens: [
+      'No app instalado, o PDF do relatório da visita e o da carga térmica são salvos em Documentos › Relatórios.',
+      'Precisa instalar este APK uma vez.',
+    ],
+  },
+  {
     id: '2027-01-02 11:00',
     versao: '0.1.234',
     titulo: 'Umidade da adega por dia e Câmara fria fora da tabela',

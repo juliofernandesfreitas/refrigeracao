@@ -95,3 +95,7 @@ Começa marcado tudo o que tem dado, menos a **observação**, que costuma ser a
 ## Fica com quem implementar
 
 Aparência da lista de seleção, quebra de páginas, desenho dos gráficos e onde fica o botão de anotar temperatura fora da gravação.
+
+## Onde o PDF fica (0.1.235)
+
+No APK, em Documentos › Relatórios (`@capacitor/filesystem`), sem abrir o compartilhamento, a pedido do Júlio; vale também para o relatório da carga térmica. No navegador, compartilha ou baixa. **Não conferido no celular.**

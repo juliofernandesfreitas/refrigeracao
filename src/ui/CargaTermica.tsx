@@ -19,7 +19,8 @@ import {
   CHAVE_CARGA_ADEGA, FORM_PADRAO, NOMES_SUPERFICIE, type FormAdega, type SuperficieForm, areaAutomatica, condicaoInterna, informar, lerFormAdega, metodoDoAr, calcularFormulario, avisoDePortas,
 } from './cargaAdega';
 import { type FaixaAdega, calcularFaixa } from '../core/adega/faixa';
-import { entregarArquivo, gerarPdfDePaginas } from '../core/diagramas/exportar';
+import { gerarPdfDePaginas } from '../core/diagramas/exportar';
+import { salvarPdf } from './relatorio/salvarPdf';
 import { capacidadeOuConsultar } from './adega/capacidade';
 import { balancoUmidade, lerEquipamento } from './adega/umidade';
 import { Conferencia } from './adega/Conferencia';
@@ -321,7 +322,7 @@ function Resultado({ r, f, set, faixa, altitude }: { r: ResultadoAdega; f: FormA
       const conferencia = nome ? lerConferencias().find((c) => c.nome.trim().toLowerCase() === nome) ?? null : null;
       const paginas = relatorioPaginas({ f, r, faixa: faixa!, premissas: premissas(f, altitude), conferencia, data: new Date(), logos: { completo: completo.default, simbolo: simbolo.default }, altitudeM: altitude });
       const arquivo = `carga-adega${nome ? `-${nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}` : ''}.pdf`;
-      setMsg(await entregarArquivo(await gerarPdfDePaginas(paginas, LARGURA, ALTURA, 'Carga termica da adega'), arquivo, 'Carga térmica da adega'));
+      setMsg(await salvarPdf(await gerarPdfDePaginas(paginas, LARGURA, ALTURA, 'Carga termica da adega'), arquivo, 'Carga térmica da adega'));
     } catch { setMsg('Não deu para gerar o relatório neste celular.'); }
   };
   return (
