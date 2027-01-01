@@ -1,6 +1,6 @@
 /**
- * Gravação automática das leituras do manifold e do vacuômetro.
- * Começa sozinha na primeira leitura de qualquer um dos dois e termina sozinha quando nenhum está mais ligado.
+ * Gravação automática das leituras do manifold, do vacuômetro e da corrente do alicate.
+ * Começa sozinha na primeira leitura de qualquer um deles e termina sozinha quando nenhum está mais ligado.
  * Uma queda curta (o app reconectando, ou o técnico conectando de novo em até 2 minutos) não parte a gravação em duas.
  * Não depende de tela nem de armazenamento: recebe as situações dos instrumentos e a hora, para testar sem celular.
  */
@@ -8,12 +8,14 @@ import { UNIDADES, type UnidadePressao } from './unidades';
 import { idDoFluido, nomeDoGas } from './fluidoManifold';
 import type { ItemAviso, Verificacao } from './avisosGravacao';
 
-export type InstrumentoGravado = 'manifold' | 'vacuometro';
+export type InstrumentoGravado = 'manifold' | 'vacuometro' | 'alicate';
 
 /** [segundos desde o início, pressão de baixa (psig), pressão de alta (psig), pinça de baixa (°C), pinça de alta (°C)] */
 export type PontoManifold = [number, number | null, number | null, number | null, number | null];
 /** [segundos desde o início, vácuo (mícrons; null = acima de 20.000), evaporação da água (°C), ar (°C)] */
 export type PontoVacuometro = [number, number | null, number | null, number | null];
+/** [segundos desde o início, corrente (A)] */
+export type PontoCorrente = [number, number | null];
 
 export interface Gravacao {
   id: string;
@@ -33,6 +35,8 @@ export interface Gravacao {
   deOutroCelular?: true;
   manifold: PontoManifold[];
   vacuometro: PontoVacuometro[];
+  /** Corrente do alicate; ausente nas gravações sem alicate. */
+  alicate?: PontoCorrente[];
   /** Verificações a cada 5 minutos (possíveis problemas apontados pelas leituras). */
   avisos: Verificacao[];
   /** Temperatura de dentro da câmara anotada à mão: [segundos desde o início, °C]. */
@@ -48,6 +52,10 @@ export interface SituacaoInstrumento<L> {
 
 export interface LeituraManifoldGravada { pBaixa: number | null; pAlta: number | null; tBaixa: number | null; tAlta: number | null; fluido: string | null }
 export interface LeituraVacuometroGravada { microns: number | null; tAgua: number | null; tAr: number | null }
+export interface LeituraCorrenteGravada { corrente: number | null }
+
+/** Abaixo disso a garra está vazia: sozinha, não começa uma gravação. */
+const CORRENTE_PARA_COMECAR_A = 0.1;
 
 /** Datalog completo: uma leitura por segundo, do início ao fim, sem rarear. */
 export const PASSO_INICIAL_S = 1;
@@ -59,11 +67,11 @@ export const MIN_PONTOS = 10;
 const um = (v: number | null) => (v === null || !Number.isFinite(v) ? null : Math.round(v * 10) / 10);
 const inteiro = (v: number | null) => (v === null || !Number.isFinite(v) ? null : Math.round(v));
 
-export const totalDePontos = (g: Gravacao) => g.manifold.length + g.vacuometro.length;
+export const totalDePontos = (g: Gravacao) => g.manifold.length + g.vacuometro.length + (g.alicate?.length ?? 0);
 
 /** Hora da última leitura guardada (ms). */
 export function ultimaLeitura(g: Gravacao): number {
-  const ultimo = Math.max(g.manifold.at(-1)?.[0] ?? 0, g.vacuometro.at(-1)?.[0] ?? 0);
+  const ultimo = Math.max(g.manifold.at(-1)?.[0] ?? 0, g.vacuometro.at(-1)?.[0] ?? 0, g.alicate?.at(-1)?.[0] ?? 0);
   return g.inicio + ultimo * 1000;
 }
 
@@ -73,6 +81,7 @@ export const duracaoS = (g: Gravacao) => Math.max(0, ((g.fim ?? ultimaLeitura(g)
 export const instrumentosDa = (g: Gravacao): InstrumentoGravado[] => [
   ...(g.manifold.length > 0 ? ['manifold' as const] : []),
   ...(g.vacuometro.length > 0 ? ['vacuometro' as const] : []),
+  ...(g.alicate?.length ? ['alicate' as const] : []),
 ];
 
 interface Opcoes {
@@ -90,10 +99,10 @@ const vivo = (s: SituacaoInstrumento<unknown>) => s.estado === 'lendo' || s.reco
 
 export class Gravador {
   private g: Gravacao | null = null;
-  private ligado: Record<InstrumentoGravado, boolean> = { manifold: false, vacuometro: false };
+  private ligado: Record<InstrumentoGravado, boolean> = { manifold: false, vacuometro: false, alicate: false };
   /** Desde quando nenhum instrumento está ligado (ms); null = algum está. */
   private semNinguemDesde: number | null = null;
-  private ultimoPonto: Record<InstrumentoGravado, number> = { manifold: -Infinity, vacuometro: -Infinity };
+  private ultimoPonto: Record<InstrumentoGravado, number> = { manifold: -Infinity, vacuometro: -Infinity, alicate: -Infinity };
   /** O técnico encerrou a gravação com o instrumento ainda ligado: só volta a gravar numa conexão nova (ou em Gravar de novo). */
   private emPausa = false;
 
@@ -105,8 +114,8 @@ export class Gravador {
   /** Continua uma gravação que ficou aberta (o app fechou no meio): se nenhum instrumento voltar em 2 minutos, ela é salva como estava. */
   retomarAberta(aberta: Gravacao) {
     if (this.g || aberta.fim !== null) return;
-    this.g = { ...aberta, manifold: [...aberta.manifold], vacuometro: [...aberta.vacuometro], avisos: [...aberta.avisos], camara: [...aberta.camara] };
-    this.ultimoPonto = { manifold: aberta.manifold.at(-1)?.[0] ?? -Infinity, vacuometro: aberta.vacuometro.at(-1)?.[0] ?? -Infinity };
+    this.g = { ...aberta, manifold: [...aberta.manifold], vacuometro: [...aberta.vacuometro], ...(aberta.alicate && { alicate: [...aberta.alicate] }), avisos: [...aberta.avisos], camara: [...aberta.camara] };
+    this.ultimoPonto = { manifold: aberta.manifold.at(-1)?.[0] ?? -Infinity, vacuometro: aberta.vacuometro.at(-1)?.[0] ?? -Infinity, alicate: aberta.alicate?.at(-1)?.[0] ?? -Infinity };
     this.semNinguemDesde = ultimaLeitura(aberta);
     // Ficou parada mais que a carência (o app ficou fechado): salva como estava, sem esperar.
     if (this.agora() - this.semNinguemDesde >= CARENCIA_MS) this.fechar();
@@ -128,7 +137,7 @@ export class Gravador {
       inicio: agora, fim: null, passo: PASSO_INICIAL_S, fluido: null, obs: '', manifold: [], vacuometro: [], avisos: [], camara: [],
       ...(this.op.deOutroCelular?.() && { deOutroCelular: true as const }),
     };
-    this.ultimoPonto = { manifold: -Infinity, vacuometro: -Infinity };
+    this.ultimoPonto = { manifold: -Infinity, vacuometro: -Infinity, alicate: -Infinity };
   }
 
   /** Guarda o ponto se já passou o intervalo; devolve se guardou. */
@@ -153,13 +162,19 @@ export class Gravador {
     this.receber('vacuometro', s, (t, l) => this.anotar<PontoVacuometro>('vacuometro', this.g!.vacuometro, [t, inteiro(l.microns), um(l.tAgua), um(l.tAr)]));
   }
 
+  /** `leitura: null` = ligado, mas a leitura de agora não vale (outra função, Segurar…). */
+  alicate(s: SituacaoInstrumento<LeituraCorrenteGravada>) {
+    const vazia = !this.g && Math.abs(s.leitura?.corrente ?? 0) < CORRENTE_PARA_COMECAR_A;
+    this.receber('alicate', vazia ? { ...s, leitura: null } : s, (t, l) => this.anotar<PontoCorrente>('alicate', (this.g!.alicate ??= []), [t, l.corrente === null ? null : Math.round(l.corrente * 100) / 100]));
+  }
+
   private receber<L>(qual: InstrumentoGravado, s: SituacaoInstrumento<L>, anotar: (t: number, l: L) => boolean) {
     const agora = this.agora();
     const estava = this.ligado[qual];
     this.ligado[qual] = vivo(s);
     if (this.emPausa) {
       // Desligou tudo: a próxima conexão grava de novo.
-      if (!this.ligado.manifold && !this.ligado.vacuometro) { this.emPausa = false; this.avisar(); }
+      if (!this.algumLigado()) { this.emPausa = false; this.avisar(); }
       return;
     }
     if (s.estado === 'lendo' && s.leitura) {
@@ -170,11 +185,13 @@ export class Gravador {
       if (anotar(t, s.leitura) || nova) this.avisar();
       return;
     }
-    if (!this.g || this.ligado.manifold || this.ligado.vacuometro) return;
+    if (!this.g || this.algumLigado()) return;
     // O técnico tocou em Desconectar no último instrumento ligado: salva na hora.
     if (s.estado === 'parado' && estava) { this.fechar(); return; }
     this.semNinguemDesde ??= agora;
   }
+
+  private algumLigado() { return this.ligado.manifold || this.ligado.vacuometro || this.ligado.alicate; }
 
   /** Chamar de tempos em tempos (ex.: a cada 10 s): encerra a gravação depois da carência sem instrumento. */
   tick() {
@@ -188,7 +205,7 @@ export class Gravador {
     if (!g) return;
     this.g = null;
     this.semNinguemDesde = null;
-    this.ultimoPonto = { manifold: -Infinity, vacuometro: -Infinity };
+    this.ultimoPonto = { manifold: -Infinity, vacuometro: -Infinity, alicate: -Infinity };
     if (totalDePontos(g) >= MIN_PONTOS) this.op.aoFechar?.({ ...g, fim: ultimaLeitura(g) });
     this.avisar();
   }
@@ -265,6 +282,7 @@ export function lerGravacao(x: unknown): Gravacao | null {
     obs: typeof x.obs === 'string' ? x.obs : '',
     manifold: pontos<PontoManifold>(x.manifold, 5),
     vacuometro: pontos<PontoVacuometro>(x.vacuometro, 4),
+    ...(Array.isArray(x.alicate) && x.alicate.length > 0 && { alicate: pontos<PontoCorrente>(x.alicate, 2) }),
     avisos: verificacoes(x.avisos),
     camara: Array.isArray(x.camara)
       ? x.camara.filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && typeof p[0] === 'number' && typeof p[1] === 'number')
@@ -347,6 +365,11 @@ export function textoDaGravacao(g: Gravacao, u: UnidadePressao): string {
     const ar = faixa(g.vacuometro.map((p) => p[3]));
     if (ar) linhas.push(`Ar: ${tp(ar)}`);
   }
+  if (g.alicate?.length) {
+    const c = faixa(g.alicate.map((p) => p[1]));
+    linhas.push('', `*Alicate* · ${g.alicate.length} leituras`);
+    if (c) linhas.push(`Corrente: ${n(c.menor, 2)} a ${n(c.maior, 2)} A (última ${n(c.ultimo, 2)})`);
+  }
   if (g.camara.length > 0) {
     const f = faixa(g.camara.map((p) => p[1]));
     linhas.push('', `*Câmara (anotada)* · ${g.camara.length} ${g.camara.length === 1 ? 'anotação' : 'anotações'}`);
@@ -375,6 +398,8 @@ export interface LinhaDatalog {
   aguaVac: number | null;
   arVac: number | null;
   camara: number | null;
+  /** Só existe nos segundos em que o alicate foi lido. */
+  corrente?: number | null;
 }
 
 /**
@@ -391,6 +416,7 @@ export function datalogDaGravacao(g: Gravacao): LinhaDatalog[] {
   };
   for (const p of g.manifold) { const l = linha(p[0]); l.baixa = p[1]; l.alta = p[2]; l.pincaBaixa = p[3]; l.pincaAlta = p[4]; }
   for (const p of g.vacuometro) { const l = linha(p[0]); l.microns = p[1]; l.aguaVac = p[2]; l.arVac = p[3]; }
+  for (const p of g.alicate ?? []) linha(p[0]).corrente = p[1];
   for (const p of g.camara) linha(p[0]).camara = p[1];
   return [...mapa.values()].sort((a, b) => a.s - b.s);
 }
@@ -414,6 +440,7 @@ export function colunasDatalog(u: UnidadePressao, g: Gravacao): { id: keyof Linh
     { id: 'microns', titulo: 'Vácuo (µ)', casas: 0, tem: g.vacuometro.length > 0 },
     { id: 'aguaVac', titulo: 'Evap. água (°C)', casas: 1, tem: g.vacuometro.length > 0 },
     { id: 'arVac', titulo: 'Ar vacuômetro (°C)', casas: 1, tem: g.vacuometro.length > 0 },
+    { id: 'corrente', titulo: 'Corrente (A)', casas: 2, tem: !!g.alicate?.length },
     { id: 'camara', titulo: 'Câmara (°C)', casas: 1, tem: g.camara.length > 0 },
   ];
   return todas.filter((c) => c.tem).map(({ tem: _t, ...c }) => c);
@@ -425,6 +452,6 @@ export function tabelaDaGravacao(g: Gravacao, u: UnidadePressao): string {
   const hora = (s: number) => new Date(g.inicio + s * 1000).toLocaleTimeString('pt-BR');
   const cel = (v: number | null, casas: number, conv?: (x: number) => number) => (v === null ? '' : (conv ? conv(v) : v).toFixed(casas).replace('.', ','));
   const linhas = [['Tempo', 'Hora', ...cols.map((c) => c.titulo)].join(';')];
-  for (const l of datalogDaGravacao(g)) linhas.push([fmtRelogio(l.s), hora(l.s), ...cols.map((c) => cel(l[c.id] as number | null, c.casas, c.conv))].join(';'));
+  for (const l of datalogDaGravacao(g)) linhas.push([fmtRelogio(l.s), hora(l.s), ...cols.map((c) => cel((l[c.id] ?? null) as number | null, c.casas, c.conv))].join(';'));
   return linhas.join('\n');
 }

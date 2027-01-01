@@ -15,7 +15,7 @@ import { Linha, Lista } from './pecas';
 
 const nomeFluido = (id: string) => { try { return fluido(id).rotulo; } catch { return id; } };
 const hora = (ms: number) => new Date(ms).toLocaleTimeString('pt-BR', { timeStyle: 'short' });
-const APARELHO: Record<string, string> = { manifold: 'Manifold', vacuometro: 'Vacuômetro' };
+const APARELHO: Record<string, string> = { manifold: 'Manifold', vacuometro: 'Vacuômetro', alicate: 'Alicate' };
 const nomeDaGravacao = (g: Gravacao) => g.obs.trim() || `Gravação: ${instrumentosDa(g).map((i) => APARELHO[i].toLowerCase()).join(' e ')}`;
 
 /** Uma visita ou gravação pronta para mostrar. */

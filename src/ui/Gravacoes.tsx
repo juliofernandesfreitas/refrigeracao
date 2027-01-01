@@ -21,7 +21,7 @@ import { desconectarManifold } from './ManifoldBluetooth';
 import { desconectarVacuometro } from './VacuometroTesto';
 import { INTERVALO_VERIFICACAO_S, ehDiagnostico, problemasDe, problemasOperacionais, sugestoesDeDiagnostico, type ItemAviso, type Verificacao } from '../core/avisosGravacao';
 
-const NOME: Record<string, string> = { manifold: 'Manifold', vacuometro: 'Vacuômetro' };
+const NOME: Record<string, string> = { manifold: 'Manifold', vacuometro: 'Vacuômetro', alicate: 'Alicate' };
 
 function quando(ms: number): string {
   return new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -43,6 +43,7 @@ function Numeros({ g, u }: { g: Gravacao; u: UnidadePressao }) {
     linhas.push({ nome: 'Vácuo', f: faixa(g.vacuometro.map((x) => x[1])), conv: (v) => v, casas: 0, uni: 'µ' });
     linhas.push({ nome: 'Ar', f: faixa(g.vacuometro.map((x) => x[3])), conv: (v) => v, casas: 1, uni: '°C' });
   }
+  if (g.alicate?.length) linhas.push({ nome: 'Corrente', f: faixa(g.alicate.map((x) => x[1])), conv: (v) => v, casas: 2, uni: 'A' });
   if (g.camara.length > 0) linhas.push({ nome: 'Câmara', f: faixa(g.camara.map((x) => x[1])), conv: (v) => v, casas: 1, uni: '°C' });
   const mostrar = linhas.filter((l) => l.f);
   if (mostrar.length === 0) return null;
@@ -192,7 +193,7 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
           <input type="checkbox" checked={automatica} onChange={(e) => ligarGravacaoAutomatica((e.target as HTMLInputElement).checked)} />
           <span>
             <strong>Gravar sozinho</strong>
-            <small>Ao conectar o manifold ou o vacuômetro, o app começa a gravar as leituras. Ao desconectar, salva aqui. Se a conexão cair e voltar em até 2 minutos, continua na mesma gravação.</small>
+            <small>Ao conectar o manifold, o vacuômetro ou o alicate (com corrente na garra), o app começa a gravar as leituras. Ao desconectar, salva aqui. Se a conexão cair e voltar em até 2 minutos, continua na mesma gravação.</small>
           </span>
         </label>
       </section>
@@ -204,7 +205,7 @@ export function Gravacoes({ unidade }: { unidade: UnidadePressao }) {
       {carregada && lista.length === 0 && !atual && (
         <section class="cartao">
           <h2 class="cartao-titulo">Nenhuma gravação ainda</h2>
-          <p class="nota">Conecte o manifold ou o vacuômetro (em Ao vivo ou Vacuômetro). A gravação aparece aqui quando você desconectar.</p>
+          <p class="nota">Conecte o manifold, o vacuômetro ou o alicate. A gravação aparece aqui quando você desconectar.</p>
         </section>
       )}
 
