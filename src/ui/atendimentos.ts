@@ -46,6 +46,16 @@ export interface Atendimento {
   equipamentoId?: string;
   /** O que o técnico contestou nas hipóteses (conferências de campo e leituras duvidosas). */
   contestacao?: Contestacao;
+  /** Texto do relatório da visita. */
+  servicos?: string;
+  pecas?: string;
+  recomendacoes?: string;
+  /** Gravações dos instrumentos feitas nesta visita. */
+  gravacoes?: string[];
+  /** Temperatura interna anotada à mão sem gravação: [hora (ms), °C]. */
+  temperaturas?: [number, number][];
+  /** O que o técnico marcou ou desmarcou para o relatório (o que não está aqui segue o padrão). */
+  relatorio?: { marcados: Record<string, boolean> };
 }
 
 /** O que está na tela agora; `atendimentoId` diz qual atendimento salvo está sendo continuado. */
@@ -102,7 +112,19 @@ function atendimento(x: unknown): Atendimento | null {
     ...(acharSintoma(texto(x.sintoma)) ? { sintoma: texto(x.sintoma) } : {}),
     ...(texto(x.equipamentoId) ? { equipamentoId: texto(x.equipamentoId) } : {}),
     ...contestacaoDe(x.contestacao),
+    ...doRelatorio(x),
   };
+}
+
+function doRelatorio(x: Record<string, unknown>): Partial<Atendimento> {
+  const r: Partial<Atendimento> = {};
+  for (const k of ['servicos', 'pecas', 'recomendacoes'] as const) if (texto(x[k])) r[k] = texto(x[k]);
+  if (Array.isArray(x.gravacoes)) r.gravacoes = x.gravacoes.filter((i): i is string => typeof i === 'string');
+  if (Array.isArray(x.temperaturas)) r.temperaturas = x.temperaturas.filter((p): p is [number, number] => Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number');
+  if (objeto(x.relatorio) && objeto(x.relatorio.marcados)) {
+    r.relatorio = { marcados: Object.fromEntries(Object.entries(x.relatorio.marcados).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')) };
+  }
+  return r;
 }
 
 function contestacaoDe(x: unknown): { contestacao?: Contestacao } {
@@ -235,6 +257,9 @@ export function textoDoAtendimento(a: Atendimento, nomeSistema: string): string 
     if (r && r.diferenca !== null) {
       linhas.push(`Saturação ${fmt(r.tSat)} °C, diferença ${fmt(r.diferenca)} K${r.suspeita ? ' (suspeita de não condensáveis ou fluido errado)' : ''}`);
     }
+  }
+  for (const [titulo, t] of [['Serviços executados', a.servicos], ['Peças trocadas', a.pecas], ['Recomendações', a.recomendacoes]]) {
+    if (t?.trim()) linhas.push('', `*${titulo}*`, t.trim());
   }
   if (a.obs.trim()) linhas.push('', '*Observação*', a.obs.trim());
   return linhas.join('\n');
