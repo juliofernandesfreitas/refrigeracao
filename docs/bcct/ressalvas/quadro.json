@@ -6342,7 +6342,7 @@
     }
    ],
    "criterio_de_encerramento": "Fila F2-RB-2 conferida, tabela de sentidos entregue e correções conferidas.",
-   "proxima_acao": "Conferência do pacote 3 pela Coordenação e autorização expressa do Júlio para a sessão cega da F2-RB-3; depois, conferir e apresentar o PR 175 ao Júlio.",
+   "proxima_acao": "Júlio roda a fase 1 da sessão cega da F2-RB-3 com o pacote 3.1; a fase 2 espera nova autorização dele; depois, conferir e apresentar o PR 175 ao Júlio.",
    "etapa_prevista": "Fase 2 da etapa R",
    "responsavel": "Júlio (decisão)",
    "dependencias": [],
@@ -6390,6 +6390,11 @@
     {
      "data": "2027-01-01",
      "evento": "A Coordenação auditou o pacote 1 da sessão cega e apontou quatro falsos aceites no teste de isolamento, reproduzidos pela integração. Pacote 3 montado, à espera de nova conferência e da autorização expressa do Júlio. Sessão não iniciada.",
+     "estado": "Aberta"
+    },
+    {
+     "data": "2027-01-01",
+     "evento": "A Coordenação concluiu a conferência do pacote 3, e o Júlio informou o pré-teste aprovado no Windows 11. Ele autorizou só a fase 1 da sessão cega, com modelo fixado e esforço máximo High. Pacote 3.1 derivado do 3 com esse ajuste. Sessão não iniciada.",
      "estado": "Aberta"
     }
    ],

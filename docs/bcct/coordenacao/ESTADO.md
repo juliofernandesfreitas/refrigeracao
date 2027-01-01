@@ -7,7 +7,7 @@ Leia primeiro: [`CLAUDE.md`](../../../CLAUDE.md), este arquivo e o [BCCT-16](../
 | Fase | **2 · Paralelo**, aberta pelo Júlio em 2026-12-25. A Fase 1 está encerrada; as fases 3 e 4 não foram abertas |
 | Base comum (B0) | `f72a7dc`, em `bcct/r-integracao`, aceita pelo Júlio |
 | Frente R-A (Claude Code) | Contratos **0.3 em vigor**; GRZ-0013 a 0024, propagação de incerteza, gerador do banco sintético e métricas integrados. Contrato C8, da máquina sem falha, integrado **como proposta**: não vale para documento real. Próximo, depois do PR #175: os [11 defeitos aprovados](revisoes/F2-achados-na-r-a-para-decisao.md), em PR próprio |
-| Frente R-B (Claude Code, desde 2026-12-31) | Por definição do Júlio, o Claude Code executa toda a Fase 2. A [F2-RB-3](tarefas/F2-rb-3-ajustes-da-tabela.md), cinco ajustes na tabela da PQ-03, vai para uma **sessão separada e cega**: sem o histórico da integradora e sem acesso ao diagnóstico do app. O Júlio escolheu a sessão no computador dele. [Pacote 3](pacotes/F2-RB-3-v3/README.md) montado depois da auditoria da Coordenação, **à espera de nova conferência e da autorização expressa do Júlio; a sessão não foi iniciada**. A entrega anterior, do Antigravity, está no PR #175, **não integrado** |
+| Frente R-B (Claude Code, desde 2026-12-31) | Por definição do Júlio, o Claude Code executa toda a Fase 2. A [F2-RB-3](tarefas/F2-rb-3-ajustes-da-tabela.md), cinco ajustes na tabela da PQ-03, vai para uma **sessão separada e cega**: sem o histórico da integradora e sem acesso ao diagnóstico do app. O Júlio escolheu a sessão no computador dele. A Coordenação conferiu o pacote 3, e o Júlio autorizou **só a fase 1 da sessão**, com modelo e esforço fixados no [pacote 3.1](pacotes/F2-RB-3-v3.1/README.md). **A sessão não foi iniciada, e a fase 2 dela não está liberada**. A entrega anterior, do Antigravity, está no PR #175, **não integrado** |
 | Integração | Cada merge em `bcct/r-integracao` depende de autorização do Júlio |
 | Sessão integradora | Uma só publica em `bcct/r-integracao`: a do Claude Code que abriu os PRs #154 e #155 (`session_01AfHunu9yqKt9rb8g2SPfvS`), autorizada pelo Júlio em 2026-12-25. Outra sessão propõe a mudança ao Júlio e não faz push nesta branch |
 | CI | `.github/workflows/bcct.yml`: só valida |
@@ -18,7 +18,7 @@ Confirmado pelo Júlio em 2026-12-25: a auditoria externa contemplou o commit **
 
 ## Agora
 
-1. **Tabela da PQ-03:** ninguém a edita. A Coordenação confere o [pacote 3 da sessão cega](pacotes/F2-RB-3-v3/README.md) ([relatório](pacotes/F2-RB-3-v3/RELATORIO.md)); depois, o Júlio autoriza o início. O pré-teste, que não abre a tarefa, pode vir antes.
+1. **Tabela da PQ-03:** ninguém a edita. O Júlio roda a **fase 1** da sessão cega, só para definir o critério, com o [pacote 3.1](pacotes/F2-RB-3-v3.1/README.md) ([relatório](pacotes/F2-RB-3-v3.1/RELATORIO.md)). A fase 2 da sessão espera nova autorização dele.
 2. **Integração:** confere a entrega da sessão cega e apresenta o PR #175 ao Júlio, para autorização.
 3. **Depois do PR #175:** R-A corrige os 11 defeitos em PR próprio e ajusta os testes da R-B; o **Codex** audita de forma independente. V1 a V6 (RSV-0088 e RSV-0089), o ponto de operação (RSV-0093) e o I3-4 ficam para a versão 0.4.
 
@@ -82,3 +82,6 @@ As decisões do Júlio estão no [BCCT-16](../BCCT-16-PROTOCOLO-MULTIAGENTE.md),
 | 2027-01-01 | Claude Code, integração | [Pacote 2](pacotes/F2-RB-3-v2/README.md) montado do commit `ce95c5f`; o pacote 1 fica guardado. Testado no PowerShell 5.1. Tabela não editada |
 | 2027-01-01 | Júlio | Encaminhou a auditoria da Coordenação sobre o pacote 1, com dez pontos. Execução bloqueada até nova conferência e autorização expressa dele |
 | 2027-01-01 | Claude Code, integração | [Pacote 3](pacotes/F2-RB-3-v3/README.md) montado do commit `723cd55`. Os quatro falsos aceites foram reproduzidos no pacote 1 e são recusados no 3. Tabela não editada |
+| 2027-01-01 | Coordenação | Concluiu a conferência do pacote 3 |
+| 2027-01-01 | Júlio | Informou que o pré-teste no Windows 11 foi aprovado. Autorizou a fase 1 da sessão cega, com modelo fixado e esforço máximo High. Pediu o ajuste operacional, sem iniciar a sessão, sem liberar a fase 2 e sem merges |
+| 2027-01-01 | Claude Code, integração | [Pacote 3.1](pacotes/F2-RB-3-v3.1/README.md) derivado do pacote 3: quatro arquivos de uso trocados, do commit `a6419c9`. Tabela não editada |
