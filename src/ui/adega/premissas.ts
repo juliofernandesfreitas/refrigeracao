@@ -3,7 +3,10 @@ import { VIDROS, vidro, MATERIAIS, F_USO } from '../../core/cargaTermica';
 import { FATOR_SOLAR } from '../../core/adega/solVidro';
 import { MICROCLIMA_ADEGA } from '../../core/adega/microclima';
 import type { Variacao } from '../../core/adega/faixa';
+import type { ResultadoAdega } from '../../core/adega/cargaAdega';
+import { faixaMargem } from '../../core/selecao';
 import { fmt, lerNumero } from '../campos';
+import { lerContagem, lerInteiro } from '../numeros';
 import { NOMES_SUPERFICIE, condicaoInterna, foiInformado, metodoDoAr, paraProjeto, type FormAdega, type SuperficieForm } from '../cargaAdega';
 
 export type Origem = 'informado' | 'parte' | 'local' | 'assumido';
@@ -16,9 +19,14 @@ const txt = (n: number) => String(n).replace('.', ',');
 
 const LADO: Record<SuperficieForm['lado'], string> = { sala: 'ambiente interno', 'rua-sombra': 'rua, sombra', 'rua-sol': 'rua, com sol', solo: 'solo', outro: 'outro ambiente' };
 
-export function premissas(f: FormAdega, altitudeM: number): Premissa[] {
+function origens(f: FormAdega) {
   const o = (...k: string[]): Origem => (k.every((x) => foiInformado(f, x)) ? 'informado' : k.some((x) => foiInformado(f, x)) ? 'parte' : 'assumido');
   const daRua = (...k: string[]): Origem => (o(...k) === 'informado' ? 'informado' : f.local ? 'local' : 'assumido');
+  return { o, daRua };
+}
+
+export function premissas(f: FormAdega, altitudeM: number): Premissa[] {
+  const { o, daRua } = origens(f);
   const int = condicaoInterna(f);
   const r: Premissa[] = [
     { nome: 'Medidas internas', valor: `${f.c || '—'} × ${f.l || '—'} × ${f.a || '—'} m`, origem: o('c', 'l', 'a') },
@@ -52,6 +60,40 @@ export function premissas(f: FormAdega, altitudeM: number): Premissa[] {
   return r;
 }
 
+/** Ventiladores e seleção dos equipamentos: com o que o app fez as contas e de onde veio cada número. */
+export function premissasDosEquipamentos(f: FormAdega, altitudeM: number, r: ResultadoAdega): Premissa[] {
+  const { o, daRua } = origens(f);
+  const p = paraProjeto(f, altitudeM), sel = p.selecao, s = r.selecao;
+  // Sem casas fixas: "1,000" se leria como mil.
+  const num3 = (x: number) => txt(Math.round(x * 1000) / 1000);
+  const vent = r.fechamento?.parcelas.find((x) => x.id === 'ventiladores');
+  const lista: Premissa[] = [p.ventiladores.modo === 'estimado'
+    ? { nome: 'Ventiladores do evaporador', origem: 'assumido', valor: `estimados pelo app em 73,1 W por kW de capacidade, ligados 24 h${vent ? `: ${fmt(vent.kJ_dia / 86.4, 0)} W na média do dia` : ''}` }
+    : { nome: 'Ventiladores do evaporador', origem: o('ventW', 'ventH'), valor: `${num3(p.ventiladores.W)} W ligados ${num3(p.ventiladores.h)} h/dia (catálogo, digitado)` }];
+  lista.push({ nome: 'DT do evaporador', origem: o('dtProj', 'dtCat'), valor: `projeto ${num3(sel.dtProjetoK)} K; catálogo ${num3(sel.dtCatalogoK)} K` });
+  // Sem temperatura própria para a condensadora, vale a da rua: a origem é a dela.
+  const ar = f.tAmbCond.trim() ? o('tAmbCond') : daRua('ruaT'), acima = o('ctoa');
+  lista.push({
+    nome: 'Condensação', origem: ar === acima ? ar : ar === 'informado' || acima === 'informado' ? 'parte' : ar,
+    valor: `ar na condensadora a ${num3(sel.tAmbCondC)} °C + ${num3(sel.ctoaK)} K = ${num3(sel.tAmbCondC + sel.ctoaK)} °C`,
+  });
+  const temPotencia = sel.wElet_kW !== undefined;
+  lista.push({
+    nome: 'Fluido e compressor', origem: temPotencia === foiInformado(f, 'fluido') ? o('fluido') : 'parte',
+    valor: `${sel.fluido}; potência elétrica do compressor ${temPotencia ? `${fmt(sel.wElet_kW! * 1000, 0)} W` : 'não informada'}`,
+  });
+  if (s) {
+    const fator = (nome: string, sinal: string, x: number, fonte: string) => (Number.isFinite(x) ? `${nome} ${sinal} ${num3(x)} (${fonte})` : `${nome} fora da tabela`);
+    const [mMin, mMax] = faixaMargem('adega');
+    lista.push({
+      nome: 'Fatores da seleção', origem: 'assumido',
+      valor: [fator('altitude', '×', s.fAlt, 'Heatcraft'), fator('ar na condensadora', '÷', s.fAmb, 'referência R-404A'),
+        fator('rejeição de calor', '×', Math.round(s.condensador.fator * 100) / 100, 'tabela a 43 °C'), `compressor de ${fmt(mMin, 2)} a ${fmt(mMax, 2)} × a carga (adega, a confirmar)`].join('; '),
+    });
+  }
+  return lista;
+}
+
 /**
  * Quanto cada dado assumido pode variar. São escolhas do app para dar uma ideia do erro, a confirmar; não vêm de norma.
  * Dado informado não entra.
@@ -68,7 +110,7 @@ export function variacoes(f: FormAdega, altitudeM: number): Variacao[] {
 
   if (metodoDoAr(f) === 'portas') {
     if (!foiInformado(f, 'portas.passagens')) {
-      const p = num(f.portas.passagens);
+      const p = lerContagem(f.portas.passagens) ?? 0;
       par('ar', 'Aberturas da porta', `${txt(p / 2)} a ${txt(p * 2)} por dia`, { portas: { ...f.portas, passagens: txt(p / 2) } }, { portas: { ...f.portas, passagens: txt(p * 2) } });
     }
   } else if (!f.nManual && !foiInformado(f, 'usoPorta')) {
@@ -89,6 +131,6 @@ export function variacoes(f: FormAdega, altitudeM: number): Variacao[] {
   if (f.latitude && f.superficies.some(fsLivre)) par('fatorSolar', 'Fator solar do vidro', 'do valor de referência à metade dele',
     sups((s) => (fsLivre(s) ? { ...s, fatorSolar: txt(FATOR_SOLAR[s.vidro].fs / 2) } : s)), {});
 
-  if (!foiInformado(f, 'repDia')) par('garrafas', 'Garrafas que entram', `${f.repDia || '0'} a ${num(f.repDia) * 2 || 12} por dia`, { repDia: '0' }, { repDia: txt(num(f.repDia) * 2 || 12) });
+  if (!foiInformado(f, 'repDia')) par('garrafas', 'Garrafas que entram', `${f.repDia || '0'} a ${(lerInteiro(f.repDia) ?? 0) * 2 || 12} por dia`, { repDia: '0' }, { repDia: txt((lerInteiro(f.repDia) ?? 0) * 2 || 12) });
   return r;
 }
