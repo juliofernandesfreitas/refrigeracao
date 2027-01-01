@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'), { buildSync } = require('esbuild'), path = require('node:path'), N = require('./navegador.cjs');
 const m = { exports: {} }; new Function('module', 'exports', buildSync({ entryPoints: [path.resolve(__dirname, '../../docs/redesign-visual/lab/web/resultado.ts')], bundle: true, write: false, format: 'cjs' }).outputFiles[0].text)(m, m.exports);
 const { cadencia } = m.exports, SO = process.argv[2]?.split(','), FREIO = Number(process.argv[3] ?? 4);
-const V = { a1: 'inst', a2: 'inst', c2: 'sup', c1: 'sup', d: 'aten', e: 'eng' }, TOQUE = { a1: '.jan', a2: '.rg', c2: '.md2', c1: '.c-b', d: '.d-heroi', e: '.e-te' };
+const V = { a1: 'inst', a2: 'inst', c2: 'sup', c1: 'sup', d: 'aten', e: 'eng', h: 'sup', i1: 'foco', i2: 'foco' }, TOQUE = { a1: '.jan', a2: '.rg', c2: '.md2', c1: '.c-b', d: '.d-heroi', e: '.e-te', h: '.h-vs button', i1: '.i-lb', i2: '.i2-p button' };
 const NOMES = /^(FunctionCall|FireAnimationFrame|TimerFire|Layout|UpdateLayoutTree|PrePaint|Paint|EventDispatch|RunMicrotasks|v8\.callFunction)$/;
 (async () => {
   const s = await N.servir(), b = await chromium.launch(), casos = [...Object.keys(V), 'manifold', 'hud-painel'].filter((x) => !SO || SO.includes(x));

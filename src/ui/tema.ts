@@ -26,8 +26,8 @@ export const TEMAS: readonly OpcaoTema[] = [
   { id: 'hud-ciclo', nome: 'Circuito', descricao: 'Visual da Central do PC: o desenho do ciclo com as leituras' },
   { id: 'hud-arco', nome: 'Telemetria', descricao: 'Visual da Central do PC: mostradores em arco e gráfico na tela inicial' },
   { id: 'hud-painel', nome: 'Cabine', descricao: 'Visual da Central do PC: pressões grandes, instrumentos e atalhos' },
-  // Quatro experiências de medir na mesma tela inicial (src/ui/modos). O resto do app é o do Manifold.
-  { id: 'modos', nome: 'Modos', descricao: 'Instrumentação, Supervisório, Atendimento e Engenharia, com troca na hora' },
+  // Cinco experiências de medir na mesma tela inicial (src/ui/modos). O resto do app é o do Manifold.
+  { id: 'modos', nome: 'Modos', descricao: 'Instrumentação, Supervisório, Atendimento, Engenharia e Foco, com troca na hora' },
 ];
 
 /** Qual das três telas iniciais do visual da Central do PC; null nos outros temas. */

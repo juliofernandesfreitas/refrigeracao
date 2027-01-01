@@ -28,7 +28,7 @@ describe('funções no tema Modos', () => {
   });
   it('os nomes não se repetem e cada função tem um lugar em cada modo', () => {
     expect(new Set(FUNCOES.map((f) => f.nome)).size).toBe(FUNCOES.length);
-    for (const l of ['a', 'c', 'd', 'e'] as Letra[]) { const lugares = new Set(FUNCOES.map((f) => lugarDa(f, l))); expect([...lugares].every(Boolean)).toBe(true); expect([...lugares].flatMap((x) => noLugar(l, x))).toHaveLength(FUNCOES.length); }
+    for (const l of ['a', 'c', 'd', 'e', 'h', 'i'] as Letra[]) { const lugares = new Set(FUNCOES.map((f) => lugarDa(f, l))); expect([...lugares].every(Boolean)).toBe(true); expect([...lugares].flatMap((x) => noLugar(l, x))).toHaveLength(FUNCOES.length); }
   });
   it('a busca ignora acento e maiúscula', () => expect(limpo('Válvula de Expansão')).toBe('valvula de expansao'));
 });

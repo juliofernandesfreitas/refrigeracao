@@ -17,8 +17,8 @@ export interface AcoesModos {
   pausar: () => void;
 }
 type Ir = (a: AcoesModos) => void;
-/** Módulos que têm lugar próprio para cada função: Bancada (a), Supervisório (c), Visita (d) e Central (e). */
-export type Letra = 'a' | 'c' | 'd' | 'e';
+/** Módulos que têm lugar próprio para cada função: Bancada (a), Supervisório (c), Visita (d), Central (e), câmara 3D (h) e Foco (i). */
+export type Letra = 'a' | 'c' | 'd' | 'e' | 'h' | 'i';
 export interface Funcao { nome: string; tb: string; a: string; c: string; d: string; ir: Ir }
 const F = (nome: string, tb: string, a: string, c: string, d: string, ir: Ir): Funcao => ({ nome, tb, a, c, d, ir });
 const tela = (t: Tela | Ferramenta): Ir => (a) => a.abrir(t);
@@ -69,7 +69,11 @@ export const FUNCOES: readonly Funcao[] = [
   F('Todos os ajustes', 'configuração modo de teste gravar sozinho', 'Ajustes', 'Equipamentos', 'Registrar', tela('ajustes')),
 ];
 const MESA: Record<string, string> = { Pressões: 'Medição', Vácuo: 'Medição', Elétrica: 'Medição', Consulta: 'Biblioteca', Serviço: 'Operação', Ajustes: 'Configuração' };
-export const lugarDa = (f: Funcao, p: Letra): string => (p === 'e' ? MESA[f.a] : f[p]);
+/** Foco: quatro assuntos simples, a partir do assunto da Bancada. */
+const SIMPLES: Record<string, string> = { Pressões: 'Medir', Vácuo: 'Medir', Elétrica: 'Medir', Consulta: 'Consultar', Serviço: 'Atender', Ajustes: 'Ajustar' };
+/** Câmara 3D: a peça, a unidade externa ou o local inteiro. */
+const NO_3D: Record<string, string> = { Equipamentos: 'Local', Sistema: 'Unidade' };
+export const lugarDa = (f: Funcao, p: Letra): string => (p === 'e' ? MESA[f.a] : p === 'i' ? SIMPLES[f.a] : p === 'h' ? NO_3D[f.c] ?? f.c : f[p]);
 export const noLugar = (p: Letra, onde: string) => FUNCOES.filter((f) => lugarDa(f, p) === onde);
 export const limpo = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 

@@ -1,5 +1,5 @@
 /**
- * Tema Modos: a leitura que os quatro modos mostram, montada uma vez só a partir do que o app já tem.
+ * Tema Modos: a leitura que os modos mostram, montada uma vez só a partir do que o app já tem.
  * Nenhuma conta de diagnóstico é refeita aqui: SA, SR, DTD, CTOA e as faixas vêm de src/core (pelo resultado e por ladosDaMedicao).
  * O que ainda não foi medido fica `null` e aparece como traço, nunca como zero.
  */

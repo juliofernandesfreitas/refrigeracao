@@ -2,8 +2,10 @@ package app.refrigeracao.lab;
 
 import android.content.ClipData;
 import android.content.ContentResolver;
+import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
@@ -26,6 +28,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import org.json.JSONException;
 
 /** Relatórios em Downloads › Refrigeração Lab, sem permissão (Android 10+), e envio pelo compartilhamento do Android. */
@@ -62,6 +67,39 @@ public class RelatorioPlugin extends Plugin {
         if (t == null) { call.reject("Sem conteúdo"); return; }
         try { call.resolve(gravar(getContext().getContentResolver(), limpo(call.getString("nome")), call.getString("mime", "text/plain"), (o) -> o.write(t.getBytes(StandardCharsets.UTF_8)))); }
         catch (IOException | RuntimeException e) { call.reject("Não salvou: " + e.getMessage()); }
+    }
+
+    /** Arquivos da pasta do Lab. Sem permissão, o Android só mostra os que o próprio Lab criou. */
+    private static List<JSObject> daPasta(ContentResolver cr) {
+        List<JSObject> l = new ArrayList<>(); if (Build.VERSION.SDK_INT < 29) return l;
+        String[] c = {MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED};
+        try (Cursor q = cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c, MediaStore.MediaColumns.RELATIVE_PATH + " = ? OR " + MediaStore.MediaColumns.RELATIVE_PATH + " = ?", new String[]{PASTA + "/", PASTA}, MediaStore.MediaColumns.DATE_MODIFIED + " DESC")) {
+            while (q != null && q.moveToNext()) { JSObject o = new JSObject(); o.put("uri", ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, q.getLong(0)).toString()); o.put("nome", q.getString(1)); o.put("bytes", q.getLong(2)); o.put("quando", q.getLong(3) * 1000); l.add(o); }
+        }
+        return l;
+    }
+
+    @PluginMethod
+    public void listar(PluginCall call) {
+        try { JSArray a = new JSArray(); for (JSObject o : daPasta(getContext().getContentResolver())) a.put(o); JSObject r = new JSObject(); r.put("arquivos", a); call.resolve(r); }
+        catch (RuntimeException e) { call.reject("Não li a pasta: " + e.getMessage()); }
+    }
+
+    /** Apaga só o que está na pasta do Lab e foi criado por ele. Endereço de qualquer outro arquivo é recusado. */
+    @PluginMethod
+    public void apagar(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 29) { call.reject("Exige Android 10 ou mais novo"); return; }
+        ContentResolver cr = getContext().getContentResolver(); JSArray pedidos = call.getArray("uris", new JSArray()), foi = new JSArray(), falhas = new JSArray();
+        try {
+            Set<String> meus = new HashSet<>(); for (JSObject o : daPasta(cr)) meus.add(o.getString("uri"));
+            for (int i = 0; i < pedidos.length(); i++) {
+                String u = pedidos.getString(i), motivo = null;
+                if (!meus.contains(u)) motivo = "sumido";
+                else try { if (cr.delete(Uri.parse(u), null, null) != 1) motivo = "O Android não apagou"; } catch (RuntimeException e) { motivo = e instanceof SecurityException ? "O Android não deixou: o arquivo não é desta instalação do Lab" : String.valueOf(e.getMessage()); }
+                if (motivo == null) foi.put(u); else { JSObject f = new JSObject(); f.put("uri", u); f.put("motivo", motivo); falhas.put(f); }
+            }
+            JSObject r = new JSObject(); r.put("apagados", foi); r.put("falhas", falhas); call.resolve(r);
+        } catch (JSONException | RuntimeException e) { call.reject("Não apagou: " + e.getMessage()); }
     }
 
     /** Foto só da janela do Lab. */

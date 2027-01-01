@@ -13,7 +13,7 @@ function porLugar(l: Letra): { nome: string; itens: OpcaoFerramenta[] }[] {
   return ordem.filter((n) => m.has(n)).map((nome) => ({ nome, itens: m.get(nome)! }));
 }
 export function FerramentasModos(p: { aoAbrir: (id: Ferramenta, arg?: string) => void; texto: string; setTexto: (t: string) => void }) {
-  const [x] = useEscolhas(), v = versaoAtual(x), grupos = v === 'c1' || v === 'c2' ? porLugar('c') : v === 'd' ? porLugar('d') : GRUPOS_FERRAMENTAS;
+  const [x] = useEscolhas(), v = versaoAtual(x), grupos = v === 'c1' || v === 'c2' || v === 'h' ? porLugar('c') : v === 'd' ? porLugar('d') : GRUPOS_FERRAMENTAS;
   let n = 0;
   return (
     <Ferramentas {...p}>

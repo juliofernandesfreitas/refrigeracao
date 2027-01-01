@@ -259,3 +259,26 @@ Instala por cima do 0.6, com a mesma chave. Leva dentro o aplicativo 0.1.219, co
 - Os testes de desempenho, o Finalistas e o Teste do servidor não mudaram. **Não é preciso repetir a bateria já feita.**
 
 **Verificado no Chromium:** 3 verificações, 0 falhas, com todas as telas. Não verificado no celular.
+
+## Lab 0.8: mais métricas, apagar relatórios, monitor da transmissão e teste de bateria
+
+Pedido pelo Júlio em 01/01/2027. Instala por cima do 0.7, com a mesma chave, sem permissão nova.
+
+- **Painel de métricas:** de 33 para 92, com filtro por assunto e "Só as que responderam". Entraram P95, P99 e pior valor, as partes do quadro da janela, CPU por linha de execução, velocidade dos núcleos, memória em partes, corrente e potência médias e de pico, autonomia, ciclos e saúde da bateria, previsão térmica e dados da tela (`Extras.java`, `metricas.ts`). O que o celular não informa sai como "Indisponível", com o motivo.
+- **Comparar antes e depois** (`historico.tsx`): guarda os 10 últimos testes do painel, com nome opcional, e mostra o que subiu ou desceu. Um teste contra outro é indício, não prova.
+- **Testes de desempenho:** 20 indicadores a mais no painel comparativo e na planilha, com filtro por assunto. Saem do que já era guardado: valem para testes antigos, e **a coleta não mudou**.
+- **Relatórios:** "Apagar" em cada um e "Apagar todos", com confirmação. Apaga o arquivo em Downloads, e só os que esta instalação do Lab criou.
+- **Monitor da transmissão** (`monitor.ts`): a partir do link, mostra quanto tempo a transmissão mandou sinal até parar, e por quê. Sem leitura nova por 15 s (`VALE_MS`, o limite do aplicativo) o sinal é dado como parado; a duração vai até a última leitura recebida. Separa encerrada, prazo, celular que calou, queda da internet daqui e instrumento sem medida. Se o Android pausar o Lab, o trecho sai como não observado. Só lê; o código do link não é guardado nem vai ao relatório.
+- **Teste de bateria** (`bateria.ts`): 15, 30 ou 60 min na mesma tela, brilho em 50%, uma leitura a cada 30 s. Dá mAh, mWh, potência média, temperatura e autonomia estimada. Carregador, pausa ou saída da tela deixam o teste parcial.
+
+**Limites:** o teste de bateria mede o celular inteiro, e não percebe se o Android baixar o brilho por calor. Para vigiar a transmissão com a tela bloqueada, o Lab precisa estar em outro celular. "Encerrada" e "prazo acabou" só se separam quando alguma leitura chegou, porque é por ela que o Lab acerta o relógio.
+
+**Verificado no Chromium, com celular e servidor imitados:** 51 contas; 30 verificações novas (painel, comparação, apagar, bateria, monitor) e 49 dos ensaios anteriores, sem falha. **Não verificado no celular:** quais métricas respondem, o apagar no Android, a transmissão real e o gasto de bateria.
+
+**Próximo passo:** o Júlio instalar e usar. Não é preciso repetir a bateria de desempenho já feita.
+
+## Lab 0.9: Foco e câmara fria 3D
+
+Instala por cima do 0.8, com a mesma chave. Leva dentro o aplicativo com o modo Foco (Grande e Mínimo) e a versão 3D do Supervisório (`05-INTEGRACAO.md`). As três entram em Aplicativo real, no Conferir layout e nos testes de desempenho, com as mesmas contas de antes.
+
+**Próximo passo:** o Júlio girar a câmara no celular e dizer se fica fluida. Não é preciso repetir a bateria já feita.
