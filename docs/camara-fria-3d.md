@@ -15,6 +15,8 @@ Simulador pedido pelo Júlio: câmara fria em 3D com medidas, produtos, porta, e
 
 A página fica separada para o 3D só carregar quando a tela abre e não mexer no resto do app. Entra no cache e funciona sem internet.
 
+O botão **Tela cheia** fica sobre o desenho: o 3D ocupa a tela toda e sobram só Abrir porta, Fechar parede, Ver tudo e o texto da peça tocada. A página avisa a moldura por mensagem (`camaraFriaCheia`), e o Voltar do Android faz o caminho inverso.
+
 ## Conta
 
 - A carga usa as funções de `src/core/cargaTermica` e `src/core/selecao`, sem mudança. Nenhuma fórmula, faixa ou limite da BCCT foi alterado.
@@ -49,7 +51,7 @@ Aproximações:
 ## Não verificado
 
 - Uso em celular de verdade: fluidez, memória e toque (inclusive no Galaxy S24 FE).
-- Botão Voltar do Android saindo da tela cheia.
+- Botão Voltar do Android saindo da tela cheia, no aparelho (no navegador, a função que ele chama funcionou).
 - Resultado comparado com um projeto real ou com o programa de um fabricante.
 
 ## Próximo passo

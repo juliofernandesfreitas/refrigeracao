@@ -31,10 +31,6 @@
 @import './estilo/modos.css';
 
 /* ── Câmara fria 3D: a página do simulador dentro da tela ── */
-.camara-fria { display: grid; gap: 10px; }
 .camara-fria iframe { display: block; width: 100%; height: max(600px, calc(100dvh - 210px)); border: 0; border-radius: 14px; background: #1477e6; }
-/* O botão vem depois no código, para a página do 3D não recarregar ao trocar de tamanho. */
-.camara-fria .botao { order: -1; }
-.camara-fria-cheia .botao { order: 1; margin: 6px 12px; }
-.camara-fria-cheia { position: fixed; inset: 0; z-index: 1000; gap: 0; grid-template-rows: minmax(0, 1fr) auto; background: #08244a; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.camara-fria-cheia { position: fixed; inset: 0; z-index: 1000; background: #08244a; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .camara-fria-cheia iframe { height: 100%; border-radius: 0; }

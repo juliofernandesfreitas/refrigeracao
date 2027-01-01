@@ -616,7 +616,7 @@ function voar(v) {
 function escolher(id, mover = true) {
   if (atual) PECAS[atual].mats.forEach((k) => { k.emissive.copy(k.userData.e); k.emissiveIntensity = k.userData.i; });
   const dentro = id === 'compressor' || id === 'tanque' || id === 'tubulacao'; if (chapas.length && dentro !== transparente) { transparente = dentro; verDentro(dentro); }
-  atual = id; brilho = 1; const p = PECAS[id];
+  atual = id; brilho = 1; const p = PECAS[id]; document.body.toggleAttribute('data-peca', !!p);
   $('nome').textContent = p ? p.nome + (TIPOS[id] ? ': ' + TIPOS[id][usa[id]].nome.toLowerCase() + (id === 'condensadora' ? ', ' + hpTexto(+usa.hp) : '') : id === 'prateleiras' ? ': ' + nomes(lista()).toLowerCase() : '') : INICIO[0]; $('texto').textContent = p ? p.texto : INICIO[1]; $('ficha').scrollTop = 0;
   document.querySelectorAll('#pecas button').forEach((b) => { const s = b.dataset.id === id; b.setAttribute('aria-pressed', s); if (s) { const c = $('pecas'); c.scrollTo({ left: b.offsetLeft - c.clientWidth / 2 + b.offsetWidth / 2, behavior: semMovimento ? 'auto' : 'smooth' }); } });
   if (p && mover) voar(p);
@@ -774,6 +774,15 @@ $('pecas').onclick = (e) => { const b = e.target.closest('button'); if (b) escol
 function moverPorta() { alvoPorta = alvoPorta ? 0 : 1; $('porta').textContent = alvoPorta ? 'Fechar porta' : 'Abrir porta'; if (semMovimento) { aberta = alvoPorta; moverFolha(aberta); r.shadowMap.needsUpdate = true; } }
 $('porta').onclick = moverPorta;
 $('parede').onclick = () => { corte = !corte; $('parede').textContent = corte ? 'Fechar parede' : 'Abrir parede'; mostrarParede(); };
+// Tela cheia: o 3D ocupa a tela toda. O app (CamaraFria.tsx) estica a página e avisa quando o Voltar do Android fecha.
+function telaCheia(v) {
+  if (v === document.body.hasAttribute('data-cheia')) return;
+  document.body.toggleAttribute('data-cheia', v); $('cheia').textContent = v ? 'Sair da tela cheia' : 'Tela cheia'; cotas.visible = !v && aba === 'medidas';
+  reenquadrar = true;
+}
+let reenquadrar = false;
+$('cheia').onclick = () => { const v = !document.body.hasAttribute('data-cheia'); telaCheia(v); if (parent !== window) parent.postMessage({ camaraFriaCheia: v }, location.origin); };
+addEventListener('message', (e) => { if (e.source === parent && e.origin === location.origin && typeof e.data?.camaraFriaCheia === 'boolean') telaCheia(e.data.camaraFriaCheia); });
 $('geral').onclick = () => { escolher(null); voar(GERAL); };
 
 const raio = new T.Raycaster(), ponto = new T.Vector2(); let ini = null, dedos = 0;
@@ -804,7 +813,7 @@ ctl.addEventListener('start', () => { mexeu = true; });
 function ajustar() {
   const w = $('cena').clientWidth, h = $('cena').clientHeight; if (!w || !h || (w === larg && h === alt)) return;
   const antes = larg; larg = w; alt = h; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-  if (!antes || (!mexeu && vista === GERAL)) { voar(GERAL); if (voo) { ctl.target.copy(voo.f); cam.position.copy(voo.p); voo = null; } }
+  if (reenquadrar && antes) { reenquadrar = false; voar(atual ? PECAS[atual] : GERAL); } else if (!antes || (!mexeu && vista === GERAL)) { voar(GERAL); if (voo) { ctl.target.copy(voo.f); cam.position.copy(voo.p); voo = null; } }
 }
 const obs = new ResizeObserver(ajustar); obs.observe($('cena')); ajustar();
 escolher(null); r.shadowMap.needsUpdate = true;
