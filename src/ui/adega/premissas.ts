@@ -1,5 +1,6 @@
 /** O que foi informado e o que o app assumiu, e as variações que formam a faixa do resultado. */
 import { VIDROS, vidro, MATERIAIS, F_USO } from '../../core/cargaTermica';
+import { FATOR_SOLAR } from '../../core/adega/solVidro';
 import { MICROCLIMA_ADEGA } from '../../core/adega/microclima';
 import type { Variacao } from '../../core/adega/faixa';
 import { fmt, lerNumero } from '../campos';
@@ -9,6 +10,7 @@ export type Origem = 'informado' | 'parte' | 'local' | 'assumido';
 export interface Premissa { nome: string; valor: string; origem: Origem }
 
 const temVidro = (s: SuperficieForm) => s.id !== 'piso' && (s.vidroTodo || (lerNumero(s.vidroM2) ?? 0) > 0);
+const noSol = (s: SuperficieForm) => s.lado === 'rua-sol' && temVidro(s);
 const num = (s: string) => lerNumero(s) ?? 0;
 const txt = (n: number) => String(n).replace('.', ',');
 
@@ -33,6 +35,11 @@ export function premissas(f: FormAdega, altitudeM: number): Premissa[] {
     const campos = [`${k}lado`, ...(s.vidroTodo ? [] : [s.construcao === 'u' ? `${k}uManual` : `${k}espessura`]), ...(temVidro(s) ? [`${k}vidro`] : [])];
     r.push({ nome: NOMES_SUPERFICIE[s.id], valor: partes.join(', '), origem: o(...campos) });
   }
+  const sois = f.superficies.filter(noSol);
+  if (sois.length) r.push({
+    nome: 'Sol pelo vidro', origem: f.latitude ? o(...sois.map((s) => `sup.${s.id}.fatorSolar`)) : 'assumido',
+    valor: f.latitude ? `fator solar ${[...new Set(sois.map((s) => fmt(lerNumero(s.fatorSolar) ?? FATOR_SOLAR[s.vidro].fs, 2)))].join(' e ')}` : 'não somado: falta o local',
+  });
   r.push(metodoDoAr(f) === 'portas'
     ? { nome: 'Ar da porta', valor: `${f.portas.passagens} aberturas de ${f.portas.tempo} s por dia`, origem: o('portas.passagens') }
     : { nome: 'Ar da porta', valor: f.nManual ? `${f.nManual} trocas por dia` : `pelo volume, ${F_USO[f.usoPorta].nome.toLowerCase()}`, origem: f.nManual ? o('nManual') : o('usoPorta') });
@@ -77,6 +84,10 @@ export function variacoes(f: FormAdega, altitudeM: number): Variacao[] {
   const outro = (s: SuperficieForm, d: number) => VIDROS[Math.min(VIDROS.length - 1, Math.max(0, VIDROS.findIndex((v) => v.id === s.vidro) + d))].id;
   if (f.superficies.some(vid)) par('vidro', 'Tipo do vidro', 'de duplo claro a triplo Low-E',
     sups((s) => (vid(s) ? { ...s, vidro: outro(s, 1) } : s)), sups((s) => (vid(s) ? { ...s, vidro: 'duplo_ar' } : s)));
+
+  const fsLivre = (s: SuperficieForm) => noSol(s) && lerNumero(s.fatorSolar) === undefined;
+  if (f.latitude && f.superficies.some(fsLivre)) par('fatorSolar', 'Fator solar do vidro', 'do valor de referência à metade dele',
+    sups((s) => (fsLivre(s) ? { ...s, fatorSolar: txt(FATOR_SOLAR[s.vidro].fs / 2) } : s)), {});
 
   if (!foiInformado(f, 'repDia')) par('garrafas', 'Garrafas que entram', `${f.repDia || '0'} a ${num(f.repDia) * 2 || 12} por dia`, { repDia: '0' }, { repDia: txt(num(f.repDia) * 2 || 12) });
   return r;

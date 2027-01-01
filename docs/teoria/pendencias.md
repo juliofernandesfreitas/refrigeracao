@@ -55,9 +55,9 @@ Nada aplicado ainda. Especificação em [carga-termica/03-adegas-selecao-equipam
 
 Desenho em [2027-01-01-adega-automatica-design.md](../superpowers/specs/2027-01-01-adega-automatica-design.md).
 
-20. **Sol pelo vidro.** Aprovar a fórmula e os valores da [proposta](carga-termica/04-sol-pelo-vidro-proposta.md)? E, sem o fator solar do fabricante, usar o teto do vidro claro? Até decidir, o app mostra o valor e não soma (`SOL_VIDRO_APROVADO` em `src/core/adega/solVidro.ts`).
-    - **Resposta:**
-21. **Variações da faixa.** Sala ± 3 °C e ± 10%, rua ± 3 °C, isolante ± 25 mm, aberturas de metade ao dobro: servem para o seu trabalho?
+20. **Sol pelo vidro.** Aprovar a fórmula da [ficha](carga-termica/04-sol-pelo-vidro.md) e usar o valor do vidro claro quando faltar o fator solar do fabricante?
+    - **Resposta:** sim, somar na carga (Júlio, 2027-01-01). Aplicada. Continuam a confirmar as fontes marcadas na ficha.
+21. **Variações da faixa.** Sala ± 3 °C e ± 10%, rua ± 3 °C, isolante ± 25 mm, aberturas de metade ao dobro, fator solar do valor de referência à metade: servem para o seu trabalho?
     - **Resposta:**
 22. **Conferência.** Limite de ligado em 40% da corrente da etiqueta, mínimo de 3 ciclos e 2 h, e líquido de 32,2 °C no ponto do catálogo quando o fabricante não diz: confirma?
     - **Resposta:**

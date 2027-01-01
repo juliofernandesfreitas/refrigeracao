@@ -9,7 +9,7 @@ import { CIDADES, cidadeMaisProxima } from '../src/core/adega/clima';
 import { analisarCiclos, type Amostra } from '../src/core/adega/ciclos';
 import { capacidadeNoPonto } from '../src/core/adega/capacidadePonto';
 import { calculadaNasCondicoes, tendencia, type Conferencia } from '../src/core/adega/conferencia';
-import { SOL_VIDRO_APROVADO, radiacaoDia, solNoVidro } from '../src/core/adega/solVidro';
+import { radiacaoDia, solNoVidro } from '../src/core/adega/solVidro';
 import { CATALOGO_COMPRESSORES } from '../src/core/compressores';
 
 const base: FormAdega = informar(FORM_PADRAO, { c: '3', l: '2', a: '2,4' });
@@ -178,15 +178,24 @@ describe('conferência', () => {
   });
 });
 
-describe('sol pelo vidro (proposta, fora da carga)', () => {
+describe('sol pelo vidro', () => {
   const sol = aplicarCidade(informar(base, { superficies: base.superficies.map((s) => (s.id === 'frente' ? { ...s, vidroTodo: true, lado: 'rua-sol' as const, orientacao: 'O' as const } : s)) }), CIDADES[0]);
-  it('aparece no resultado e não entra na carga sem aprovação', () => {
+  it('entra na carga quando há local; sem local, avisa', () => {
     const r = carga(sol);
-    expect(SOL_VIDRO_APROVADO).toBe(false);
-    expect(r.sol!.somado).toBe(false);
     expect(r.sol!.total_kJ_dia).toBeGreaterThan(0);
-    expect(r.fechamento!.parcelas.some((p) => p.id === 'solar')).toBe(false);
-    expect(r.qReq_W).toBeCloseTo(calcularAdega({ ...paraProjeto(sol, 0), latitude: undefined }).qReq_W, 6);
+    expect(r.fechamento!.parcelas.find((p) => p.id === 'solar')!.kJ_dia).toBeCloseTo(r.sol!.total_kJ_dia, 6);
+    const sem = calcularAdega({ ...paraProjeto(sol, 0), latitude: undefined });
+    expect(r.qReq_W).toBeGreaterThan(sem.qReq_W);
+    expect(r.avisos.some((a) => a.codigo === 'vidro_sol')).toBe(false);
+    expect(sem.sol).toBeNull();
+    expect(sem.avisos.some((a) => a.codigo === 'vidro_sol')).toBe(true);
+    // Conferência em dia nublado compara com a conta sem o sol.
+    const dia = { ti_C: 13, sala_C: 25 };
+    const p = paraProjeto(sol, 0);
+    expect(calculadaNasCondicoes(p, dia)! - calculadaNasCondicoes(p, { ...dia, semSol: true })!).toBeGreaterThanOrEqual(r.sol!.total_kJ_dia / 86.4 - 1e-6);
+    expect(variacoes(sol, 0).some((v) => v.id === 'fatorSolar')).toBe(true);
+    const erra = informar(sol, { superficies: sol.superficies.map((x) => (x.id === 'frente' ? { ...x, fatorSolar: '70' } : x)) });
+    expect(carga(erra).ok).toBe(false);
   });
   it('bate com o Open-Meteo (dia mais limpo de dezembro de 2026) dentro de 15%', () => {
     for (const [lat, alt, face, ref] of [[-19.92, 785, 'O', 4397], [-19.92, 785, 'S', 3164], [-8.05, 19, 'O', 3943], [-25.43, 908, 'L', 4008], [-15.6, 187, 'N', 1470]] as const)

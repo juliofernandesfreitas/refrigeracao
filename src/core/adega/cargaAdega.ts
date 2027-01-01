@@ -14,7 +14,7 @@ import { type FormatoGarrafa, GARRAFAS, calcularReposicao, conferirDensidade, in
 import { type UsoAdega, conferirMicroclima, aguaRemovida, H_FG, SHR_CLIMATIZADOR_ADEGA, SHR_SPLIT_CONFORTO } from './microclima';
 import { type ResultadoVidro, verificarCondensacao } from './vidros';
 import { type ResultadoSelecao, selecionar } from '../selecao';
-import { type SolVidro, SOL_VIDRO_APROVADO, solNoVidro } from './solVidro';
+import { type SolVidro, solNoVidro } from './solVidro';
 
 export type LadoAdega = 'sala' | 'rua-sombra' | 'rua-sol' | 'solo' | 'outro';
 export type TipoConstrucao = 'painel' | 'alvenaria' | 'laje' | 'u';
@@ -86,8 +86,8 @@ export interface ResultadoAdega {
   vidros: VidroConferido[];
   inercia: { tau_h: number; subida6: number; subida12: number; subida24: number; horasAte: number; tLimite: number } | null;
   selecao: ResultadoSelecao | null;
-  /** Sol pelo vidro; `somado` só depois da aprovação (ver solVidro.ts). */
-  sol: { itens: (SolVidro & { superficie: string })[]; total_kJ_dia: number; somado: boolean } | null;
+  /** Sol pelo vidro, já dentro da carga. null = sem vidro no sol ou sem latitude (aviso vidro_sol). */
+  sol: { itens: (SolVidro & { superficie: string })[]; total_kJ_dia: number } | null;
   avisos: Aviso[];
 }
 
@@ -153,12 +153,12 @@ export function calcularAdega(p: ProjetoAdega): ResultadoAdega {
     if (vid > s.areaM2) avisos.push(erro('vidro_area', `${s.nome}: a área de vidro passa da área da superfície.`));
     sups.push({ id: s.id, nome: s.nome, areaM2: Math.max(0, s.areaM2 - vid), construcao: construcaoOpaca(s), teC: lado.t, deltaSolarK: solar });
     if (vid > 0) {
-      // O Δt solar é da superfície opaca; a radiação que atravessa o vidro não está no método.
+      // O Δt solar é da superfície opaca; a radiação que atravessa o vidro entra na parcela 'solar'.
       sups.push({ id: `${s.id}-vidro`, nome: `${s.nome} (vidro)`, areaM2: vid, construcao: { tipo: 'vidro', vidro: s.vidro }, teC: lado.t, deltaSolarK: 0 });
       if (s.lado === 'rua-sol') {
+        if (s.fatorSolar !== undefined && !(s.fatorSolar >= 0 && s.fatorSolar <= 1)) avisos.push(erro('fator_solar', `${s.nome}: o fator solar do vidro vai de 0 a 1 (70% é 0,70).`));
         if (p.latitude !== undefined) sois.push({ superficie: s.nome, ...solNoVidro({ areaM2: vid, vidro: s.vidro, fsManual: s.fatorSolar, latitude: p.latitude, altitudeM: p.altitudeM, face: s.elemento === 'teto' ? 'telhado' : s.orientacao }) });
-        if (!SOL_VIDRO_APROVADO || p.latitude === undefined)
-          avisos.push(aviso('vidro_sol', `${s.nome}: vidro com sol direto. O sol que atravessa o vidro não está somado na carga e pode passar de todo o resto: proteja do sol.`));
+        else avisos.push(aviso('vidro_sol', `${s.nome}: vidro com sol direto, e falta o local. Escolha a cidade ou use o GPS: sem isso o sol não entra na carga, e ele pode passar de todo o resto.`));
       }
     }
   }
@@ -177,8 +177,8 @@ export function calcularAdega(p: ProjetoAdega): ResultadoAdega {
   const garrafas: ResultadoParcela = calcularReposicao({ n: p.garrafas.reposicaoDia, formato: p.garrafas.formato, tEnt_C: p.garrafas.tEnt_C, ti_C: p.ti_C, pullDown_h: p.garrafas.pullDown_h });
 
   const totalSol = sois.reduce((x, i) => x + i.kJ_dia, 0);
-  const sol = sois.length ? { itens: sois, total_kJ_dia: totalSol, somado: SOL_VIDRO_APROVADO } : null;
-  const parcelaSol: ResultadoParcela[] = sol?.somado ? [{ id: 'solar', nome: 'Sol pelo vidro', kJ_dia: totalSol, latente_kJ_dia: 0, avisos: [],
+  const sol = sois.length ? { itens: sois, total_kJ_dia: totalSol } : null;
+  const parcelaSol: ResultadoParcela[] = sol ? [{ id: 'solar', nome: 'Sol pelo vidro', kJ_dia: totalSol, latente_kJ_dia: 0, avisos: [],
     memoria: sois.map((i) => `${i.superficie}: 3,6 × área × fator solar ${fmt(i.fs, 2)} × ${fmt(i.H_Wh_m2, 0)} Wh/m²·dia = ${fmt(i.kJ_dia, 0)} kJ/dia`) }] : [];
 
   const equip = p.equipamentos.W > 0 ? [{ caso: 'B' as const, nome: 'equipamentos dentro da adega', P_eixo_W: p.equipamentos.W, h: p.equipamentos.h }] : [];
@@ -209,7 +209,7 @@ export function calcularAdega(p: ProjetoAdega): ResultadoAdega {
   const paredesDeVidro = areaParedes > 0 && areaVidro / areaParedes >= 0.2;
   const [a, b] = paredesDeVidro ? WM3_COM_VIDRO : WM3_SEM_VIDRO;
   if (wm3 < a || wm3 > b)
-    avisos.push(aviso('wm3', `${fmt(wm3, 0)} W/m³: o esperado para adega ${paredesDeVidro ? 'com paredes de vidro' : 'bem isolada'} é de ${a} a ${b} W/m³. Confira as entradas (só conferência, o cálculo vale).`));
+    avisos.push(aviso('wm3', `${fmt(wm3, 0)} W/m³: o esperado para adega ${paredesDeVidro ? 'com paredes de vidro' : 'bem isolada'} é de ${a} a ${b} W/m³. ${sol ? 'O sol pelo vidro explica parte da diferença. ' : ''}Confira as entradas (só conferência, o cálculo vale).`));
 
   // Umidade: SHR da carga e água que cada equipamento tira.
   const sl = fech.divisaoSensivelLatente;

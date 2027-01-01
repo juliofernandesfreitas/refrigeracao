@@ -20,9 +20,11 @@ export interface Conferencia {
 }
 
 /** Média de 24 h calculada com as temperaturas do dia, sem a segurança e sem dividir pelas horas ligado. */
-export function calculadaNasCondicoes(p: ProjetoAdega, medido: { ti_C: number; sala_C: number; salaUr?: number; rua_C?: number }): number | null {
+export function calculadaNasCondicoes(p: ProjetoAdega, medido: { ti_C: number; sala_C: number; salaUr?: number; rua_C?: number; semSol?: boolean }): number | null {
   const r = calcularAdega({
     ...p, ti_C: medido.ti_C,
+    // Dia nublado ou noite: sem latitude, a conta deixa de fora o sol pelo vidro.
+    ...(medido.semSol ? { latitude: undefined } : {}),
     sala: { tC: medido.sala_C, urPct: medido.salaUr ?? p.sala.urPct },
     rua: { tC: medido.rua_C ?? p.rua.tC, urPct: p.rua.urPct },
   });

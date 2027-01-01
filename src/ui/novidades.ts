@@ -25,7 +25,7 @@ export const NOVIDADES: readonly Novidade[] = [
       'Adega com menos de 5,7 m³ não trava mais: o app calcula pelas aberturas da porta.',
       'Nova Conferência: com o alicate e o manifold, o app mede o tempo ligado do compressor e compara a carga medida com a calculada. As conferências ficam guardadas.',
       'Relatório em PDF para o cliente, com o logo da JF Refrigera, o que foi informado e o que foi assumido.',
-      'O sol que atravessa o vidro aparece à parte e ainda não entra na carga.',
+      'O sol que atravessa o vidro agora entra na carga, quando você escolhe a cidade ou usa o GPS.',
     ],
   },
   {

@@ -118,6 +118,7 @@ function Resumo({ r, faixa }: { r: ResultadoAdega; faixa: FaixaAdega | null }) {
       </div>
       <p class="carga-resumo-linha">{mil(r.qReq_W * KCALH)} kcal/h · {fmt(r.wPorM3, 0)} W/m³ · SHR {fmt(r.shr, 2)}</p>
       {faixa && faixa.pesos.length > 0 && <p class="carga-resumo-linha">Faixa: <strong>{mil(faixa.min_W)} a {mil(faixa.max_W)} W</strong>, pelos dados assumidos. Pesa mais: {faixa.pesos[0].nome.toLowerCase()}.</p>}
+      {r.avisos.some((a) => a.codigo === 'vidro_sol') && <p class="carga-resumo-linha"><strong>Falta o sol pelo vidro:</strong> escolha a cidade ou use o GPS.</p>}
     </section>
   );
 }
@@ -334,10 +335,10 @@ function Resultado({ r, f, faixa, altitude }: { r: ResultadoAdega; f: FormAdega;
         </Cartao>
       )}
       {r.sol && (
-        <Cartao titulo={r.sol.somado ? 'Sol pelo vidro' : 'Sol pelo vidro (fora da carga)'}>
-          <p class="carga-destaque">{r.sol.somado ? 'Já somado' : 'Somaria'}: {W(r.sol.total_kJ_dia / 86.4)} na média de 24 h</p>
+        <Cartao titulo="Sol pelo vidro">
+          <p class="carga-destaque">{W(r.sol.total_kJ_dia / 86.4)} na média de 24 h, já somados</p>
           {r.sol.itens.map((i) => <p class="nota">{i.superficie}: {fmt(i.H_Wh_m2 / 1000, 1)} kWh/m² num dia limpo de verão × fator solar {fmt(i.fs, 2)}{i.fsComFonte ? '' : ' (teto: falta o valor do fabricante)'}.</p>)}
-          {!r.sol.somado && <p class="nota">A fórmula ainda espera aprovação. Sem contar sombra de prédio, beiral, película ou cortina.</p>}
+          <p class="nota">É a média do dia: na hora do sol forte entra bem mais que isso. Não desconta sombra de prédio, beiral, película ou cortina.</p>
         </Cartao>
       )}
       <Cartao titulo="Parcelas da carga" classe="cartao-tabela">
@@ -527,7 +528,7 @@ function Premissas() {
           <li>Padrões: segurança 10%, funcionamento 20 h/dia, DT 8 K, condensação 11 K acima do ar.</li>
           <li>Fator de rejeição do condensador pode estar baixo (P3): informe a potência elétrica do compressor para conferir.</li>
           <li>Margem do compressor em adega até 1,15 (P9). Perda pelo ar na condensadora é de referência R-404A.</li>
-          <li>Folga de 2 K no vidro (P4). Sol atravessando o vidro: calculado à parte, fora da carga até a fórmula ser aprovada.</li>
+          <li>Folga de 2 K no vidro (P4). Sol atravessando o vidro: radiação de dia limpo de verão × área × fator solar, somada pela média do dia. Precisa da cidade ou do GPS.</li>
         </ul>
       </Cartao>
     </>

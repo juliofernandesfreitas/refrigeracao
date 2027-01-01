@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { CICLOS_MINIMOS, HORAS_MINIMAS, analisarCiclos } from '../../core/adega/ciclos';
 import { capacidadeNoPonto } from '../../core/adega/capacidadePonto';
+import { calcularAdega } from '../../core/adega/cargaAdega';
 import { calculadaNasCondicoes, cargaMedida, tendencia, type Conferencia as Feita } from '../../core/adega/conferencia';
 import { CATALOGO_COMPRESSORES, NOME_FABRICANTE, buscarCompressores } from '../../core/compressores';
 import { idDoFluido } from '../../core/fluidoManifold';
@@ -44,8 +45,10 @@ export function Conferencia({ f, altitude }: { f: FormAdega; altitude: number })
   const capFab = lerNumero(c.capFabricante);
   const capacidade = capFab && capFab > 0 ? capFab : ponto?.cap?.W ?? null;
   const ti = lerNumero(c.ti), sala = lerNumero(c.sala);
-  const calculada = useMemo(() => (ti === undefined || sala === undefined ? null
-    : calculadaNasCondicoes(paraProjeto(f, altitude), { ti_C: ti, sala_C: sala, salaUr: lerNumero(c.salaUr), rua_C: lerNumero(c.rua) })), [f, altitude, ti, sala, c.salaUr, c.rua]);
+  const temSol = useMemo(() => !!calcularAdega(paraProjeto(f, altitude)).sol, [f, altitude]);
+  const faltaSol = temSol && !c.sol;
+  const calculada = useMemo(() => (ti === undefined || sala === undefined || faltaSol ? null
+    : calculadaNasCondicoes(paraProjeto(f, altitude), { ti_C: ti, sala_C: sala, salaUr: lerNumero(c.salaUr), rua_C: lerNumero(c.rua), semSol: c.sol === 'nao' })), [f, altitude, ti, sala, faltaSol, c.sol, c.salaUr, c.rua]);
   const medida = capacidade !== null && ci.fracao !== null && ci.fracao > 0 ? cargaMedida(capacidade, ci.fracao) : null;
   const curta = ci.situacao === 'ok' ? ci.ciclos < CICLOS_MINIMOS || ci.horas < HORAS_MINIMAS : ci.horas < HORAS_MINIMAS;
 
@@ -65,6 +68,7 @@ export function Conferencia({ f, altitude }: { f: FormAdega; altitude: number })
     ci.fracao === null && 'o tempo ligado (a coleta com o alicate)',
     capacidade === null && (capFab === undefined && !comp ? 'o compressor, ou a capacidade do fabricante' : 'as pressões do manifold, ou a capacidade do fabricante'),
     (ti === undefined || sala === undefined) && 'as temperaturas da adega e da sala',
+    faltaSol && 'dizer se bateu sol no vidro',
   ].filter(Boolean);
 
   return (
@@ -127,6 +131,15 @@ export function Conferencia({ f, altitude }: { f: FormAdega; altitude: number })
           <CampoNumero rotulo="Umidade sala" unidade="%" valor={c.salaUr} onValor={(v) => mudar({ salaUr: v })} negativo={false} sugestao={{ valor: f.salaUr, origem: 'Dos dados' }} />
           <CampoNumero rotulo="Rua" unidade="°C" valor={c.rua} onValor={(v) => mudar({ rua: v })} sugestao={{ valor: f.ruaT, origem: 'Dos dados' }} />
         </div>
+        {temSol && (
+          <>
+            <p class="adega-pergunta">Bateu sol no vidro durante a coleta?</p>
+            <div class="chips">
+              {([['sim', 'Sim, dia limpo'], ['nao', 'Não, nublado ou noite']] as const).map(([id, nome]) => <button type="button" aria-pressed={c.sol === id} class={`chip${c.sol === id ? ' ativo' : ''}`} onClick={() => mudar({ sol: id })}>{nome}</button>)}
+            </div>
+            {c.sol === 'sim' && <p class="nota">A conta usa a média de um dia limpo inteiro. Para comparar bem, colete o dia todo: só a tarde de sol dá mais, só a manhã dá menos.</p>}
+          </>
+        )}
       </Cartao>
 
       <Cartao titulo="Medido × calculado">
@@ -141,7 +154,7 @@ export function Conferencia({ f, altitude }: { f: FormAdega; altitude: number })
             <button type="button" class="botao botao-principal carga-copiar" onClick={salvar}>Guardar conferência</button>
             <p class="nota">{f.nome.trim() ? `O relatório de ${f.nome.trim()} leva a última conferência guardada com esse nome.` : 'Para ela sair no relatório, preencha Cliente ou local no Modo rápido.'}</p>
           </>
-        ) : calculada === null && ti !== undefined && sala !== undefined ? <p class="nota">Complete os dados da adega na parte Dados.</p>
+        ) : calculada === null && ti !== undefined && sala !== undefined && !faltaSol ? <p class="nota">Complete os dados da adega na parte Dados.</p>
           : <p class="nota">Falta: {falta.join('; ')}.</p>}
         {msg && <p class="nota" aria-live="polite">{msg}</p>}
       </Cartao>

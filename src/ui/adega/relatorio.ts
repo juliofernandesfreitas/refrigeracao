@@ -90,8 +90,9 @@ export function relatorioSvg(e: { f: FormAdega; r: ResultadoAdega; faixa: FaixaA
     y += 74;
   }
   const notas = [
-    ...(r.sol && !r.sol.somado ? ['Há vidro com sol direto: esse calor não está somado. Proteja o vidro do sol.'] : r.avisos.some((a) => a.codigo === 'vidro_sol') ? ['Há vidro com sol direto, que não está somado. Proteja o vidro do sol.'] : []),
-    ...(r.vidros.some((v) => v.r.resultado === 'condensa') ? ['O vidro escolhido pode suar por fora nas condições de projeto.'] : []),
+    ...(r.sol ? ['o sol pelo vidro está somado pela média do dia; no pico ele é maior. Proteja o vidro.'] : []),
+    ...(r.avisos.some((a) => a.codigo === 'vidro_sol') ? ['há vidro com sol direto que não está somado: falta o local da adega.'] : []),
+    ...(r.vidros.some((v) => v.r.resultado === 'condensa') ? ['o vidro escolhido pode suar por fora nas condições de projeto.'] : []),
   ];
   notas.forEach((n, i) => t(40, y + i * 18, `Atenção: ${n}`, 13, '#B42318', N));
 

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { calcularAdega } from '../src/core/adega/cargaAdega';
+import { CIDADES } from '../src/core/adega/clima';
 import { calcularFaixa } from '../src/core/adega/faixa';
 import { lerFotoAdega } from '../src/foto/ia';
 import { lerColeta } from '../src/ui/adega/coleta';
 import { premissas, variacoes } from '../src/ui/adega/premissas';
 import { ALTURA, LARGURA, relatorioSvg } from '../src/ui/adega/relatorio';
-import { FORM_PADRAO, informar, paraProjeto, type FormAdega } from '../src/ui/cargaAdega';
+import { FORM_PADRAO, aplicarCidade, informar, paraProjeto, type FormAdega } from '../src/ui/cargaAdega';
 
 const cheia: FormAdega = informar(FORM_PADRAO, {
   nome: 'Bar <do> Zé & "Cia"', c: '4', l: '3', a: '2,6', repDia: '24', equipW: '100',
@@ -28,7 +29,11 @@ describe('relatório da adega', () => {
     expect(Math.max(...textos.map((t) => t[0]))).toBeLessThan(LARGURA);
   });
   it('leva o logo no topo e como marca d\'água', () => { expect(svg.match(/<image /g)).toHaveLength(2); expect(svg).toMatch(/<image [^>]*opacity=/); });
-  it('avisa que o sol pelo vidro não está somado', () => { expect(svg).toContain('não está somado'); });
+  it('diz se o sol pelo vidro entrou ou se falta o local', () => {
+    expect(svg).toContain('falta o local da adega');
+    const f = aplicarCidade(cheia, CIDADES[0]), c = calcularAdega(paraProjeto(f, 20));
+    expect(relatorioSvg({ f, r: c, faixa: calcularFaixa(c.qReq_W, variacoes(f, 20)), premissas: premissas(f, 20), conferencia, data: new Date(2027, 0, 1), logos: { completo: '', simbolo: '' } })).toContain('somado pela média do dia');
+  });
 });
 
 describe('entradas de fora', () => {

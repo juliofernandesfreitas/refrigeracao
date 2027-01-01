@@ -12,7 +12,7 @@ O mesmo caso (3 × 2 × 2,4 m, 5 m² de vidro) vai de 362 a 912 W conforme dados
 2. **Local pelo GPS:** cidade mais próxima da lista (clima de verão) e altitude do ponto. Sem GPS, escolhe a cidade, que agora também leva a altitude.
 3. **Ar da porta automático:** por aberturas quando o técnico informa quantas são, e sempre abaixo de 5,7 m³; senão, pelo volume.
 4. **Sala sem ar o dia todo:** sugere a condição da rua, e pede confirmação.
-5. **Sol pelo vidro:** calculado e mostrado, mas **fora da carga** até o Júlio aprovar ([proposta](../../teoria/carga-termica/04-sol-pelo-vidro-proposta.md)).
+5. **Sol pelo vidro:** somado na carga, aprovado pelo Júlio em 2027-01-01 ([fórmula e fontes](../../teoria/carga-termica/04-sol-pelo-vidro.md)).
 6. **Faixa no resultado** com os dados que mais pesam.
 7. **Modelos prontos** (residencial de vidro, restaurante, loja, barricas) e modelos salvos pelo técnico.
 8. **Ditado** e **foto com IA** (placa e ambiente): preenchem só depois de o técnico conferir.

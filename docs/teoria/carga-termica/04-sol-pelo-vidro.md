@@ -1,6 +1,6 @@
-# Sol que atravessa o vidro da adega (PROPOSTA, aguarda aprovação do Júlio)
+# Sol que atravessa o vidro da adega
 
-**Estado:** calculado e mostrado no app como informação; **não entra na carga**. Para ligar depois da aprovação: `SOL_VIDRO_APROVADO` em `src/core/adega/solVidro.ts`.
+**Estado:** aprovado pelo Júlio em 2027-01-01 e somado na carga como parcela sensível, em `src/core/adega/solVidro.ts`. Precisa da latitude (cidade ou GPS); sem ela o app não soma e avisa.
 
 ## Fórmula
 
@@ -27,9 +27,8 @@ Q_sol [kJ/dia] = 3,6 × A × FS × H
 
 H calculado × Open-Meteo, dia mais limpo de 7 a 31/12/2026 em Belo Horizonte, Recife, Curitiba e Cuiabá, quatro faces: diferença de −13% a +9%. É comparação com dados de modelo de tempo, não com medição.
 
-Limitações: não considera sombra de prédio, beiral, película nem cortina; é média do dia, e não o pico da tarde.
+Limitações: não considera sombra de prédio, beiral, película nem cortina; é média do dia, e não o pico da tarde; com vidro em mais de uma face, soma o pior mês de cada uma (lado seguro); o teto de vidro não foi comparado.
 
-## Decisão pedida
+## Decisão
 
-1. Aprova a fórmula? 2. Aprova usar o teto do FS quando não houver o valor do fabricante?
-   - **Resposta:**
+Fórmula aprovada, e valor do vidro claro quando não houver o do fabricante (Júlio, 2027-01-01). Os itens "a confirmar" da tabela continuam abertos.

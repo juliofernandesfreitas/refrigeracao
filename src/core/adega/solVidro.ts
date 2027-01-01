@@ -1,10 +1,8 @@
 /**
- * Sol que atravessa o vidro. PROPOSTA (docs/teoria/carga-termica/04-sol-pelo-vidro-proposta.md):
- * o app calcula e mostra, mas só soma na carga quando SOL_VIDRO_APROVADO virar true, com a aprovação do Júlio.
+ * Sol que atravessa o vidro, somado na carga (aprovado pelo Júlio em 2027-01-01).
+ * Fórmula, fontes e limites: docs/teoria/carga-termica/04-sol-pelo-vidro.md.
  */
 import type { Orientacao, TipoVidro } from '../cargaTermica';
-
-export const SOL_VIDRO_APROVADO = false;
 
 /** Fator solar (SHGC). `fonte: false` = sem valor próprio: usa o teto do vidro claro equivalente, lado seguro. */
 export const FATOR_SOLAR: Record<TipoVidro, { fs: number; fonte: boolean }> = {
