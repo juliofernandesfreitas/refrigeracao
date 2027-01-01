@@ -38,7 +38,7 @@ function juntar(a: Atendimento, cadastro: Cadastro, nomeSistema: string, gravaco
   const equipamento = acharEquipamento(cadastro, a.equipamentoId);
   const horario = ordem.length > 0 ? `${hora(ordem[0].inicio)} às ${hora(Math.max(...ordem.map(ultimaLeitura)))}` : '';
   return montarDados(a, {
-    equipamento, cliente: acharCliente(cadastro, equipamento?.clienteId), nomeSistema, horario,
+    equipamento, cliente: acharCliente(cadastro, equipamento?.clienteId ?? a.clienteId), nomeSistema, horario,
     vacuoFinal: vacuos.filter((v): v is number => v !== null).at(-1) ?? null,
   });
 }

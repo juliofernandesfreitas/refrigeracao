@@ -15,6 +15,14 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-02 13:00',
+    versao: '0.1.236',
+    titulo: 'A leitura já vai para o cliente certo',
+    itens: [
+      'Ao começar a gravar, o app usa o GPS para achar o cliente e liga a leitura a ele. Na primeira visita ele pergunta quem é e guarda o lugar.',
+    ],
+  },
+  {
     id: '2027-01-02 12:00',
     versao: '0.1.235',
     titulo: 'Relatórios salvos em Documentos',

@@ -11,6 +11,8 @@ export interface Cliente {
   nome: string;
   telefone: string;
   endereco: string;
+  /** Onde o cliente fica (GPS), para ligar a leitura a ele. */
+  posicao?: { lat: number; lon: number };
   criado: string;
   atualizado: string;
 }
@@ -67,7 +69,8 @@ const positivo = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) &&
 function cliente(x: unknown): Cliente | null {
   if (!objeto(x) || typeof x.id !== 'string' || !x.id) return null;
   const criado = texto(x.criado);
-  return { id: x.id, nome: texto(x.nome), telefone: texto(x.telefone), endereco: texto(x.endereco), criado, atualizado: texto(x.atualizado) || criado };
+  return { id: x.id, nome: texto(x.nome), telefone: texto(x.telefone), endereco: texto(x.endereco), criado, atualizado: texto(x.atualizado) || criado,
+    ...(objeto(x.posicao) && Number.isFinite(x.posicao.lat) && Number.isFinite(x.posicao.lon) ? { posicao: { lat: x.posicao.lat as number, lon: x.posicao.lon as number } } : {}) };
 }
 
 function equipamento(x: unknown): Equipamento | null {
