@@ -15,7 +15,21 @@ Autorizado pela Coordenação Geral sobre a versão 0.1.232. Publicação única
 
 ## Verificação científica independente
 
-`verificar_umidade.py` refaz os valores do app com PsychroLib e CoolProp e confere unidades (Pint) e identidades do SHR (SymPy). **Ainda não rodado:** as bibliotecas estão só na estação de engenharia, e o acesso a ela foi bloqueado na sessão em que o script foi escrito.
+`verificar_umidade.py` rodou na estação de engenharia em 2027-01-01 (Python 3.14, sem instalar nada): **tudo dentro da tolerância**, em 4 casos (padrão, sala úmida, sala seca e 1.061 m).
+
+| Conferência | Maior diferença | Tolerância |
+|---|---|---|
+| Umidade absoluta, app × PsychroLib | 0,000% | 1% |
+| Umidade absoluta, app × CoolProp | 0,465% | 1% |
+| Volume específico, app × PsychroLib e CoolProp | 0,043% | 0,5% |
+| Água do ar por dia, app × PsychroLib | 0,000% | 2% |
+| Água do ar por dia, app × CoolProp | 0,525% | 2% |
+| Água das pessoas e água tirada (Pint) | 0,000% | 1e-9 |
+| Identidades do SHR (SymPy) | exatas | exatas |
+
+- A coincidência com a PsychroLib é esperada, porque app e biblioteca seguem a formulação ASHRAE. A comparação mais independente é a com a CoolProp.
+- `h_fg` de 2450 kJ/kg contra a água saturada (CoolProp, só informativo): +1,59% a 5 °C, +0,82% a 13 °C e -0,34% a 25 °C.
+- **Não coberto:** a vazão de ar que entra, o calor das pessoas e o calor sensível do dia são dados de entrada tirados do app; o script não os recalcula.
 
 ## Limites e pendências
 
