@@ -15,7 +15,7 @@ const cheia: FormAdega = informar(FORM_PADRAO, {
 describe('relatório da adega', () => {
   const r = calcularAdega(paraProjeto(cheia, 20));
   const conferencia = { id: '1', data: '2027-01-01T12:00:00Z', nome: 'x', medida_W: 300, calculada_W: 320, fracao: 0.4, capacidade_W: 750, origemCapacidade: 'estimada' as const, ciclos: 4, horas: 3, ti_C: 13, sala_C: 26 };
-  const svg = relatorioSvg({ f: cheia, r, faixa: calcularFaixa(r.qReq_W, variacoes(cheia, 20)), premissas: premissas(cheia, 20), conferencia, data: new Date(2027, 0, 1) });
+  const svg = relatorioSvg({ f: cheia, r, faixa: calcularFaixa(r.qReq_W, variacoes(cheia, 20)), premissas: premissas(cheia, 20), conferencia, data: new Date(2027, 0, 1), logos: { completo: 'data:image/png;base64,AAAA', simbolo: 'data:image/png;base64,BBBB' } });
   it('escapa o nome digitado', () => {
     expect(r.ok).toBe(true);
     expect(svg).toContain('Bar &lt;do&gt; Zé &amp; &quot;Cia&quot;');
@@ -27,6 +27,7 @@ describe('relatório da adega', () => {
     expect(Math.max(...corpo.map((t) => t[1]))).toBeLessThan(ALTURA - 50);
     expect(Math.max(...textos.map((t) => t[0]))).toBeLessThan(LARGURA);
   });
+  it('leva o logo no topo e como marca d\'água', () => { expect(svg.match(/<image /g)).toHaveLength(2); expect(svg).toMatch(/<image [^>]*opacity=/); });
   it('avisa que o sol pelo vidro não está somado', () => { expect(svg).toContain('não está somado'); });
 });
 

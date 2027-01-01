@@ -310,10 +310,10 @@ function Resultado({ r, f, faixa, altitude }: { r: ResultadoAdega; f: FormAdega;
   const relatorio = async () => {
     setMsg('Montando o relatório…');
     try {
-      const { ALTURA, LARGURA, relatorioSvg } = await import('./adega/relatorio');
+      const [{ ALTURA, LARGURA, relatorioSvg }, completo, simbolo] = await Promise.all([import('./adega/relatorio'), import('../assets/logo-jf.png?inline'), import('../assets/logo-jf-simbolo.png?inline')]);
       const nome = f.nome.trim().toLowerCase();
       const conferencia = nome ? lerConferencias().find((c) => c.nome.trim().toLowerCase() === nome) ?? null : null;
-      const svg = relatorioSvg({ f, r, faixa: faixa!, premissas: premissas(f, altitude), conferencia, data: new Date() });
+      const svg = relatorioSvg({ f, r, faixa: faixa!, premissas: premissas(f, altitude), conferencia, data: new Date(), logos: { completo: completo.default, simbolo: simbolo.default } });
       const arquivo = `carga-adega${nome ? `-${nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}` : ''}.pdf`;
       setMsg(await entregarArquivo(await gerarArquivo(svg, LARGURA, ALTURA, 'pdf', 'Carga termica da adega'), arquivo, 'Carga térmica da adega'));
     } catch { setMsg('Não deu para gerar o relatório neste celular.'); }
