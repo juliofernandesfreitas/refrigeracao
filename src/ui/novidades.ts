@@ -16,7 +16,7 @@ export interface Novidade {
 export const NOVIDADES: readonly Novidade[] = [
   {
     id: '2027-01-01 09:00',
-    versao: '0.1.223',
+    versao: '0.1.226',
     titulo: 'Carga térmica de adega: modo rápido e conferência',
     itens: [
       'Em Consulta › Carga térmica, o Modo rápido pede só as medidas, o uso, os vidros e o sol. O resto aparece marcado como assumido.',
