@@ -64,7 +64,7 @@ Desenho em [2027-01-01-adega-automatica-design.md](../superpowers/specs/2027-01-
 23. **Adega pequena.** 20 aberturas por dia quando ninguém informa: confirma?
     - **Resposta:**
 
-**Verificado:** testes, build e o fluxo no navegador com alicate e manifold simulados. **Não verificado:** alicate, manifold, microfone e GPS reais no celular; leitura de foto com IA de verdade (a função `ler-adega` só existe no site depois de publicada). **Próximo passo:** respostas acima e teste em uma adega real.
+**Verificado:** testes, build e o fluxo no navegador com alicate e manifold simulados. **Não verificado:** alicate, manifold, microfone e GPS reais no celular; leitura de foto com IA de verdade (a função `ler-adega` só existe no site depois de publicada). **Publicação:** autorizada pelo Júlio em 2027-01-01, como **0.1.226**, com os valores dos itens 21 a 23 ainda sem resposta. **Próximo passo:** respostas acima e teste em uma adega real.
 
 ## Falta teoria para as próximas etapas
 
