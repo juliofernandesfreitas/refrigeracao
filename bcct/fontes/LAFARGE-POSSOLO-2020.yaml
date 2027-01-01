@@ -1,0 +1,28 @@
+id: LAFARGE-POSSOLO-2020
+tipo: manual
+titulo: "NIST Uncertainty Machine — User’s Manual"
+edicao: "Version 1.4, 26 de novembro de 2020 (46 páginas)"
+autor_ou_editor: "Thomas Lafarge e Antonio Possolo (Statistical Engineering Division, Information Technology Laboratory, National Institute of Standards and Technology)"
+ano: 2020
+identificadores:
+  url: https://uncertainty.nist.gov/NISTUncertaintyMachine-UserManual.pdf
+acesso: direto
+acesso_nota: "PDF baixado e lido diretamente em 2026-12-25 (46 páginas numeradas). Páginas conferidas: p. 1 (título, versão 1.4 e data); p. 2 (propósito e distribuição conjunta das entradas); p. 12, itens (U-10) e (U-11) (verificação de matriz de correlação válida e uso de cópula gaussiana ou Student-t para construir a distribuição conjunta com marginais arbitrárias, com a ressalva de que há infinitas conjuntas compatíveis com as mesmas médias, desvios-padrão e correlações, citando Nelsen 2006); pp. 25–26 (exemplo com cópula gaussiana para o Exemplo H.2 do GUM); p. 45 (referência a Possolo 2010, Metrologia 47:262–271)."
+hash_original: bd0fd8b84e0d22e5d3e937833ccfa7e620642712eed10ae87e6e7eeccf49e869
+nivel_F: F4
+licenca: "Documentação técnica do NIST (governo dos EUA), domínio público nos EUA. Citar e parafrasear; não reproduzir integralmente."
+avaliacao:
+  metodologia: "Manual técnico de referência da Statistical Engineering Division do NIST documentando a combinação de distribuições marginais arbitrárias e matriz de correlação por cópula gaussiana ou Student-t em propagação de incerteza por Monte Carlo."
+  qualidade_da_evidencia: "Publicação oficial de instituto nacional de metrologia (NIST), alinhada ao GUM e ao JCGM 101."
+  dominio: "Propagação de incerteza de medição com entradas correlacionadas (normais ou não normais, incluindo retangulares e triangulares) via cópula gaussiana ou Student-t."
+  condicoes_experimentais: "Manual metodológico e de software metrológico; não é experimento de refrigeração."
+  aplicabilidade: "Sustenta a adoção de cópula gaussiana (NORTA) na RSV-0091 como método metrológico consolidado quando a fonte fornece apenas marginais não normais e correlação, registrando a cópula como suposição explícita."
+  atualidade: "Versão 1.4 (2020), referência ativa da ferramenta oficial do NIST."
+  independencia: "Independente do app e das implementações da bancada."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-2, item 8 / RSV-0091) para embasar a amostragem conjunta de erros correlacionados não normais via cópula gaussiana."

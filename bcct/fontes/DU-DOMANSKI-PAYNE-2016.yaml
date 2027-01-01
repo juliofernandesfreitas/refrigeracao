@@ -1,0 +1,28 @@
+id: DU-DOMANSKI-PAYNE-2016
+tipo: artigo
+titulo: "Effect of Common Faults on the Performance of Different Types of Vapor Compression Systems"
+edicao: "Manuscrito do NIST (pub_id=918162, revisão de 12 de janeiro de 2016; 37 páginas no PDF)"
+autor_ou_editor: "Zhimin Du (Shanghai Jiao Tong University / NIST), Piotr A. Domanski (NIST) e W. Vance Payne (NIST)"
+ano: 2016
+identificadores:
+  url: https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=918162
+acesso: direto
+acesso_nota: "PDF baixado e lido diretamente em 2026-12-25 (37 páginas no PDF). Páginas impressas conferidas: §2 e definições de falhas (pp. 5–6); §4.1–§4.2, comparação de efeitos entre sistemas com compressores diferentes (scroll vs. alternativo), dispositivos de expansão diferentes (VET vs. orifício fixo FXO) e fluidos diferentes (R-410A vs. R-407C) e divergências observadas nos sinais de Tsh e Tsc frente às regras de diagnóstico (pp. 11–15); Tabela 1 (p. 23), descrição dos cinco sistemas; Tabela 2 (p. 23), faixas de severidade; Tabela 4 (p. 25), regras de diagnóstico de Tsh e Tsc para split com VET e rooftop com FXO."
+hash_original: 061d080ed2b20a6dfffb532b6f9829efc7cf4f7d4cd1f27330473d11474bb297
+nivel_F: F5
+licenca: "Manuscrito de autoria conjunta com o NIST disponibilizado publicamente pelo repositório de publicações do NIST. Citar e parafrasear; não reproduzir tabelas integrais."
+avaliacao:
+  metodologia: "Análise comparativa baseada em medições experimentais de laboratório em cinco sistemas split e rooftop (Sistema I: split 8,8 kW VET scroll R-410A; Sistema II: split 10,6 kW VET alternativo R-410A; Sistema III: split 10,6 kW FXO alternativo R-410A; Sistema IV: rooftop 10,6 kW FXO scroll R-410A; Sistema V: rooftop 17,6 kW FXO scroll R-407C), com modelos polinomiais de referência sem falha e modelos normalizados de falha."
+  qualidade_da_evidencia: "Estudo experimental comparativo multiunidade de alta relevância para evidência contrária e dependência do dispositivo de expansão; versão aberta é o manuscrito revisado no repositório do NIST (periódico e paginação final: a confirmar)."
+  dominio: "Cinco sistemas de compressão a vapor em modo resfriamento (split e rooftop, VET e FXO, R-410A e R-407C) sob falhas únicas de subcarga, sobrecarga, baixa vazão de ar no evaporador e no condensador (mais CVL e LL no Sistema I)."
+  condicoes_experimentais: "Ensaios em laboratório sob condições controladas, embora com algumas diferenças de temperatura interna/externa entre conjuntos de dados originais (ressalvado pelos autores na p. 12)."
+  aplicabilidade: "Essencial para a PQ-03 por demonstrar experimentalmente onde os sentidos de superaquecimento e subresfriamento diferem entre VET e orifício fixo (FXO) e mesmo entre dois sistemas VET (por exemplo, Tsc neutro sob obstrução do condensador no Sistema II e nos Sistemas IV/V, pp. 12–15)."
+  atualidade: "Estudo vigente e diretamente aplicável à avaliação de generalidade das regras de FDD."
+  independencia: "Independente do app e das implementações da bancada."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-2, item 6), para comparação VET vs. FXO e evidência contrária na PQ-03."

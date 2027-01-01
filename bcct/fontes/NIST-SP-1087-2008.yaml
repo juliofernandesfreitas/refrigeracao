@@ -1,0 +1,28 @@
+id: NIST-SP-1087-2008
+tipo: artigo
+titulo: "Cooling Mode Fault Detection and Diagnosis Method for a Residential Heat Pump"
+edicao: "NIST Special Publication 1087, outubro de 2008; 98 páginas no PDF"
+autor_ou_editor: "Minsung Kim, Seok Ho Yoon, W. Vance Payne e Piotr A. Domanski (NIST)"
+ano: 2008
+identificadores:
+  url: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1087.pdf
+acesso: direto
+acesso_nota: "PDF baixado e lido diretamente em 2026-12-25 (98 páginas no PDF). Páginas impressas conferidas: Tabela 5.1 (p. 40), comparação de padrões de regras para orifício curto (Breuker & Braun 1998b) e VEE (Kim & Kim 2005); Tabela 5.2 (p. 41, repetida na p. 69), matriz de regras de sete indicadores nas zonas A (Tsh < 9 °C) e B (Tsh > 9 °C) da VET; Tabela 5.8 (p. 58), limiares de caso neutro (ε_i) a 50 %, 95 % e 99 % de credibilidade para janelas móveis de 5 e 10 amostras; §5.4.2–§5.4.3 (pp. 61–62), saturação da VET e resíduos no teste #5; Tabela 5.10 (p. 64), condições de ensaio; Tabela 5.18 (p. 76), falhas não detectadas ou mal diagnosticadas."
+hash_original: 7b44a4096a2a59e0930ef8be10236596b5625feb0d892302035f21659c9f1404
+nivel_F: F5
+licenca: "Publicação técnica do NIST (governo dos EUA). Citar e parafrasear; não reproduzir tabelas extensas sem necessidade."
+avaliacao:
+  metodologia: "Desenvolvimento e avaliação estatística de FDD baseado em regras sobre os dados experimentais de laboratório de NISTIR 7350 (bomba de calor split R-410A de 8,8 kW com VET em modo resfriamento), com modelo polinomial multivariado de referência sem falha e cálculo dos limiares neutros combinando incerteza de medição, erro do modelo e repetibilidade."
+  qualidade_da_evidencia: "Relatório técnico governamental do NIST baseado em medições controladas em câmaras psicrométricas (mesma unidade do NISTIR 7350); não é artigo revisado por pares."
+  dominio: "Bomba de calor split residencial R-410A com VET e compressor de velocidade fixa em modo resfriamento; 17 condições sem falha e 4 condições principais com 6 falhas únicas (não condensáveis fora da classificação online, §5.4.1, p. 58)."
+  condicoes_experimentais: "Mesmas câmaras psicrométricas e instrumentação do NISTIR 7350; separação explícita entre zona A (VET em controle, Tsh < 9 °C) e zona B (VET saturada/totalmente aberta, Tsh > 9 °C)."
+  aplicabilidade: "Fornece a tabela de sentidos separada por zona da VET (Tabela 5.2, p. 41) e os limiares numéricos de caso neutro ε_i (Tabela 5.8, p. 58) necessários para sustentar linhas 'sem-mudanca' no contrato C3 da PQ-03."
+  atualidade: "Referência consolidada do NIST para FDD em bomba de calor residencial com VET."
+  independencia: "Independente do app e das implementações da bancada."
+situacao: vigente
+versao: 1
+historico:
+  - versao: 1
+    data: "2026-12-25"
+    por: "Antigravity (R-B)"
+    nota: "Registrada na etapa R, fase 2 (tarefa F2-RB-2, itens 6 e 7), para limiares de caso neutro e sentidos por zona da VET na PQ-03."
