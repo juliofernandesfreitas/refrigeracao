@@ -61,7 +61,7 @@ function dadosDoCliente(a: Atendimento, x: ExtrasDados): [string, string][] {
   const todas: [string, string][] = [
     ['Cliente', [c?.nome, c?.telefone].filter(Boolean).join(' · ')],
     ['Endereço', c?.endereco ?? ''],
-    ['Local', e ? '' : a.local],
+    ['Local', e || a.local === c?.nome ? '' : a.local],
     ['Aparelho', aparelho],
     ['Sistema', [nomeFluido(a.contexto.fluido), x.nomeSistema].filter(Boolean).join(' · ')],
   ];

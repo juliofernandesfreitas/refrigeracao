@@ -46,6 +46,8 @@ export interface Atendimento {
   equipamentoId?: string;
   /** O que o técnico contestou nas hipóteses (conferências de campo e leituras duvidosas). */
   contestacao?: Contestacao;
+  /** Cliente da visita quando não há aparelho. */
+  clienteId?: string;
   /** Texto do relatório da visita. */
   servicos?: string;
   pecas?: string;
@@ -118,6 +120,7 @@ function atendimento(x: unknown): Atendimento | null {
 
 function doRelatorio(x: Record<string, unknown>): Partial<Atendimento> {
   const r: Partial<Atendimento> = {};
+  if (texto(x.clienteId)) r.clienteId = texto(x.clienteId);
   for (const k of ['servicos', 'pecas', 'recomendacoes'] as const) if (texto(x[k])) r[k] = texto(x[k]);
   if (Array.isArray(x.gravacoes)) r.gravacoes = x.gravacoes.filter((i): i is string => typeof i === 'string');
   if (Array.isArray(x.temperaturas)) r.temperaturas = x.temperaturas.filter((p): p is [number, number] => Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number');

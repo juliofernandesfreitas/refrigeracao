@@ -55,6 +55,7 @@ import { VacuometroTesto } from './VacuometroTesto';
 import { AlertaAoVivo, BarraColeta, Gravacoes } from './Gravacoes';
 import { gravacoesAgora, iniciarGravacaoAutomatica } from './gravacoes';
 import { FolhaRelatorio } from './relatorio/FolhaRelatorio';
+import { VisitaPorGps } from './VisitaPorGps';
 import { gravacoesAoSalvar } from '../core/relatorio/vinculo';
 import { temperaturasPendentes, usarTemperaturas } from './temperaturas';
 import { AlicateBluetooth } from './AlicateBluetooth';
@@ -417,6 +418,7 @@ export function App() {
       ...(gravacoes.length > 0 ? { gravacoes } : {}),
       ...(temperaturas.length > 0 ? { temperaturas } : {}),
       ...(base?.relatorio ? { relatorio: base.relatorio } : {}),
+      ...(base?.clienteId ? { clienteId: base.clienteId } : {}),
       contexto: { fluido: cfgConta.fluido, perfil: cfg.perfil, compressor: cfg.compressor, unidade: cfg.unidade, altitude: cfg.altitude },
       leituras: r ? { ...leituras, ...auto } : { ...leituras },
       estatica: andamento.estatica,
@@ -572,6 +574,16 @@ export function App() {
       <FolhaSalvar aberta={folhaSalvar} aoFechar={() => setFolhaSalvar(false)} atual={atual} aoSalvar={salvarAtendimento}
         cadastro={cadastro} equipamentoId={andamento.equipamentoId} padrao={{ fluido: cfg.fluido, perfil: cfg.perfil, resumo: resumoEquipamento }}
         gravacoes={folhaSalvar ? gravacoesAoSalvar(atual, atendimentos, gravacoesAgora(), Date.now()).length : 0} />
+
+      <VisitaPorGps atendimentos={atendimentos} cadastro={cadastro}
+        contexto={{ fluido: cfg.fluido, perfil: cfg.perfil, compressor: cfg.compressor, unidade: cfg.unidade, altitude: cfg.altitude }}
+        aoLigar={(lista, cad, visita) => {
+          setAtendimentos(() => lista);
+          setCadastro(() => cad);
+          // Sem nada digitado na tela, o próximo "Salvar" completa esta visita.
+          setAndamento((x) => (Object.values(x.leituras).some(Boolean) || x.estatica.pressao || x.estatica.temperatura
+            ? x : { leituras: {}, estatica: x.estatica, atendimentoId: visita.id, ...(visita.equipamentoId ? { equipamentoId: visita.equipamentoId } : {}) }));
+        }} />
 
       <FolhaRelatorio atendimento={atendimentos.find((a) => a.id === relatorioId)} atendimentos={atendimentos} cadastro={cadastro} nomeSistema={nomeDoSistema(cfg)}
         aoGuardar={(a) => setAtendimentos((l) => guardar(l, a))} aoFechar={() => setRelatorioId(null)} />
