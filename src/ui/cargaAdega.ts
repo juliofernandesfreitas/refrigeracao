@@ -2,13 +2,14 @@
  * Estado da tela Consulta › Carga térmica (adega): os campos como texto, o padrão, a gravação local
  * e a conversão para o projeto do motor (src/core/adega/cargaAdega.ts).
  */
-import type { ProjetoAdega, LadoAdega, TipoConstrucao, SuperficieAdega } from '../core/adega/cargaAdega';
+import { calcularAdega, type ProjetoAdega, type ResultadoAdega, type LadoAdega, type TipoConstrucao, type SuperficieAdega } from '../core/adega/cargaAdega';
 import type { UsoAdega } from '../core/adega/microclima';
 import { MICROCLIMA_ADEGA } from '../core/adega/microclima';
 import type { FormatoGarrafa } from '../core/adega/garrafas';
-import { TROCAS_AR, estadoAr, type AtividadeAdega, type CorSuperficie, type MaterialId, type Orientacao, type ProtecaoPorta, type TipoVidro, type UsoCamara } from '../core/cargaTermica';
+import { TROCAS_AR, estadoAr, type AtividadeAdega, type CorSuperficie, type MaterialId, type Orientacao, type ProtecaoPorta, type TipoVidro, type UsoCamara, type Aviso } from '../core/cargaTermica';
 import type { Cidade } from '../core/adega/clima';
 import { fmt, lerNumero } from './campos';
+import { grandeDemais, lerContagem, lerInteiro, trecho } from './numeros';
 
 export const CHAVE_CARGA_ADEGA = 'refrigeracao.cargaAdega.v1';
 
@@ -122,6 +123,48 @@ export function areaAutomatica(id: IdSuperficie, c: number, l: number, a: number
 }
 
 const n = (s: string, padrao = NaN) => lerNumero(s) ?? padrao;
+/** Quantidade: vazio usa o padrão; o que não se entende vira NaN, e `errosDeQuantidade` barra o resultado. */
+const qt = (s: string, padrao: number, ler = lerInteiro) => (s.trim() === '' ? padrao : ler(s) ?? NaN);
+
+/**
+ * Limite do aplicativo, não de norma: cada porta vira um item em memória, refeito a cada variação da faixa.
+ * 100 fica muito acima de qualquer adega e custa quase nada; acima disso é erro de digitação.
+ */
+export const MAX_PORTAS = 100;
+const portasValidas = (s: string): number | undefined => {
+  const q = qt(s, 1);
+  return q <= MAX_PORTAS ? q : undefined; // NaN não passa na comparação
+};
+
+/** Aviso do campo "Portas iguais". */
+export function avisoDePortas(s: string): string | undefined {
+  if (portasValidas(s) !== undefined) return undefined;
+  return lerInteiro(s) !== undefined || grandeDemais(s) ? `“${trecho(s)}” é grande demais: o limite do aplicativo é ${MAX_PORTAS} portas.` : `“${trecho(s)}” não é um número inteiro.`;
+}
+
+/** Quantidades escritas de um jeito que não dá para entender. Campo fora de uso não conta. */
+export function errosDeQuantidade(f: FormAdega): Aviso[] {
+  const portas = metodoDoAr(f) === 'portas';
+  const campos: [string, string, boolean, typeof lerInteiro][] = [
+    ['Total guardado', f.estoque, true, lerInteiro], ['Entram por dia', f.repDia, true, lerInteiro], ['Pessoas', f.pessoasN, true, lerInteiro],
+    ['Portas iguais', f.portas.qtd, portas, portasValidas], ['Aberturas por dia', f.portas.passagens, portas, lerContagem], ['Portas com anti-suor', f.antiSuorPortas, f.antiSuor, lerInteiro],
+  ];
+  return campos.filter(([, v, usado, ler]) => usado && v.trim() !== '' && ler(v) === undefined)
+    .map(([nome, v, , ler]) => ({
+      nivel: 'erro', codigo: 'quantidade',
+      texto: `${nome}: ${ler === portasValidas ? avisoDePortas(v) : grandeDemais(v) ? `“${trecho(v)}” é grande demais. Confira o número.` : `não entendi “${trecho(v)}”. Digite como 1000 ou 1.000.`}`,
+    }));
+}
+
+/** A conta do formulário. Com quantidade inválida ela nem começa: nada é arredondado, cortado nem zerado por conta própria. */
+export function calcularFormulario(f: FormAdega, altitudeM: number): ResultadoAdega {
+  const erros = errosDeQuantidade(f);
+  if (!erros.length) return calcularAdega(paraProjeto(f, altitudeM));
+  return {
+    ok: false, volumeM3: NaN, areaPisoM2: NaN, dentro: null, sala: null, rua: null, superficies: [], fechamento: null, qReq_W: NaN, wPorM3: NaN,
+    paredesDeVidro: false, shr: NaN, umidade: null, vidros: [], inercia: null, selecao: null, sol: null, avisos: erros,
+  };
+}
 
 /** Temperatura e umidade da adega: o digitado ou o padrão do uso. */
 export function condicaoInterna(f: FormAdega): { t: number; ur: number } {
@@ -148,10 +191,13 @@ export function paraProjeto(f: FormAdega, altitudeM: number): ProjetoAdega {
     ...(lerNumero(s.fatorSolar) !== undefined ? { fatorSolar: lerNumero(s.fatorSolar) } : {}),
   }));
   const p = f.portas;
-  const qtd = Math.max(0, Math.round(n(p.qtd, 1)));
+  // A lista de portas só existe no método por aberturas. Quantidade inválida vira uma porta sem medida, que o núcleo recusa.
+  const porAberturas = metodoDoAr(f) === 'portas';
+  const validas = porAberturas ? portasValidas(p.qtd) : 0;
+  const qtd = validas ?? 1;
   const portas = Array.from({ length: qtd }, (_, i) => ({
-    nome: qtd > 1 ? `Porta ${i + 1}` : 'Porta', larguraM: n(p.largura), alturaM: n(p.altura),
-    passagensDia: n(p.passagens), tempoPassagemS: n(p.tempo), minutosAbertaDia: n(p.minutos, 0), protecao: p.protecao,
+    nome: qtd > 1 ? `Porta ${i + 1}` : 'Porta', larguraM: validas === undefined ? NaN : n(p.largura), alturaM: n(p.altura),
+    passagensDia: qt(p.passagens, NaN, lerContagem), tempoPassagemS: n(p.tempo), minutosAbertaDia: n(p.minutos, 0), protecao: p.protecao,
   }));
   const salaT = n(f.salaT);
   const wElet = lerNumero(f.wElet);
@@ -162,14 +208,14 @@ export function paraProjeto(f: FormAdega, altitudeM: number): ProjetoAdega {
     sala: { tC: salaT, urPct: n(f.salaUr) },
     rua: { tC: n(f.ruaT), urPct: n(f.ruaUr) },
     superficies,
-    infiltracao: metodoDoAr(f) === 'trocas'
+    infiltracao: !porAberturas
       ? { metodo: 'trocas', uso: f.usoPorta, ...(nManual !== undefined ? { nManual } : {}) }
       : { metodo: 'portas', portas },
-    garrafas: { reposicaoDia: Math.round(n(f.repDia, 0)), formato: f.formato, tEnt_C: n(f.tEnt, salaT), pullDown_h: n(f.pullDown, 24), estoque: n(f.estoque, 0) },
-    pessoas: { n: Math.round(n(f.pessoasN, 0)), h: n(f.pessoasH, 0), atividade: f.atividade },
+    garrafas: { reposicaoDia: qt(f.repDia, 0), formato: f.formato, tEnt_C: n(f.tEnt, salaT), pullDown_h: n(f.pullDown, 24), estoque: qt(f.estoque, 0) },
+    pessoas: { n: qt(f.pessoasN, 0), h: n(f.pessoasH, 0), atividade: f.atividade },
     iluminacao: { W_m2: n(f.luzWm2, 0), h: n(f.luzH, 0) },
     equipamentos: { W: n(f.equipW, 0), h: n(f.equipH, 24) },
-    antiSuor: f.antiSuor ? { nPortas: Math.round(n(f.antiSuorPortas, 1)), W_porta: n(f.antiSuorW) } : null,
+    antiSuor: f.antiSuor ? { nPortas: qt(f.antiSuorPortas, 1), W_porta: n(f.antiSuorW) } : null,
     FS: n(f.fs, 10) / 100,
     tOp_h: n(f.tOp, 20),
     ventiladores: f.ventModo === 'estimado' ? { modo: 'estimado' } : { modo: 'catalogo', W: n(f.ventW), h: n(f.ventH, 24) },

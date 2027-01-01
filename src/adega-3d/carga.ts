@@ -4,6 +4,7 @@ import { CIDADES } from '../core/adega/clima';
 import type { UsoAdega } from '../core/adega/microclima';
 import type { TipoVidro } from '../core/cargaTermica';
 import { FORM_PADRAO, aplicarCidade, paraProjeto, type FormAdega } from '../ui/cargaAdega';
+import { lerInteiro } from '../ui/numeros';
 import { escolherMotor, escolherValvula, type MotorEscolhido, type ValvulaEscolhida } from '../camara-fria/equipamentos';
 import { CAVES, escolherCave, type Cave, type CaveEscolhida } from './evaporadora';
 import { MODELOS_3D, type IdModelo, type Medidas } from './modelos';
@@ -18,6 +19,12 @@ export interface EntradaAdega3D {
 export type SaidaAdega3D =
   | { ok: false; erros: string[] }
   | { ok: true; r: ResultadoAdega; qW: number; V: number; evap: number; cond: number; motorMin: number; motorMax: number; rejeicao: number; paraEvap: number; cave: CaveEscolhida; motor: MotorEscolhido; passa: number; valvula: ValvulaEscolhida };
+
+/** Ajuste digitado na Adega 3D: garrafas é quantidade ("1.000" é mil); o resto é decimal. NaN = não entendido. */
+export function lerAjuste(chave: string, texto: string): number {
+  const s = texto.replace(/−/g, '-').replace(/\s/g, '');
+  return chave === 'garrafas' ? lerInteiro(s) ?? NaN : parseFloat(s.replace(',', '.'));
+}
 
 const t = (v: number) => String(Math.round(v * 1000) / 1000).replace('.', ',');
 

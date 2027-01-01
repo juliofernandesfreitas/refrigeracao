@@ -12,7 +12,7 @@ import { SERIE_HP } from '../camara-fria/equipamentos';
 import { ajustarMoldura, criarNavegacao } from '../camara-fria/navegar.js';
 import { desenharValvula } from '../camara-fria/valvula.js';
 import { CX, CZ, M, TX, TZ, UX, chapas, cil, cx, fazerCompressor, fazerCondensadora, fazerTanque, helices, hpTexto, m, por, red, ruido, textura, tubo } from '../camara-fria/pecas.js';
-import { calcular } from './carga';
+import { calcular, lerAjuste } from './carga';
 import { DESENHOS } from './desenhos.js';
 import { CAVES, CAVE_ALTURA, cabeCave } from './evaporadora';
 import { LISTA_MODELOS, MODELOS_3D } from './modelos';
@@ -303,9 +303,10 @@ $('cidade').onchange = (e) => { cidade = +e.target.value; if (calcularCarga()) r
 $('ajustes').addEventListener('focusin', (e) => { if (e.target.select) e.target.select(); });
 $('ajustes').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 $('ajustes').addEventListener('change', (e) => {
-  const n = e.target, k = n.dataset.k, [nome, u, a, b] = AJUSTES[k], v = parseFloat(n.value.replace(/−/g, '-').replace(/\s/g, '').replace(',', '.')); n.blur();
-  if (Number.isFinite(v)) ajustes[k] = Math.min(b, Math.max(a, k === 'garrafas' ? Math.round(v) : v)); if (calcularCarga()) remontar(); else if (!Number.isFinite(v)) n.value = curto(valores()[k]);
+  const n = e.target, k = n.dataset.k, [nome, u, a, b] = AJUSTES[k], escrito = n.value.trim(), v = lerAjuste(k, escrito); n.blur();
+  if (Number.isFinite(v)) ajustes[k] = Math.min(b, Math.max(a, v)); if (calcularCarga()) remontar(); else if (!Number.isFinite(v)) n.value = curto(valores()[k]);
   if (v < a || v > b) { $('notas').hidden = false; $('notas').insertAdjacentHTML('afterbegin', `<p>${nome}: use de ${a} a ${b} ${u}.</p>`); }
+  if (k === 'garrafas' && escrito && !Number.isFinite(v)) { $('notas').hidden = false; $('notas').insertAdjacentHTML('afterbegin', `<p>${nome}: digite um número inteiro.</p>`); }
 });
 $('zerar').onclick = () => { ajustes = {}; if (calcularCarga()) remontar(); };
 function mostrarModo() {

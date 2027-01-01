@@ -11,7 +11,8 @@ import { manometricaParaAbsoluta } from '../../core/unidades';
 import { conectarAlicate, useAlicate } from '../AlicateBluetooth';
 import { conectarManifold, useManifoldAoVivo } from '../ManifoldBluetooth';
 import { CampoNumero, Cartao, fmt, lerNumero } from '../campos';
-import { paraProjeto, type FormAdega } from '../cargaAdega';
+import { errosDeQuantidade, paraProjeto, type FormAdega } from '../cargaAdega';
+import { avisoDeMilhar } from '../numeros';
 import { Expansivel } from '../comp/Expansivel';
 import { Icone } from '../comp/Icone';
 import { apagarColeta, comecarColeta, pararColeta, useColeta } from './coleta';
@@ -45,9 +46,10 @@ export function Conferencia({ f, altitude }: { f: FormAdega; altitude: number })
   const capFab = lerNumero(c.capFabricante);
   const capacidade = capFab && capFab > 0 ? capFab : ponto?.cap?.W ?? null;
   const ti = lerNumero(c.ti), sala = lerNumero(c.sala);
-  const temSol = useMemo(() => !!calcularAdega(paraProjeto(f, altitude)).sol, [f, altitude]);
+  const temSol = useMemo(() => !errosDeQuantidade(f).length && !!calcularAdega(paraProjeto(f, altitude)).sol, [f, altitude]);
   const faltaSol = temSol && !c.sol;
-  const calculada = useMemo(() => (ti === undefined || sala === undefined || faltaSol ? null
+  const ilegivel = errosDeQuantidade(f)[0];
+  const calculada = useMemo(() => (ti === undefined || sala === undefined || faltaSol || errosDeQuantidade(f).length ? null
     : calculadaNasCondicoes(paraProjeto(f, altitude), { ti_C: ti, sala_C: sala, salaUr: lerNumero(c.salaUr), rua_C: lerNumero(c.rua), semSol: c.sol === 'nao' })), [f, altitude, ti, sala, faltaSol, c.sol, c.salaUr, c.rua]);
   const medida = capacidade !== null && ci.fracao !== null && ci.fracao > 0 ? cargaMedida(capacidade, ci.fracao) : null;
   const curta = ci.situacao === 'ok' ? ci.ciclos < CICLOS_MINIMOS || ci.horas < HORAS_MINIMAS : ci.horas < HORAS_MINIMAS;
@@ -117,7 +119,7 @@ export function Conferencia({ f, altitude }: { f: FormAdega; altitude: number })
             {busca.trim().length >= 2 && candidatos.length === 0 && <p class="nota">Não está no catálogo do app: use a capacidade do fabricante, abaixo.</p>}
           </>
         )}
-        <CampoNumero rotulo="Capacidade do fabricante nesse ponto" unidade="W" valor={c.capFabricante} onValor={(capFabricante) => mudar({ capFabricante })} negativo={false} formato="linha"
+        <CampoNumero rotulo="Capacidade do fabricante nesse ponto" unidade="W" valor={c.capFabricante} rodape={avisoDeMilhar(c.capFabricante, 'W')} onValor={(capFabricante) => mudar({ capFabricante })} negativo={false} formato="linha"
           ajuda="Da curva ou do programa do fabricante. Vale no lugar da estimativa." />
         {ponto && <p class="nota">Ligado, em média: evaporação {fmt(ponto.evap, 1)} °C{ponto.cond !== null ? `, condensação ${fmt(ponto.cond, 1)} °C` : ''}, líquido {fmt(ponto.liq, 1)} °C.</p>}
         {ponto?.cap && !capFab && <p class="nota">Estimativa: {ponto.cap.memoria}. O valor do catálogo do app é típico, ainda não conferido com o fabricante.</p>}
@@ -154,7 +156,8 @@ export function Conferencia({ f, altitude }: { f: FormAdega; altitude: number })
             <button type="button" class="botao botao-principal carga-copiar" onClick={salvar}>Guardar conferência</button>
             <p class="nota">{f.nome.trim() ? `O relatório de ${f.nome.trim()} leva a última conferência guardada com esse nome.` : 'Para ela sair no relatório, preencha Cliente ou local no Modo rápido.'}</p>
           </>
-        ) : calculada === null && ti !== undefined && sala !== undefined && !faltaSol ? <p class="nota">Complete os dados da adega na parte Dados.</p>
+        ) : ilegivel ? <p class="nota carga-atencao">{ilegivel.texto}</p>
+          : calculada === null && ti !== undefined && sala !== undefined && !faltaSol ? <p class="nota">Complete os dados da adega na parte Dados.</p>
           : <p class="nota">Falta: {falta.join('; ')}.</p>}
         {msg && <p class="nota" aria-live="polite">{msg}</p>}
       </Cartao>
