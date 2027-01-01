@@ -86,6 +86,7 @@ Pedida pelo Júlio em 2027-01-01: sete controles além do dedo, e a caneta do S2
 - **Girar em volta:** joystick de girar, setas de girar.
 - **Andar na altura dos olhos (1,60 m):** joystick de andar, dois joysticks, setas de andar, joystick e setas (o de partida), joystick no toque. Atravessa paredes, de propósito.
 - **Caneta S Pen:** arrastar olha; segurar parada anda, com a força controlando a velocidade; com o botão apertado, arrastar para cima ou para baixo dá zoom; perto da tela, sem encostar, mostra o nome da peça.
+- **Dois cliques com a caneta (em qualquer controle):** vai até o ponto, na altura dos olhos. No chão, para em cima dele e mantém o rumo; em parede ou peça, para a 1,20 m, olhando para ela. Vidro e cortina são atravessados. Com a caneta no ar, um círculo marca o ponto no chão. Por isso um clique simples da caneta espera 0,34 s antes de escolher a peça.
 - **Texto cortado no celular:** dentro do app, a página passa a altura do próprio conteúdo para a moldura (`camaraFriaAltura`), e quem rola é a tela do app. Antes a barra de baixo cobria os botões.
 
 Verificado: movimento de cada controle medido no navegador, nas duas telas, com dedo e caneta simulados. Não verificado: caneta de verdade. Falta confirmar no S25 Ultra se o Android entrega ao app o botão da caneta e o nome da peça com a caneta no ar.
