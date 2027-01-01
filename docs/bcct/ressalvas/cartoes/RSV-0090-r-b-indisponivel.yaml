@@ -27,7 +27,7 @@ evidencias:
   local: docs/bcct/coordenacao/revisoes/F2-fontes-rsv0080-rsv0081-por-r-b.md
   nota: 'seção 4'
 criterio_de_encerramento: 'Fila F2-RB-2 conferida, tabela de sentidos entregue e correções conferidas.'
-proxima_acao: 'Garantir o isolamento da sessão cega do Claude Code, que faz a F2-RB-3; depois, conferir e apresentar o PR 175 ao Júlio.'
+proxima_acao: 'Conferência do pacote 3 pela Coordenação e autorização expressa do Júlio para a sessão cega da F2-RB-3; depois, conferir e apresentar o PR 175 ao Júlio.'
 etapa_prevista: 'Fase 2 da etapa R'
 responsavel: Júlio (decisão)
 dependencias: []
@@ -56,4 +56,7 @@ historico:
 - data: '2026-12-31'
   evento: 'Fila F2-RB-2 entregue e conferida (PR 175, não integrado). O Júlio definiu que o Claude Code executa toda a Fase 2, com a tabela numa sessão separada e cega, e que o Codex audita. Título anterior: “Antigravity indisponível: tabela de sentidos sem executor e correções sem segunda conferência”.'
   estado: Aberta
-atualizado: '2026-12-31'
+- data: '2027-01-01'
+  evento: 'A Coordenação auditou o pacote 1 da sessão cega e apontou quatro falsos aceites no teste de isolamento, reproduzidos pela integração. Pacote 3 montado, à espera de nova conferência e da autorização expressa do Júlio. Sessão não iniciada.'
+  estado: Aberta
+atualizado: '2027-01-01'
