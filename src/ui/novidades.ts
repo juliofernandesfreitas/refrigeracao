@@ -15,6 +15,15 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
+    id: '2027-01-01 22:00',
+    versao: '0.1.230',
+    titulo: 'Simuladores 3D: dois cliques com a caneta',
+    itens: [
+      'Na Câmara fria 3D e na Adega 3D, dê dois cliques com a caneta e você vai até aquele ponto, na altura dos olhos. No chão, para em cima do ponto; numa parede ou peça, para na frente dela.',
+      'Com a caneta perto da tela, sem encostar, um círculo laranja no chão mostra onde você vai parar.',
+    ],
+  },
+  {
     id: '2027-01-01 21:00',
     versao: '0.1.229',
     titulo: 'Simuladores 3D: joystick, setas e caneta',

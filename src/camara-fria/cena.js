@@ -689,18 +689,25 @@ addEventListener('message', (e) => { if (e.source === parent && e.origin === loc
 $('geral').onclick = () => { escolher(null); voar(GERAL); };
 
 const raio = new T.Raycaster(), ponto = new T.Vector2(); let ini = null, dedos = 0;
+const visivel = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+function mirarEm(x, y) { const b = tela.getBoundingClientRect(); ponto.set(((x - b.left) / b.width) * 2 - 1, 1 - ((y - b.top) / b.height) * 2); raio.setFromCamera(ponto, cam); }
 function pecaEm(x, y) {
-  const b = tela.getBoundingClientRect(); ponto.set(((x - b.left) / b.width) * 2 - 1, 1 - ((y - b.top) / b.height) * 2); raio.setFromCamera(ponto, cam);
-  const visivel = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-  let o = raio.intersectObject(sala, true).find((h) => visivel(h.object) && !(transparente && chapas.includes(h.object)))?.object; while (o && !o.userData.peca) o = o.parent; return o?.userData.peca;
+  mirarEm(x, y); let o = raio.intersectObject(sala, true).find((h) => visivel(h.object) && !(transparente && chapas.includes(h.object)))?.object; while (o && !o.userData.peca) o = o.parent; return o?.userData.peca;
+}
+/** Ponto do desenho naquele lugar da tela, atravessando vidro e cortina. `chao`: dá para pisar ali. */
+function lugarEm(x, y) {
+  mirarEm(x, y); const h = raio.intersectObjects([sala, chao], true).find((q) => visivel(q.object) && (q.object === chao || !(q.object.material.transparent || q.object.material.transmission > 0))); if (!h) return null;
+  return { ponto: h.point, chao: h.point.y < 0.3 && !!h.face && h.face.normal.clone().transformDirection(h.object.matrixWorld).y > 0.7 };
 }
 tela.addEventListener('pointerdown', (e) => { dedos++; ini = dedos === 1 ? [e.clientX, e.clientY, performance.now()] : null; voo = null; });
 const solta = () => { dedos = Math.max(0, dedos - 1); };
 tela.addEventListener('pointercancel', () => { solta(); ini = null; });
 tela.addEventListener('pointerup', (e) => {
   solta(); if (!ini || Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) > 9 || performance.now() - ini[2] > 600) return; ini = null;
-  const o = pecaEm(e.clientX, e.clientY); if (!o) return escolher(null);
-  if (aba === 'medidas' || aba === 'carga') abrirAba('pecas'); escolher(o);
+  nav.clique(e, () => {
+    const o = pecaEm(e.clientX, e.clientY); if (!o) return escolher(null);
+    if (aba === 'medidas' || aba === 'carga') abrirAba('pecas'); escolher(o);
+  });
 });
 tela.addEventListener('wheel', () => { voo = null; }, { passive: true });
 tela.addEventListener('keydown', (e) => {
@@ -722,7 +729,7 @@ function ajustar() {
   if (nav?.aPe) reenquadrar = false; else if (reenquadrar && antes) { reenquadrar = false; voar(atual ? PECAS[atual] : GERAL); } else if (!antes || (!mexeu && vista === GERAL)) { voar(GERAL); if (voo) { ctl.target.copy(voo.f); cam.position.copy(voo.p); voo = null; } }
 }
 nav = criarNavegacao({
-  cam, ctl, tela, cena: $('cena'), geral: () => GERAL, voltar: () => { escolher(null); voar(GERAL); }, pecaEm: (x, y) => PECAS[pecaEm(x, y)]?.nome,
+  cam, ctl, tela, cena: $('cena'), geral: () => GERAL, voltar: () => { escolher(null); voar(GERAL); }, pecaEm: (x, y) => PECAS[pecaEm(x, y)]?.nome, lugarEm, espaco: cena, semMovimento,
   aoMover() { voo = null; mexeu = true; }, aoAndar() { ini = null; vista = ANDANDO; },
 });
 ajustarMoldura();

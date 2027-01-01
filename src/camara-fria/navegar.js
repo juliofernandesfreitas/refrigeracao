@@ -22,7 +22,7 @@ export const CONTROLES = {
   setasAndar: { nome: 'Setas de andar', icone: cruz(14) + pessoa(37), pe: true, esq: 'setasAndar', dir: 'altura', dica: 'Para cima e para baixo, anda. Para os lados, vira.' },
   misto: { nome: 'Joystick e setas', icone: aro(12) + cruz(35), pe: true, esq: 'alavPasso', dir: 'setasOlhar', dica: 'O joystick anda. As setas olham em volta.' },
   toque: { nome: 'Joystick no toque', icone: '<circle cx="24" cy="14" r="12" class="aro" stroke-dasharray="4 3"/><circle cx="24" cy="14" r="5"/>', pe: true, dica: 'Encoste o dedo no desenho e empurre: o joystick aparece ali.' },
-  caneta: { nome: 'Caneta S Pen', icone: '<path d="M33 2l6 6-18 16-8 3 3-8z"/>', pe: true, dica: 'Arraste para olhar e segure parada para andar: mais força, mais rápido. Com o botão da caneta apertado, arraste para cima ou para baixo: zoom.' },
+  caneta: { nome: 'Caneta S Pen', icone: '<path d="M33 2l6 6-18 16-8 3 3-8z"/>', pe: true, dica: 'Dois cliques: vai até o ponto. Arraste para olhar. Segure parada para andar. Com o botão apertado, arraste: zoom.' },
 };
 export const SETAS = {
   setasGirar: ['Girar', { c: ['olhar', 1, 'Ver mais de cima'], e: ['giro', -1, 'Girar para a esquerda'], d: ['giro', 1, 'Girar para a direita'], b: ['olhar', -1, 'Ver mais de baixo'] }],
@@ -35,11 +35,11 @@ export const ALAVANCAS = { alavGirar: ['Girar', 'giro', 'olhar'], alavAndar: ['A
 
 /**
  * cena: a área do 3D; geral(): a vista geral atual; aoMover/aoAndar: avisam a cena; voltar(): volta à vista geral;
- * pecaEm(x, y): nome da peça naquele ponto da tela.
+ * pecaEm(x, y): nome da peça naquele ponto da tela; lugarEm(x, y): { ponto, chao } do desenho ali; espaco: a cena 3D.
  */
-export function criarNavegacao({ cam, ctl, tela, cena, geral, aoMover, aoAndar, voltar, pecaEm }) {
+export function criarNavegacao({ cam, ctl, tela, cena, geral, aoMover, aoAndar, voltar, pecaEm, lugarEm, espaco, semMovimento }) {
   const pedido = { frente: 0, lado: 0, giro: 0, olhar: 0, zoom: 0, altura: 0 }, agora = { ...pedido }, zerar = () => { for (const k in pedido) pedido[k] = 0; };
-  let modo = 'misto', aPe = false, t = 1, de = null; const d = new T.Vector3(), s = new T.Spherical();
+  let modo = 'misto', aPe = false, t = 1, de = null, salto = null; const d = new T.Vector3(), s = new T.Spherical();
   try { const m = localStorage.getItem(CHAVE); if (Object.hasOwn(CONTROLES, m)) modo = m; } catch { /* sem memória no navegador */ }
 
   const el = (classe, html = '') => { const n = document.createElement('div'); n.className = classe; n.innerHTML = html; return n; };
@@ -87,7 +87,7 @@ export function criarNavegacao({ cam, ctl, tela, cena, geral, aoMover, aoAndar, 
   let caneta = null, zoomY = null, busca = 0, nome; const comBotao = (e) => (e.buttons & (2 | 4)) !== 0; const local = (e) => { const b = cena.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top, b]; };
   const ehCaneta = (e) => e.pointerType === 'pen';
   cena.addEventListener('pointerdown', (e) => {
-    if (e.target !== tela) return; dica.hidden = etiqueta.hidden = true;
+    if (e.target !== tela) return; dica.hidden = etiqueta.hidden = true; salto = null;
     if (modo === 'caneta' && ehCaneta(e)) { ctl.enabled = false; caneta = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: 0, anda: false, olha: false, forca: e.pressure, zoom: comBotao(e) }; tela.setPointerCapture(e.pointerId); return; }
     dedos++; if (modo !== 'toque') return; if (dedos > 1) return largar();
     const [x, y] = local(e); toque = { id: e.pointerId, x: e.clientX, y: e.clientY }; solto.style.left = x + 'px'; solto.style.top = y + 'px';
@@ -100,29 +100,51 @@ export function criarNavegacao({ cam, ctl, tela, cena, geral, aoMover, aoAndar, 
     }
     if (toque && e.pointerId === toque.id) { const [x, y, px, py] = bola(e.clientX - toque.x, e.clientY - toque.y, 44); if (solto.hidden && Math.hypot(px, py) > 9) solto.hidden = false; if (!solto.hidden) { pedido.giro = x; pedido.frente = y; solto.firstChild.style.transform = `translate(${px}px,${py}px)`; } return; }
     if (modo === 'caneta' && ehCaneta(e) && !e.pressure && e.target === tela && comBotao(e)) { if (zoomY !== null) aproximar((zoomY - e.clientY) * 0.012); zoomY = e.clientY; etiqueta.hidden = true; return; } zoomY = null; // botão apertado sem encostar
-    if (ehCaneta(e) && !e.pressure && e.target === tela) { const h = performance.now(), [x, y, b] = local(e); if (h - busca > 120) { nome = pecaEm(e.clientX, e.clientY); busca = performance.now(); } etiqueta.hidden = !nome; if (nome) { etiqueta.textContent = nome; etiqueta.style.left = limitar(x, 70, b.width - 70) + 'px'; etiqueta.style.top = Math.max(44, y - 14) + 'px'; } }
+    if (ehCaneta(e) && !e.pressure && e.target === tela) { const h = performance.now(), [x, y, b] = local(e); if (h - busca > 120) { nome = pecaEm(e.clientX, e.clientY); const l = lugarEm(e.clientX, e.clientY); marcar(l?.chao ? l.ponto : null); busca = performance.now(); } etiqueta.hidden = !nome; if (nome) { etiqueta.textContent = nome; etiqueta.style.left = limitar(x, 70, b.width - 70) + 'px'; etiqueta.style.top = Math.max(44, y - 14) + 'px'; } }
   }, true);
   const fim = (e) => { if (caneta && e.pointerId === caneta.id) { caneta = null; pedido.frente = pedido.giro = 0; ctl.enabled = true; return; } if (e.target === tela) dedos = Math.max(0, dedos - 1); if (toque && e.pointerId === toque.id) largar(); };
-  cena.addEventListener('pointerup', fim, true); cena.addEventListener('pointercancel', fim, true); tela.addEventListener('pointerleave', () => { etiqueta.hidden = true; }); tela.addEventListener('contextmenu', (e) => e.preventDefault());
+  cena.addEventListener('pointerup', fim, true); cena.addEventListener('pointercancel', fim, true); tela.addEventListener('pointerleave', () => { etiqueta.hidden = true; marcar(null); }); tela.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ── Dois cliques com a caneta: vai até o ponto, como no mapa com fotos da rua ──
+  const alvo3d = new T.Group(), anel = (a, b, o) => { const q = new T.Mesh(new T.RingGeometry(a, b, 48), new T.MeshBasicMaterial({ color: 0xff6a00, transparent: true, opacity: o, depthWrite: false })); q.rotation.x = -Math.PI / 2; alvo3d.add(q); };
+  anel(0.2, 0.27, 0.95); anel(0, 0.2, 0.3); alvo3d.visible = false; espaco.add(alvo3d); let clique1 = null, apagar = 0;
+  const marcar = (p) => { alvo3d.visible = !!p; if (p) alvo3d.position.set(p.x, p.y + 0.015, p.z); };
+  /** Um clique da caneta espera um instante, para não confundir com dois. O dedo age na hora. */
+  function clique(e, agir) {
+    if (!ehCaneta(e)) return agir(); const c = clique1;
+    if (c) { clearTimeout(c.espera); clique1 = null; if (Math.hypot(e.clientX - c.x, e.clientY - c.y) < 32) { irPara(e.clientX, e.clientY); return; } c.agir(); }
+    clique1 = { x: e.clientX, y: e.clientY, agir, espera: setTimeout(() => { clique1 = null; agir(); }, 340) };
+  }
+  function irPara(x, y) {
+    const l = lugarEm(x, y); if (!l) return; const p = l.ponto, [yaw, alto, n] = rumo(), g = geral(); let fx = p.x, fz = p.z, yaw1 = yaw, alto1 = 0;
+    if (!l.chao) { // parede ou peça: para a 1,20 m dela, olhando para ela
+      const dx = cam.position.x - p.x, dz = cam.position.z - p.z, r = Math.hypot(dx, dz) || 1, k = Math.min(1.2, r); fx += (dx / r) * k; fz += (dz / r) * k; yaw1 = Math.atan2(-dx, -dz); alto1 = limitar(Math.atan2(p.y - OLHOS, k), -1.25, 1.25);
+    }
+    if (Math.hypot(fx - g.foco[0], fz - g.foco[2]) > g.d * 1.7) return;
+    aoMover(); aoAndar(); zerar(); aPe = true; t = 1; ctl.maxPolarAngle = 2.7; marcar(l.chao ? p : null); etiqueta.hidden = true; clearTimeout(apagar); apagar = setTimeout(() => marcar(null), 1100);
+    salto = { p0: cam.position.clone(), p1: new T.Vector3(fx, OLHOS, fz), yaw, vira: Math.atan2(Math.sin(yaw1 - yaw), Math.cos(yaw1 - yaw)), alto, alto1, n, t: semMovimento ? 1 : 0 };
+  }
 
   // ── Movimento ──
   const rumo = () => { d.copy(ctl.target).sub(cam.position); const n = d.length() || 1; return [Math.atan2(d.x, d.z), Math.asin(limitar(d.y / n, -1, 1)), n]; };
   function mirar(yaw, alto, n) { ctl.target.set(Math.sin(yaw) * Math.cos(alto), Math.sin(alto), Math.cos(yaw) * Math.cos(alto)).multiplyScalar(n).add(cam.position); }
   function entrar() { if (aPe) return; aoMover(); aoAndar(); aPe = true; t = 0; const [, alto, n] = rumo(); de = { y: cam.position.y, alto, n }; ctl.maxPolarAngle = 2.7; }
-  function sair() { aPe = false; ctl.maxPolarAngle = INCLINACAO; }
-  function virar(x, y) { entrar(); aoMover(); const [yaw, alto, n] = rumo(); if (t < 1) { mirar(yaw + x, alto, n); return; } mirar(yaw + x, limitar(alto + y, -1.25, 1.25), n); }
+  function sair() { aPe = false; salto = null; ctl.maxPolarAngle = INCLINACAO; }
+  function virar(x, y) { salto = null; entrar(); aoMover(); const [yaw, alto, n] = rumo(); if (t < 1) { mirar(yaw + x, alto, n); return; } mirar(yaw + x, limitar(alto + y, -1.25, 1.25), n); }
   /** Zoom da caneta: chega mais perto (ou longe) na direção em que se olha. */
   function aproximar(k) {
-    aoMover(); if (!aPe) { d.copy(cam.position).sub(ctl.target); d.setLength(limitar(d.length() * Math.exp(-k), 0.7, 45)); cam.position.copy(ctl.target).add(d); return; }
+    salto = null; aoMover(); if (!aPe) { d.copy(cam.position).sub(ctl.target); d.setLength(limitar(d.length() * Math.exp(-k), 0.7, 45)); cam.position.copy(ctl.target).add(d); return; }
     const [yaw, alto, n] = rumo(), g = geral(), p = cam.position; d.normalize().multiplyScalar(k * 1.2); if (Math.hypot(p.x + d.x - g.foco[0], p.z + d.z - g.foco[2]) > g.d * 1.7) return; p.add(d); p.y = limitar(p.y, 0.25, 6); mirar(yaw, alto, n);
   }
   function passo(dt) {
     if (caneta && !caneta.olha && !caneta.zoom) { const c = caneta; c.t += dt; if (c.t > 0.35) { if (!c.anda) { c.anda = true; aoAndar(); } const b = tela.getBoundingClientRect(); pedido.frente = limitar(0.25 + c.forca, 0.3, 1); const q = ((c.x - b.left) / b.width) * 2 - 1; pedido.giro = Math.abs(q) < 0.15 ? 0 : q * 0.7; } }
     let mexe = false; const q = 1 - Math.exp(-dt * 12); for (const k in pedido) { agora[k] += (pedido[k] - agora[k]) * q; if (Math.abs(agora[k]) < 0.004) agora[k] = 0; else mexe = true; }
     const alvo = aPe ? CAMPO_A_PE : CAMPO; if (cam.fov !== alvo) { cam.fov += (alvo - cam.fov) * (1 - Math.exp(-dt * 6)); if (Math.abs(cam.fov - alvo) < 0.05) cam.fov = alvo; cam.updateProjectionMatrix(); }
-    if (mexe) aoMover();
+    if (mexe) { aoMover(); salto = null; }
+    if (salto) { const a = salto; a.t = Math.min(1, a.t + dt / 0.8); const k = a.t * a.t * (3 - 2 * a.t); cam.position.lerpVectors(a.p0, a.p1, k); mirar(a.yaw + a.vira * k, a.alto + (a.alto1 - a.alto) * k, a.n + (DISTANCIA - a.n) * k); if (a.t === 1) salto = null; return; }
+    if (aPe && !CONTROLES[modo].pe && !mexe) return; // chegou por dois cliques com um controle de girar escolhido
     if (!CONTROLES[modo].pe) {
-      if (!mexe) return; d.copy(cam.position).sub(ctl.target); s.setFromVector3(d); s.theta += agora.giro * 1.7 * dt; s.phi = limitar(s.phi - agora.olhar * 1.1 * dt, 0.1, INCLINACAO); s.radius = limitar(s.radius * Math.exp(-agora.zoom * 1.2 * dt), 0.7, 45);
+      if (!mexe) return; if (aPe) { voltar(); return; } d.copy(cam.position).sub(ctl.target); s.setFromVector3(d); s.theta += agora.giro * 1.7 * dt; s.phi = limitar(s.phi - agora.olhar * 1.1 * dt, 0.1, INCLINACAO); s.radius = limitar(s.radius * Math.exp(-agora.zoom * 1.2 * dt), 0.7, 45);
       cam.position.setFromSpherical(s).add(ctl.target); return;
     }
     if (mexe) entrar(); if (!aPe) return;
@@ -134,7 +156,7 @@ export function criarNavegacao({ cam, ctl, tela, cena, geral, aoMover, aoAndar, 
     mirar(yaw, alto, n);
   }
   desenhar();
-  return { passo, sair, entrar, get aPe() { return aPe; } };
+  return { passo, sair, entrar, clique, get aPe() { return aPe; } };
 }
 
 /**
