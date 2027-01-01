@@ -47,7 +47,7 @@ export function calcular(e: Entrada) {
   const erros = [...avisos, ...f.avisos].filter((x) => x.nivel === 'erro').map((x) => x.texto);
   if (!f.ok || f.qReq_kW === null || erros.length) return { ok: false as const, erros: erros.length ? erros : ['Confira os números.'], avisos: [] as string[], V };
   const s = selecionar({ qReq_kW: f.qReq_kW, perfil, ti_C: e.ti, dtProjetoK: e.dt, dtCatalogoK: e.dt, altitudeM: e.fora.alt, tAmbCondC: e.fora.tbs, ctoaK: CTOA(e.ti), fluido: 'R-404A' }, []);
-  // Acima de 2.134 m não há fator de altitude (NaN): sem capacidade de evaporadora nem calor a rejeitar.
+  // Acima de 2.134 m não há fator de altitude (NaN): sem capacidade de evaporadora. O calor a rejeitar não depende dele.
   const semAltitude = capacidadeMinimaEvaporador(f.qReq_kW, perfil === 'congelado' ? 'eletrico' : 'off_cycle') * 1000;
   const existe = (w: number) => (Number.isFinite(w) ? w : null);
   return {
@@ -55,7 +55,7 @@ export function calcular(e: Entrada) {
     ok: true as const, erros: [] as string[], V, perfil, tOp: PERFIS_CAMARA[perfil].tOp, qW: f.qReq_kW * 1000, totalKJ: f.Q24h_kJ_dia,
     parcelas: f.parcelas.map((x) => ({ id: x.id, nome: x.nome, kJ: x.kJ_dia })), evap: s.tEvap_C, cond: s.tCond_C, aplicacao: s.compressor.aplicacao,
     motorMin: s.compressor.min_kW * 1000, motorMax: s.compressor.max_kW * 1000,
-    rejeicao: Number.isFinite(s.fAlt) ? existe(s.condensador.thr_kW * 1000) : null,
+    rejeicao: existe(s.condensador.thr_kW * 1000),
     evaporadora: existe(semAltitude * s.fAlt),
     // Só para ter o que desenhar quando não há capacidade: sem a correção de altitude, é menor que a necessária.
     evaporadoraDesenho: existe(semAltitude * s.fAlt) ?? semAltitude,

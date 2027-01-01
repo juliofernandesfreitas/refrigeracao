@@ -20,15 +20,19 @@ describe('câmara fria fora da tabela de altitude', () => {
     expect(r.evaporadoraDesenho).toBe(r.evaporadora);
   });
 
-  it('acima disso não há capacidade de evaporadora nem calor a rejeitar, e nada é NaN', () => {
+  it('acima disso não há capacidade de evaporadora, e nada é NaN', () => {
     const r = ok(camara(2500));
     expect(r.evaporadora).toBeNull();
-    expect(r.rejeicao).toBeNull();
     for (const [k, v] of Object.entries(r)) if (typeof v === 'number') expect(Number.isFinite(v), k).toBe(true);
     // O desenho usa a capacidade sem a correção de altitude, só para ter o que mostrar.
     const nivel = ok(camara(0)); // fator de altitude 1
     expect(r.evaporadoraDesenho / r.qW).toBeCloseTo(nivel.evaporadora! / nivel.qW, 9);
     expect(r.avisos.join()).toContain('2.134 m');
+  });
+
+  it('o calor a rejeitar no condensador não depende da altitude e continua saindo', () => {
+    const alta = ok(camara(2500)), nivel = ok(camara(0));
+    expect(alta.rejeicao! / alta.qW).toBeCloseTo(nivel.rejeicao! / nivel.qW, 9);
   });
 
   it('a carga térmica continua a mesma conta: só a escolha dos trocadores para', () => {
@@ -45,7 +49,8 @@ describe('câmara fria fora da tabela de altitude', () => {
   it('o texto manda consultar o fabricante, sem NaN', () => {
     const fora = textosDeCapacidade(ok(camara(2500)));
     expect(fora.evaporadora).toBe('consultar o fabricante');
-    expect(fora.rejeicao).toBe('consultar o fabricante');
+    expect(fora.rejeicao).toMatch(/^\d+,\d kW$/);
+    expect(textosDeCapacidade({ evaporadora: null, rejeicao: null }).rejeicao).toBe('consultar o fabricante');
     const dentro = textosDeCapacidade(ok(camara(800)));
     expect(dentro.evaporadora).toMatch(/^A partir de \d+,\d kW · [\d.]+ kcal\/h$/);
     expect(dentro.rejeicao).toMatch(/^\d+,\d kW$/);

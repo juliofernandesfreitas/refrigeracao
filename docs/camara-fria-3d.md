@@ -93,5 +93,5 @@ Verificado: movimento de cada controle medido no navegador, nas duas telas, com 
 
 ## Fora da tabela de altitude (PET-AD-004)
 
-Acima de 2.134 m não há fator de altitude. A conta devolve evaporadora e calor a rejeitar sem valor (nunca `NaN`), a tela manda consultar o fabricante para evaporadora, válvula e condensador, e a evaporadora desenhada é só ilustração (escolhida sem a correção de altitude). A carga térmica e o HP seguem calculados. As oito cidades da tela ficam abaixo de 1.100 m, então o caso só ocorre se entrar uma cidade mais alta ou a altitude livre. Acima de 3.000 m (fora da psicrometria) a conta diz o motivo.
+Acima de 2.134 m não há fator de altitude. A conta devolve a evaporadora sem valor (nunca `NaN`); o calor a rejeitar, que não depende da altitude, continua, a tela manda consultar o fabricante para evaporadora, válvula e condensador, e a evaporadora desenhada é só ilustração (escolhida sem a correção de altitude). A carga térmica e o HP seguem calculados. As oito cidades da tela ficam abaixo de 1.100 m, então o caso só ocorre se entrar uma cidade mais alta ou a altitude livre. Acima de 3.000 m (fora da psicrometria) a conta diz o motivo.
 
