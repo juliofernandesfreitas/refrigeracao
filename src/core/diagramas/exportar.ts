@@ -13,16 +13,16 @@ export function nomeDoArquivoDiagrama(partes: string[], formato: FormatoExportac
   return `diagrama-${base}.${formato}`;
 }
 
+export interface PaginaPdf { jpeg: Uint8Array; largura: number; altura: number }
+
 /** Monta um PDF de uma página (A4, retrato ou paisagem) com a imagem JPEG centralizada e ajustada à folha. */
 export function montarPdfComJpeg(jpeg: Uint8Array, larguraPx: number, alturaPx: number, titulo = 'Diagrama elétrico'): Uint8Array<ArrayBuffer> {
-  const paisagem = larguraPx > alturaPx * 1.15;
-  const [pw, ph] = paisagem ? [842, 595] : [595, 842];
-  const margem = 24;
-  const k = Math.min((pw - 2 * margem) / larguraPx, (ph - 2 * margem) / alturaPx);
-  const w = larguraPx * k, h = alturaPx * k;
-  const x = (pw - w) / 2, y = (ph - h) / 2;
+  return montarPdfDePaginas([{ jpeg, largura: larguraPx, altura: alturaPx }], titulo);
+}
+
+/** O mesmo, com uma folha A4 por imagem. */
+export function montarPdfDePaginas(paginas: PaginaPdf[], titulo = 'Diagrama elétrico'): Uint8Array<ArrayBuffer> {
   const f = (n: number) => n.toFixed(2);
-  const conteudo = `q ${f(w)} 0 0 ${f(h)} ${f(x)} ${f(y)} cm /Im0 Do Q`;
   const tituloPdf = titulo.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, '').replace(/[()\\]/g, '');
 
   const pedacos: Uint8Array[] = [];
@@ -36,18 +36,31 @@ export function montarPdfComJpeg(jpeg: Uint8Array, larguraPx: number, alturaPx: 
     if (typeof corpo === 'string') texto(corpo); else corpo.forEach(empurrar);
     texto('\nendobj\n');
   };
+  // Página, imagem e desenho de cada folha. A primeira usa 3, 4 e 5; o 6 é o título; as outras, do 7 em diante.
+  const numero = (i: number) => (i === 0 ? 3 : 7 + 3 * (i - 1));
 
   texto('%PDF-1.4\n%âãÏÓ\n');
   objeto(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  objeto(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  objeto(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
-  objeto(4, [enc.encode(`<< /Type /XObject /Subtype /Image /Width ${larguraPx} /Height ${alturaPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`), jpeg, enc.encode('\nendstream')]);
-  objeto(5, `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`);
-  objeto(6, `<< /Title (${tituloPdf}) /Producer (Refrigeracao) >>`);
+  objeto(2, `<< /Type /Pages /Kids [${paginas.map((_, i) => `${numero(i)} 0 R`).join(' ')}] /Count ${paginas.length} >>`);
+  paginas.forEach(({ jpeg, largura, altura }, i) => {
+    const n = numero(i);
+    const paisagem = largura > altura * 1.15;
+    const [pw, ph] = paisagem ? [842, 595] : [595, 842];
+    const margem = 24;
+    const k = Math.min((pw - 2 * margem) / largura, (ph - 2 * margem) / altura);
+    const w = largura * k, h = altura * k;
+    const x = (pw - w) / 2, y = (ph - h) / 2;
+    const conteudo = `q ${f(w)} 0 0 ${f(h)} ${f(x)} ${f(y)} cm /Im0 Do Q`;
+    objeto(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${n + 1} 0 R >> >> /Contents ${n + 2} 0 R >>`);
+    objeto(n + 1, [enc.encode(`<< /Type /XObject /Subtype /Image /Width ${largura} /Height ${altura} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`), jpeg, enc.encode('\nendstream')]);
+    objeto(n + 2, `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`);
+    if (i === 0) objeto(6, `<< /Title (${tituloPdf}) /Producer (Refrigeracao) >>`);
+  });
+  const total = offsets.length;
   const xref = tamanho;
-  let tabela = `xref\n0 7\n0000000000 65535 f \n`;
-  for (let i = 1; i <= 6; i++) tabela += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-  texto(`${tabela}trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  let tabela = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for (let i = 1; i < total; i++) tabela += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  texto(`${tabela}trailer\n<< /Size ${total} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
 
   const saida = new Uint8Array(tamanho);
   let p = 0;
@@ -86,6 +99,16 @@ export async function gerarArquivo(svg: string, largura: number, altura: number,
   if (formato === 'png') return comoBlob(canvas, 'image/png');
   const jpeg = new Uint8Array(await (await comoBlob(canvas, 'image/jpeg', 0.92)).arrayBuffer());
   return new Blob([montarPdfComJpeg(jpeg, canvas.width, canvas.height, titulo)], { type: 'application/pdf' });
+}
+
+/** PDF com uma folha por SVG, todas do mesmo tamanho. */
+export async function gerarPdfDePaginas(svgs: string[], largura: number, altura: number, titulo: string): Promise<Blob> {
+  const paginas: PaginaPdf[] = [];
+  for (const svg of svgs) {
+    const canvas = await paraCanvas(svg, largura, altura, 2);
+    paginas.push({ jpeg: new Uint8Array(await (await comoBlob(canvas, 'image/jpeg', 0.92)).arrayBuffer()), largura: canvas.width, altura: canvas.height });
+  }
+  return new Blob([montarPdfDePaginas(paginas, titulo)], { type: 'application/pdf' });
 }
 
 /** Entrega o arquivo: compartilhar (Android), senão baixar. Devolve a mensagem para a tela ('' se o usuário cancelou). */

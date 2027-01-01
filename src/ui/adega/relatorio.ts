@@ -5,7 +5,7 @@ import type { FaixaAdega } from '../../core/adega/faixa';
 import { fmt } from '../campos';
 import { capacidadeOuConsultar } from './capacidade';
 import type { FormAdega } from '../cargaAdega';
-import type { Premissa } from './premissas';
+import { premissasDosEquipamentos, type Premissa } from './premissas';
 
 export const LARGURA = 794, ALTURA = 1123;
 
@@ -19,9 +19,23 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const cortar = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const mil = (n: number) => Math.round(n).toLocaleString('pt-BR');
 const TINTA = '#1E2430', SUAVE = '#596273';
+/** Quebra o texto em linhas de até `max` letras, sem partir palavra (o SVG não quebra sozinho). */
+function linhas(s: string, max: number): string[] {
+  const r: string[] = [''];
+  for (const p of s.split(/\s+/)) {
+    const i = r.length - 1;
+    if (!r[i]) r[i] = p;
+    else if (r[i].length + 1 + p.length <= max) r[i] += ` ${p}`;
+    else r.push(p);
+  }
+  return r;
+}
 const COR_ORIGEM: Record<Premissa['origem'], [string, string]> = { informado: ['#0F7B4B', 'informado'], parte: ['#8A5A00', 'em parte'], local: ['#1565C0', 'do local'], assumido: ['#B45309', 'assumido'] };
 
-export function relatorioSvg(e: { f: FormAdega; r: ResultadoAdega; faixa: FaixaAdega; premissas: Premissa[]; conferencia: Conferencia | null; data: Date; logos: Logos }): string {
+export interface DadosRelatorio { f: FormAdega; r: ResultadoAdega; faixa: FaixaAdega; premissas: Premissa[]; conferencia: Conferencia | null; data: Date; logos: Logos; altitudeM?: number }
+
+/** A primeira folha: resultado, equipamento e dados usados. */
+export function relatorioSvg(e: DadosRelatorio): string {
   const { f, r, faixa } = e, p = COR;
   const fe = r.fechamento!, s = r.selecao;
   // fundo (caixas), depois a marca d'água, depois textos e barras: a marca aparece na folha toda sem cobrir nada.
@@ -100,7 +114,67 @@ export function relatorioSvg(e: { f: FormAdega; r: ResultadoAdega; faixa: FaixaA
 
   caixa(0, ALTURA - 46, LARGURA, 46, p.claro, 0);
   t(40, ALTURA - 26, 'Estimativa de projeto pelo método ASHRAE (Refrigeration, cap. 24). "Assumido" é valor do app: confirme antes de comprar o equipamento.', 11, SUAVE);
-  t(40, ALTURA - 11, 'Capacidades no ponto de trabalho: confirme no catálogo do fabricante.', 11, SUAVE);
+  t(40, ALTURA - 11, 'Capacidades no ponto de trabalho: confirme no catálogo do fabricante. Avisos e premissas dos equipamentos na página seguinte.', 11, SUAVE);
   const marca = imagem(e.logos.simbolo, 117, 330, 560, 555, 'opacity="0.10"');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${LARGURA}" height="${ALTURA}" viewBox="0 0 ${LARGURA} ${ALTURA}" font-family="Roboto, Arial, sans-serif">${fundo.join('')}${marca}${o.join('')}</svg>`;
+}
+
+/** Folhas seguintes: todos os avisos da carga e da seleção e as premissas dos equipamentos. */
+function folhasDeAvisos(e: DadosRelatorio, altitudeM: number): string[] {
+  const p = COR, N = 'font-weight="700"', D = 'text-anchor="end"';
+  const folhas: string[][] = [];
+  let o: string[] = [], y = 0;
+  const t = (x: number, cy: number, texto: string, tam: number, cor = TINTA, extra = '') => o.push(`<text x="${x}" y="${cy}" font-size="${tam}" fill="${cor}" ${extra}>${esc(texto)}</text>`);
+  const caixa = (x: number, cy: number, w: number, h: number, cor: string, raio = 10) => o.push(`<rect x="${x}" y="${cy}" width="${w}" height="${h}" rx="${raio}" fill="${cor}"/>`);
+  const novaFolha = () => {
+    o = []; folhas.push(o);
+    t(40, 48, 'Avisos e premissas dos equipamentos', 22, p.forte, N);
+    t(40, 72, `${cortar(e.f.nome.trim() || 'Estudo de dimensionamento', 48)} · ${e.data.toLocaleDateString('pt-BR')}`, 13, SUAVE);
+    caixa(0, 88, LARGURA / 2, 5, p.forte, 0); caixa(LARGURA / 2, 88, LARGURA / 2, 5, p.destaque, 0);
+    y = 128;
+  };
+  /** Abre outra folha quando o bloco não cabe acima do rodapé. */
+  const caber = (altura: number) => { if (y + altura > ALTURA - 64) novaFolha(); };
+  const titulo = (texto: string) => { caber(60); caixa(40, y - 14, 5, 18, p.destaque, 2); t(54, y, texto, 16, p.forte, N); y += 28; };
+
+  novaFolha();
+  const todos = [...e.r.avisos, ...(e.r.selecao?.avisos ?? [])];
+  const avisos = todos.filter((a, i) => todos.findIndex((b) => b.texto === a.texto) === i).sort((a, b) => Number(b.nivel === 'erro') - Number(a.nivel === 'erro'));
+  titulo(`Avisos deste dimensionamento (${avisos.length})`);
+  if (!avisos.length) { t(54, y, 'Nenhum aviso.', 12.5, SUAVE); y += 22; }
+  for (const a of avisos) {
+    const partes = linhas(a.texto, 100);
+    caber(partes.length * 17 + 8);
+    caixa(42, y - 9, 8, 8, a.nivel === 'erro' ? '#B42318' : p.destaque, 4);
+    for (const parte of partes) { t(60, y, parte, 12.5, a.nivel === 'erro' ? '#B42318' : TINTA, a.nivel === 'erro' ? N : ''); y += 17; }
+    y += 8;
+  }
+
+  y += 18;
+  titulo('Premissas dos equipamentos');
+  for (const x of premissasDosEquipamentos(e.f, altitudeM, e.r)) {
+    const partes = linhas(x.valor, 108), [cor, nome] = COR_ORIGEM[x.origem];
+    caber(partes.length * 16 + 30);
+    t(40, y, x.nome, 12.5, TINTA, N);
+    t(754, y, nome, 11.5, cor, `${D} ${N}`);
+    for (const parte of partes) { y += 16; t(40, y, parte, 12, SUAVE); }
+    y += 24;
+  }
+
+  const total = folhas.length + 1;
+  return folhas.map((conteudo, i) => {
+    o = conteudo;
+    const marca = `<image href="${e.logos.simbolo}" x="117" y="330" width="560" height="555" opacity="0.10"/>`;
+    const inicio = o.length;
+    t(754, ALTURA - 11, `Página ${i + 2} de ${total}`, 11, SUAVE, D);
+    t(40, ALTURA - 26, 'Estimativa de projeto. "Assumido" é valor do app: confirme antes de comprar o equipamento.', 11, SUAVE);
+    const rodape = `<rect x="0" y="${ALTURA - 46}" width="${LARGURA}" height="46" rx="0" fill="${p.claro}"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${LARGURA}" height="${ALTURA}" viewBox="0 0 ${LARGURA} ${ALTURA}" font-family="Roboto, Arial, sans-serif"><rect width="${LARGURA}" height="${ALTURA}" fill="#FFFFFF"/>${marca}${o.slice(0, inicio).join('')}${rodape}${o.slice(inicio).join('')}</svg>`;
+  });
+}
+
+/** O relatório inteiro, uma folha por SVG. */
+export function relatorioPaginas(e: DadosRelatorio): string[] {
+  // A altitude que vale é a da conta: a digitada no formulário ou a geral do aparelho.
+  return [relatorioSvg(e), ...folhasDeAvisos(e, e.altitudeM ?? 0)];
 }
