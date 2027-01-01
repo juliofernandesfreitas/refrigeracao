@@ -15,12 +15,22 @@ export interface Novidade {
 
 export const NOVIDADES: readonly Novidade[] = [
   {
-    id: '2027-01-01 22:00',
-    versao: '0.1.230',
+    id: '2027-01-01 23:00',
+    versao: '0.1.231',
     titulo: 'Simuladores 3D: dois cliques com a caneta',
     itens: [
       'Na Câmara fria 3D e na Adega 3D, dê dois cliques com a caneta e você vai até aquele ponto, na altura dos olhos. No chão, para em cima do ponto; numa parede ou peça, para na frente dela.',
       'Com a caneta perto da tela, sem encostar, um círculo laranja no chão mostra onde você vai parar.',
+    ],
+  },
+  {
+    id: '2027-01-01 22:00',
+    versao: '0.1.230',
+    titulo: 'Adega: compressor sugerido com a capacidade da faixa certa',
+    itens: [
+      'Em Consulta › Carga térmica, um compressor que trabalha em duas faixas não aparece mais com a capacidade de uma faixa como se fosse da outra.',
+      'Quando o app só tem a capacidade dele em outra faixa, ele aparece numa lista à parte, sem comparação com a carga: confira na curva do fabricante.',
+      'A lista diz que o número é o de catálogo e em que condição ele foi medido, ao lado da evaporação e da condensação do seu caso.',
     ],
   },
   {
