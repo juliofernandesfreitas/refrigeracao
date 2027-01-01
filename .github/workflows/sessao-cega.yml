@@ -1,0 +1,44 @@
+name: BCCT (sessão cega, teste no Windows)
+
+# Só testa os scripts do pacote da sessão cega, no PowerShell 5.1 e no 7, com o Claude Code verdadeiro ligado a uma API
+# simulada na própria máquina. Não usa segredo nem conta, não abre a tarefa e não publica nada.
+on:
+  push:
+    branches: [bcct/r-integracao]
+    paths:
+      - 'tools/bcct/sessao-cega/f2-rb-3-v2/**'
+      - '.github/workflows/sessao-cega.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # O montador lê a tabela e as fichas do commit da entrega, que está em outra branch.
+      - run: git fetch --no-tags origin bcct/r-b-oraculos
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - name: Montar o pacote de teste, sem as fontes
+        run: python tools/bcct/sessao-cega/f2-rb-3-v2/montar.py --sem-fontes --saida pacote-teste --commit HEAD
+        env:
+          PYTHONUTF8: '1'
+      - name: Testar
+        run: ${{ matrix.motor }} -NoProfile -ExecutionPolicy Bypass -File tools/bcct/sessao-cega/f2-rb-3-v2/teste/testar.ps1 -Zip pacote-teste/F2-RB-3-sessao-cega-v2-teste.zip -ClaudeReal
